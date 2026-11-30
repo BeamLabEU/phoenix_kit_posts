@@ -97,7 +97,10 @@
                       {String.length(@content)}/{@max_content_length}
                     </span>
                   </label>
-                  <.leaf_editor
+                  <%!-- The live component, not `<.leaf_editor>`: that one declares
+                       its attributes and warns on a Leaf without `style_nonce`. --%>
+                  <.live_component
+                    module={Leaf}
                     id="post-content-editor"
                     content={@content}
                     mode={@editor_mode}
@@ -106,6 +109,8 @@
                     debounce={400}
                     toolbar={[:image, :video]}
                     wiki_links={%{resolve: true, follow: :modifier}}
+                    script_nonce={PhoenixKitPosts.Web.CSP.nonce(:script) || ""}
+                    style_nonce={PhoenixKitPosts.Web.CSP.nonce(:style)}
                   />
                   <label class="label">
                     <span class="fieldset-label text-base-content/70">
