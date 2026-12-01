@@ -549,8 +549,15 @@ defmodule PhoenixKitPosts do
 
   # The most targets one `resolve_wiki_targets/2` call looks up. The editor
   # sends what the client found, so the list is client-controlled; a target
-  # past the cap is answered as missing.
+  # past the cap is left out of the answer.
   @max_wiki_targets 200
+
+  # A target longer than this can never match: it is compared against `slug`
+  # and `lower(title)`, whose columns hold at most `varchar(n)` bytes, and
+  # full case mapping (`lower/1`) can triple a string's byte length in the
+  # worst case. The list is client-controlled, so the bound keeps one forged
+  # `resolve_links` event from shipping megabytes of targets to Postgres.
+  @max_wiki_target_bytes 3 * max(Post.column_widths().slug, Post.column_widths().title)
 
   @doc """
   Resolves wiki-link targets (the `Target` of `[[Target]]` in post content)
@@ -563,7 +570,9 @@ defmodule PhoenixKitPosts do
   posts are added.
 
   Returns `%{target => %Post{} | nil}` with one entry for every binary in
-  `targets` (at most #{@max_wiki_targets}; the rest are left out).
+  `targets` (at most #{@max_wiki_targets}; the rest are left out). A target
+  too long to equal a `slug` or `lower(title)` resolves to `nil` without
+  reaching the database.
 
   ## Options
 
@@ -578,7 +587,12 @@ defmodule PhoenixKitPosts do
       |> Enum.take(@max_wiki_targets)
       |> Map.new(&{&1, wiki_target_name(&1)})
 
-    lookups = names |> Map.values() |> Enum.reject(&(&1 == "")) |> Enum.uniq()
+    lookups =
+      names
+      |> Map.values()
+      |> Enum.reject(&(&1 == "" or byte_size(&1) > @max_wiki_target_bytes))
+      |> Enum.uniq()
+
     {by_slug, by_title} = wiki_target_posts(lookups, Keyword.get(opts, :visible_to, :all))
 
     Map.new(names, fn {target, name} ->

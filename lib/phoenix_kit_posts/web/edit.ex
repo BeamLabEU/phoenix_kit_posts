@@ -329,7 +329,12 @@ defmodule PhoenixKitPosts.Web.Edit do
   # resolved again here: the `href` in the payload comes from the browser.
   @impl true
   def handle_info({:leaf_link_clicked, %{target: target}}, socket) when is_binary(target) do
-    name = PhoenixKitPosts.wiki_target_name(target)
+    # Clamped to the title column — the new-post form clamps the same way when
+    # it prefills — so the pushed event never carries the raw client target.
+    name =
+      target
+      |> PhoenixKitPosts.wiki_target_name()
+      |> String.slice(0, Post.column_widths().title)
 
     if name == "" do
       {:noreply, socket}
@@ -358,6 +363,12 @@ defmodule PhoenixKitPosts.Web.Edit do
   # Catch-all for other editor events
   def handle_info({:editor_insert_component, _}, socket), do: {:noreply, socket}
   def handle_info({:editor_save_requested, _}, socket), do: {:noreply, socket}
+
+  # Catch-all for the editor's remaining notifications. Leaf sends more than
+  # the clauses above (`{:leaf_suggest, …}`, `{:leaf_focus, …}`, … — its
+  # moduledoc lists them) and the dependency has an open ceiling, so an
+  # unknown `{:leaf_…, …}` is ignored here rather than crashing the editor.
+  def handle_info({msg, _payload}, socket) when is_atom(msg), do: {:noreply, socket}
 
   defp prefill_title(%{"title" => title}) when is_binary(title) do
     title |> String.trim() |> String.slice(0, Post.column_widths().title)

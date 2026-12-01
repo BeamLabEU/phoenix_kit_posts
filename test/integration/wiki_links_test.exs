@@ -121,6 +121,16 @@ defmodule PhoenixKitPosts.Integration.WikiLinksTest do
       assert PhoenixKitPosts.resolve_wiki_targets([nil, 1, %{}]) == %{}
       assert PhoenixKitPosts.resolve_wiki_targets([]) == %{}
     end
+
+    test "a target too long to equal a slug or title resolves to nil, the rest still do", ctx do
+      post = post_fixture(ctx.author, title: "Short", status: "public")
+      over_long = String.duplicate("a", 1000)
+
+      assert %{^over_long => nil, "Short" => %{uuid: uuid}} =
+               PhoenixKitPosts.resolve_wiki_targets([over_long, "Short"])
+
+      assert uuid == post.uuid
+    end
   end
 
   describe "Web.Edit" do
@@ -190,6 +200,33 @@ defmodule PhoenixKitPosts.Integration.WikiLinksTest do
         )
 
       assert pushed_events(s) == []
+    end
+
+    test "a click on an over-long target prefills a title clamped to the column", ctx do
+      target = String.duplicate("a", 1000)
+
+      {:noreply, s} =
+        Web.Edit.handle_info(
+          {:leaf_link_clicked, %{target: target, heading: nil, href: nil, modifier: true}},
+          socket(scope_for(ctx.author))
+        )
+
+      assert [["phoenix-kit-posts:open-url", %{url: url}]] = pushed_events(s)
+
+      assert URI.decode_query(URI.parse(url).query) == %{
+               "title" => String.duplicate("a", PhoenixKitPosts.Post.column_widths().title)
+             }
+    end
+
+    test "a Leaf message this page does not act on is ignored, not a crash", ctx do
+      # Leaf notifies `{:leaf_suggest, …}`, `{:leaf_focus, …}` and more (its
+      # moduledoc lists them) and the dependency has an open ceiling.
+      assert {:noreply, _} =
+               Web.Edit.handle_info(
+                 {:leaf_suggest,
+                  %{editor_id: "post-content-editor", trigger: "#", query: "x", seq: 1}},
+                 socket(scope_for(ctx.author))
+               )
     end
   end
 
