@@ -82,7 +82,7 @@
   // and removed in destroyed() — no listener survives the editor page.
   //
   // The element carrying this hook names its editor with
-  // `data-editor-id` (the same id passed to <.leaf_editor>).
+  // `data-editor-id` (the id of the Leaf editor component).
   window.PhoenixKitPostsHooks.PhoenixKitPostsMediaInserter = {
     mounted() {
       this.editorId = this.el.dataset.editorId;

@@ -5,7 +5,12 @@ defmodule PhoenixKitPosts.CSPInlineTagsTest do
   the page's nonce, and there is no inline event handler at all (no nonce can cover an
   attribute; a `phx-` binding or a hook in the module's bundle does that work).
 
-  The module renders no inline tag and no handler today. This test keeps it that way.
+  The module writes no inline tag and no handler of its own. The post editor is Leaf, which
+  renders an inline `<style>` and `<script>`, so its render is given both nonces. This test
+  keeps it that way.
+
+  Source checks only; what the rendered editor carries is
+  `PhoenixKitPosts.Integration.EditorCSPTest`.
 
   Modelled on core's `test/phoenix_kit_web/csp_inline_tags_test.exs`.
   """
@@ -14,6 +19,13 @@ defmodule PhoenixKitPosts.CSPInlineTagsTest do
   @doc_heredoc ~r/@(?:moduledoc|doc|typedoc|shortdoc)\s+(?:~[sS])?"""\n.*?\n\s*"""/s
 
   @bundles ["priv/static/assets/phoenix_kit_posts.js"]
+
+  # The opening tag of a component that may render Leaf, up to its own `>`: a value in `{…}`
+  # (braces nested) or in quotes may hold a `>`, and a render with an inner block must not
+  # borrow the attributes of what is inside it.
+  @component_tag ~r/<(?:\.live_component|(?:Leaf)?\.leaf_editor)(?![\w.])(?:(\{(?:[^{}]++|(?1))*+\})|"[^"]*+"|[^>{}"])*+>/
+
+  @leaf_mention ~r/\smodule\s*=\s*\{\s*Leaf\s*\}|<(?:Leaf)?\.leaf_editor(?![\w.])/
 
   @tag_opening ~r/<(script|style)\b[^>]*>/s
 
@@ -31,6 +43,97 @@ defmodule PhoenixKitPosts.CSPInlineTagsTest do
     assert offenders == [],
            "inline tags without a nonce (feature-detect `PhoenixKitWeb.CSP.nonce/1`, " <>
              "see AGENTS.md, \"Content-Security-Policy\"):\n" <> Enum.join(offenders, "\n")
+  end
+
+  # Leaf renders an inline `<style>` and `<script>` of its own, which the check above cannot
+  # see (they are in the dependency): each render of it hands over both nonces.
+  test "every Leaf editor rendered in lib/ is given both nonces" do
+    renders =
+      Enum.flat_map(Path.wildcard("lib/**/*.{ex,heex}"), fn path ->
+        source = path |> File.read!() |> markup_source()
+        tags = leaf_renders(source)
+
+        assert length(tags) == length(Regex.scan(@leaf_mention, source)),
+               "could not inspect every Leaf render in #{path}"
+
+        Enum.map(tags, &{path, &1})
+      end)
+
+    assert renders != [], "no Leaf render found: the pattern no longer matches the sources"
+
+    offenders = for {path, tag} <- renders, not both_nonces?(tag), do: path
+
+    assert offenders == [],
+           "Leaf without `script_nonce` and `style_nonce`: " <> inspect(offenders)
+  end
+
+  test "the Leaf pattern matches what it is meant to" do
+    assert [_] = leaf_renders(~s(<.live_component\n  id="a"\n  module={Leaf}\n/>))
+    assert [_] = leaf_renders(~s(<.leaf_editor id="a" />))
+    assert [_] = leaf_renders(~s(<Leaf.leaf_editor id="a" />))
+    assert [] = leaf_renders(~s(<.live_component module={Other} id="a" />))
+    assert [] = leaf_renders(~s(<.live_component module={Other} id="leaf_editor" />))
+    assert [] = leaf_renders(~s(<.live_component module={Other} />\n<p module={Leaf} />))
+
+    # A `>` inside a value does not end the tag.
+    assert [tag] =
+             leaf_renders(~s|<.live_component a={fn x -> %{y: x} end} b=">" module={Leaf} />|)
+
+    assert String.ends_with?(tag, "module={Leaf} />")
+  end
+
+  # A render with an inner block ends at its own `>`, whatever the elements inside carry.
+  test "only the render's own attributes count" do
+    nonces =
+      "script_nonce={PhoenixKitPosts.Web.CSP.nonce(:script)} " <>
+        "style_nonce={PhoenixKitPosts.Web.CSP.nonce(:style)}"
+
+    block = "<.live_component module={Leaf}>\n  <x #{nonces} />\n</.live_component>"
+
+    assert [tag] = leaf_renders(block)
+    refute both_nonces?(tag)
+    assert [tag] = leaf_renders("<.live_component module={Leaf} #{nonces}>x</.live_component>")
+    assert both_nonces?(tag)
+  end
+
+  # `nonce={…}` is HEEx. In a plain string it is rendered as written, a literal attribute
+  # the browser cannot match.
+  test "a `nonce={…}` attribute in an .ex file sits inside a ~H template" do
+    offenders =
+      for path <- Path.wildcard("lib/**/*.ex"),
+          lines = path |> File.read!() |> code_lines(),
+          {line, number} <- lines,
+          line =~ "nonce={PhoenixKitPosts.Web.CSP",
+          not in_heex?(lines, number),
+          do: "#{path}:#{number}"
+
+    assert offenders == [], Enum.join(offenders, "\n")
+  end
+
+  # Only the helper names core's module: it is newer than the core floor, and a direct call
+  # anywhere else would not compile against the floor.
+  test "PhoenixKitWeb.CSP is called through the feature-detecting helper only" do
+    offenders =
+      for path <- Path.wildcard("lib/**/*.{ex,heex}"),
+          path != "lib/phoenix_kit_posts/web/csp.ex",
+          {line, number} <- path |> File.read!() |> code_lines(),
+          not (line =~ ~r/^\s*#/),
+          line =~ ~r/PhoenixKitWeb\.CSP\.[a-z_]+\(/ or
+            line =~ ~r/on_mount\(?\s*PhoenixKitWeb\.CSP\b/,
+          do: "#{path}:#{number}"
+
+    assert offenders == [], Enum.join(offenders, "\n")
+  end
+
+  describe "PhoenixKitPosts.Web.CSP" do
+    alias PhoenixKitPosts.Web.CSP
+
+    # The core floor has no `PhoenixKitWeb.CSP`: no nonce, no attribute, no crash. A core
+    # that has it answers the nonce of the current page, and none outside one.
+    test "nonce/1 answers nil when no page nonce is set, on either core" do
+      assert CSP.nonce(:style) == nil
+      assert CSP.nonce(:script) == nil
+    end
   end
 
   # `onclick="…"`, `onclick='…'`, `onclick={…}`, and the same with spaces around `=` for the
@@ -113,6 +216,29 @@ defmodule PhoenixKitPosts.CSPInlineTagsTest do
 
   test "the scanned bundle is the only JavaScript the module ships" do
     assert Enum.sort(Path.wildcard("{lib,priv}/**/*.{js,ts}")) == Enum.sort(@bundles)
+  end
+
+  defp leaf_renders(source) do
+    for [tag | _] <- Regex.scan(@component_tag, source),
+        Regex.match?(@leaf_mention, tag),
+        do: tag
+  end
+
+  defp both_nonces?(tag) do
+    tag =~ ~r/\sscript_nonce=\{[^\n]*CSP\.nonce\(:script\)/ and
+      tag =~ ~r/\sstyle_nonce=\{[^\n]*CSP\.nonce\(:style\)/
+  end
+
+  # The nearest heredoc opener above the line is a `~H`.
+  defp in_heex?(lines, number) do
+    lines
+    |> Enum.take(number - 1)
+    |> Enum.reverse()
+    |> Enum.find(fn {line, _} -> line =~ ~s(""") end)
+    |> case do
+      {opener, _} -> opener =~ ~s(~H""")
+      nil -> false
+    end
   end
 
   # The bundles' lines without their comment lines.

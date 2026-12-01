@@ -93,7 +93,10 @@ defmodule PhoenixKitPosts.MixProject do
       # admits 0.4–0.9. Floor 0.10.1: 0.10.0 sanitizes what it renders and
       # writes typed text back as text rather than markdown syntax, and 0.10.1
       # stops dropping text typed right after a `[[wiki link]]` on save.
-      # Open ceiling across later 0.x minors.
+      # Open ceiling across later 0.x minors. `style_nonce` (0.13.5) is passed
+      # without requiring it, a floor of 0.13.5 not resolving with core 3.5 and
+      # 3.6: through `<.live_component module={Leaf}>` an older Leaf ignores the
+      # assign without a warning (`<.leaf_editor>` would warn).
       {:leaf, ">= 0.10.1 and < 1.0.0"},
 
       # LiveView is needed for the admin pages.

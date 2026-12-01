@@ -352,6 +352,7 @@ lib/
       details.ex (+ .html.heex)           # single post, Markdown render, likes, embedded comments
       groups.ex, group_edit.ex (+ .html.heex)
       settings.ex (+ .html.heex)          # the posts_* settings page
+      csp.ex                              # Web.CSP: the page's CSP nonces, feature-detected from core
       schedule_input.ex                   # datetime-local <-> UTC in the editor's zone
 priv/gettext/                             # default.pot + en/et/ru
 priv/static/assets/phoenix_kit_posts.js   # js_sources/0 bundle: PhoenixKitPostsMediaInserter, PhoenixKitPostsLinkOpener
@@ -566,21 +567,43 @@ the code (`Post.changeset/2` for slug and schedule rules,
 ## Content-Security-Policy
 
 The module works under a host policy that allows inline code by nonce only
-(`script-src 'self' 'nonce-…'`); core's guide is `guides/content-security-policy.md`.
-It renders no inline `<script>` / `<style>` and no inline event handler today.
+(`script-src 'self' 'nonce-…'`, and the same for `style-src`); core's guide is
+`guides/content-security-policy.md`. It writes no inline `<script>` / `<style>`
+and no inline event handler of its own.
 
+- **The post editor is Leaf, which renders an inline `<script>` and `<style>`
+  of its own** (`web/edit.html.heex`), so the render passes
+  `script_nonce={PhoenixKitPosts.Web.CSP.nonce(:script) || ""}` and
+  `style_nonce={PhoenixKitPosts.Web.CSP.nonce(:style)}`. Every new Leaf render
+  does the same.
+- **Render Leaf as `<.live_component module={Leaf}>`**, never
+  `<.leaf_editor>`. `style_nonce` is Leaf 0.13.5 and is not required (that
+  floor would not resolve with core 3.5 and 3.6): through the live component an
+  older Leaf ignores the assign, without a warning, and puts `script_nonce` on
+  both tags. `<.leaf_editor style_nonce={…}>` declares its attributes and warns
+  on Leaf before 0.13.5, which fails `--warnings-as-errors`.
+- **`Web.CSP` is the only caller of core's `PhoenixKitWeb.CSP`** (core 3.10),
+  feature-detected: on an older core `nonce/1` is `nil` and the markup is as
+  without a policy. Never raise the core floor for it.
+- **The nonces reach the editor both ways.** Leaf is part of the first (dead)
+  render, covered by core's plug; after the socket connects core's admin live
+  session (and `use PhoenixKitWeb, :live_view`) restores them. No view here is
+  embedded with `live_render/3`, and there is no `<iframe srcdoc>`.
+- **The comment composer on the post page is `phoenix_kit_comments`' own Leaf
+  render**: its nonces are that package's concern, not this one's.
 - No inline event handlers (`onclick=`, `onerror=` …), in markup or in HTML the
   bundle builds: no nonce covers an attribute. Use a `phx-` binding, or a hook /
   listener in `priv/static/assets/phoenix_kit_posts.js`.
-- A new inline `<style>` / `<script>` carries the page's nonce. Core's
-  `PhoenixKitWeb.CSP.nonce/1` is newer than this module's core floor, so read it
-  through a feature-detecting helper (`Code.ensure_loaded?/1` +
-  `function_exported?/3` + `apply/3`, answering `nil` on an older core; reference:
-  `PhoenixKitComments.Web.CSP`). Never raise the core floor for it.
+- A new inline `<style>` / `<script>` carries the page's nonce, through
+  `PhoenixKitPosts.Web.CSP.nonce/1`.
 - A `<style>` / `<script>` the bundle creates is stamped before insertion:
   `window.PhoenixKitInternals && window.PhoenixKitInternals.adoptStyle && window.PhoenixKitInternals.adoptStyle(el)`.
-- `test/csp_inline_tags_test.exs` enforces all of it. Inline `style="…"` attributes
-  are not covered yet.
+
+Guarded by `test/csp_inline_tags_test.exs` (sources: inline tags, handlers, the
+bundle, both attributes on every Leaf render) and
+`test/integration/editor_csp_test.exs` (the rendered editor with and without
+nonces, dead and connected render; what the installed core or Leaf lacks is
+reported as skipped). Inline `style="…"` attributes are not covered yet.
 
 ## Versioning & releases
 
