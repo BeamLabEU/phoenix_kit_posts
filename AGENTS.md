@@ -14,8 +14,8 @@ callbacks. `PhoenixKitPosts` is both the `PhoenixKit.Module` implementation
 and the context module for every post operation. This is a library, not a
 standalone Phoenix app.
 
-- **Depends on:** `phoenix_kit` `>= 3.5.0 and < 4.0.0` (Hex; floor 3.5.0, the
-  ecosystem-wide minimum, ceiling open through core 3.x),
+- **Depends on:** `phoenix_kit` `>= 3.10.0 and < 4.0.0` (Hex; floor 3.10.0,
+  the first core with `PhoenixKitWeb.CSP`, ceiling open through core 3.x),
   `phoenix_kit_comments` `~> 0.5` (hard; `Web.Details` does an unguarded
   `use PhoenixKitComments.Embed`), `leaf` `>= 0.10.1 and < 1.0.0` (the
   post editor; declared directly because core's own pin still admits
@@ -90,7 +90,7 @@ plain Hex pin, so a local comments checkout means a temporary
 `{:phoenix_kit_comments, path: "../phoenix_kit_comments", override: true}`
 reverted together with `mix.lock` before committing.
 `test/core_pin_conformance_test.exs` fails on a committed `path:` dep and on a
-three-segment core pin (`~> 3.5.0` would exclude the next core minor for every
+three-segment core pin (`~> 3.10.0` would exclude the next core minor for every
 host); move its `@must_admit` / `@must_reject` lists together with the pin.
 
 Repo-local aliases:
@@ -352,7 +352,7 @@ lib/
       details.ex (+ .html.heex)           # single post, Markdown render, likes, embedded comments
       groups.ex, group_edit.ex (+ .html.heex)
       settings.ex (+ .html.heex)          # the posts_* settings page
-      csp.ex                              # Web.CSP: the page's CSP nonces, feature-detected from core
+      csp.ex                              # Web.CSP: the page's CSP nonces, from core's PhoenixKitWeb.CSP
       schedule_input.ex                   # datetime-local <-> UTC in the editor's zone
 priv/gettext/                             # default.pot + en/et/ru
 priv/static/assets/phoenix_kit_posts.js   # js_sources/0 bundle: PhoenixKitPostsMediaInserter, PhoenixKitPostsLinkOpener
@@ -577,14 +577,13 @@ and no inline event handler of its own.
   `style_nonce={PhoenixKitPosts.Web.CSP.nonce(:style)}`. Every new Leaf render
   does the same.
 - **Render Leaf as `<.live_component module={Leaf}>`**, never
-  `<.leaf_editor>`. `style_nonce` is Leaf 0.13.5 and is not required (that
-  floor would not resolve with core 3.5 and 3.6): through the live component an
+  `<.leaf_editor>`. `style_nonce` is Leaf 0.13.5 and is not required (the Leaf
+  floor is 0.10.1): through the live component an
   older Leaf ignores the assign, without a warning, and puts `script_nonce` on
   both tags. `<.leaf_editor style_nonce={…}>` declares its attributes and warns
   on Leaf before 0.13.5, which fails `--warnings-as-errors`.
-- **`Web.CSP` is the only caller of core's `PhoenixKitWeb.CSP`** (core 3.10),
-  feature-detected: on an older core `nonce/1` is `nil` and the markup is as
-  without a policy. Never raise the core floor for it.
+- **`Web.CSP` is the only caller of core's `PhoenixKitWeb.CSP`** (core 3.10,
+  the floor), called directly; it folds a blank nonce into `nil`.
 - **The nonces reach the editor both ways.** Leaf is part of the first (dead)
   render, covered by core's plug; after the socket connects core's admin live
   session (and `use PhoenixKitWeb, :live_view`) restores them. No view here is
@@ -602,8 +601,8 @@ and no inline event handler of its own.
 Guarded by `test/csp_inline_tags_test.exs` (sources: inline tags, handlers, the
 bundle, both attributes on every Leaf render) and
 `test/integration/editor_csp_test.exs` (the rendered editor with and without
-nonces, dead and connected render; what the installed core or Leaf lacks is
-reported as skipped). Inline `style="…"` attributes are not covered yet.
+nonces, dead and connected render; a Leaf without `style_nonce` is reported
+as skipped). Inline `style="…"` attributes are not covered yet.
 
 ## Versioning & releases
 

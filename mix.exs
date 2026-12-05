@@ -79,9 +79,12 @@ defmodule PhoenixKitPosts.MixProject do
       # migration chain that builds this module's tables, which is why the
       # integration suite cares which core resolves here.
       #
-      # Floor 3.5.0 (the ecosystem-wide minimum), ceiling open through every
-      # core 3.x (see test/core_pin_conformance_test.exs).
-      pk_dep(:phoenix_kit, ">= 3.5.0 and < 4.0.0"),
+      # Floor 3.10.0, the first core with `PhoenixKitWeb.CSP` (the post
+      # editor's nonces, called directly by `Web.CSP`) and the one whose
+      # `Migrations.Postgres.Helpers.validate_prefix!/1` the module chain uses
+      # unconditionally. Ceiling open through every core 3.x (see
+      # test/core_pin_conformance_test.exs).
+      pk_dep(:phoenix_kit, ">= 3.10.0 and < 4.0.0"),
       # Comments module for post detail page comments section. `Web.Details`
       # does an unguarded `use PhoenixKitComments.Embed` (first published in
       # 0.2.6), so the dep is hard; 0.5 is the line this release is built and

@@ -17,23 +17,14 @@ defmodule PhoenixKitPosts.Integration.EditorCSPTest do
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKitPosts.Web
 
-  # `PhoenixKitWeb.CSP` is newer than the module's core floor, and Leaf's
-  # `style_nonce` newer than its Leaf floor: the tests that need them are
-  # skipped, visibly, where they are missing.
-  @compile {:no_warn_undefined, PhoenixKitWeb.CSP}
-  @core_csp? Code.ensure_loaded?(PhoenixKitWeb.CSP)
+  # Leaf's `style_nonce` is newer than the module's Leaf floor: the tests that
+  # need it are skipped, visibly, where it is missing. `PhoenixKitWeb.CSP` is
+  # in every core the floor admits.
   @leaf_style_nonce? Code.ensure_loaded?(Leaf) and
                        :style_nonce in Enum.map(
                          Leaf.__components__().leaf_editor.attrs,
                          & &1.name
                        )
-  @missing Enum.filter(
-             [
-               !@core_csp? && "the installed core has no PhoenixKitWeb.CSP",
-               !@leaf_style_nonce? && "the installed Leaf has no style_nonce"
-             ],
-             & &1
-           )
 
   setup do
     previous = Application.fetch_env(:phoenix_kit, :csp_nonce_assign_key)
@@ -96,8 +87,8 @@ defmodule PhoenixKitPosts.Integration.EditorCSPTest do
   end
 
   describe "with the host's nonces" do
-    if @missing != [] do
-      @describetag skip: Enum.join(@missing, "; ")
+    if not @leaf_style_nonce? do
+      @describetag skip: "the installed Leaf has no style_nonce"
     end
 
     @nonced [~s(<script nonce="script-n0nce">), ~s(<style nonce="style-n0nce">)]
@@ -124,8 +115,6 @@ defmodule PhoenixKitPosts.Integration.EditorCSPTest do
 
   # The page's live session hands the nonces over, and this is what restores
   # them in the connected process.
-  if not @core_csp?, do: @tag(skip: "the installed core has no PhoenixKitWeb.CSP")
-
   test "the page restores the nonces with core's on_mount" do
     ids = Enum.map(Web.Edit.__live__().lifecycle.mount, & &1.id)
     assert {PhoenixKitWeb.CSP, :default} in ids

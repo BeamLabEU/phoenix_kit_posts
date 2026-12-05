@@ -9,10 +9,10 @@ Social posts module for [PhoenixKit](https://github.com/BeamLabEU/phoenix_kit) �
 ## Requirements
 
 - Elixir ~> 1.18
-- [PhoenixKit](https://github.com/BeamLabEU/phoenix_kit) >= 3.5.0 and < 4.0.0 (host application)
+- [PhoenixKit](https://github.com/BeamLabEU/phoenix_kit) >= 3.10.0 and < 4.0.0 (host application)
 - Phoenix LiveView ~> 1.1
 
-For a host with a nonce-only Content Security Policy, the post editor reads the page’s nonces from PhoenixKit 3.10 or later. A nonce-only `style-src` requires Leaf 0.13.5 or later and its matching JavaScript bundle.
+For a host with a nonce-only Content Security Policy, the post editor reads the page’s nonces from PhoenixKit. A nonce-only `style-src` requires Leaf 0.13.5 or later and its matching JavaScript bundle.
 
 ## Installation
 

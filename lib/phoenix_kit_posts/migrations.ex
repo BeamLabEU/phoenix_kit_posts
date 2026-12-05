@@ -930,14 +930,7 @@ defmodule PhoenixKitPosts.Migrations do
   defp validate_target!(_target), do: :ok
 
   defp validated_prefix(prefix) do
-    if Code.ensure_loaded?(Helpers) and function_exported?(Helpers, :validate_prefix!, 1) do
-      Helpers.validate_prefix!(prefix)
-    else
-      unless is_binary(prefix) and prefix =~ ~r/^[a-z_][a-z0-9_]*$/ and byte_size(prefix) <= 20 do
-        raise ArgumentError, "invalid schema prefix: #{inspect(prefix)}"
-      end
-    end
-
+    :ok = Helpers.validate_prefix!(prefix)
     prefix
   end
 end

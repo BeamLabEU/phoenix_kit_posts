@@ -41,7 +41,7 @@ defmodule PhoenixKitPosts.CSPInlineTagsTest do
           do: "#{path}:#{number}"
 
     assert offenders == [],
-           "inline tags without a nonce (feature-detect `PhoenixKitWeb.CSP.nonce/1`, " <>
+           "inline tags without a nonce (use `PhoenixKitPosts.Web.CSP.nonce/1`, " <>
              "see AGENTS.md, \"Content-Security-Policy\"):\n" <> Enum.join(offenders, "\n")
   end
 
@@ -110,9 +110,9 @@ defmodule PhoenixKitPosts.CSPInlineTagsTest do
     assert offenders == [], Enum.join(offenders, "\n")
   end
 
-  # Only the helper names core's module: it is newer than the core floor, and a direct call
-  # anywhere else would not compile against the floor.
-  test "PhoenixKitWeb.CSP is called through the feature-detecting helper only" do
+  # Only the helper names core's module, so the blank-to-nil rule and the Leaf rules in its
+  # moduledoc stay in one place.
+  test "PhoenixKitWeb.CSP is called through the Web.CSP helper only" do
     offenders =
       for path <- Path.wildcard("lib/**/*.{ex,heex}"),
           path != "lib/phoenix_kit_posts/web/csp.ex",
@@ -128,9 +128,9 @@ defmodule PhoenixKitPosts.CSPInlineTagsTest do
   describe "PhoenixKitPosts.Web.CSP" do
     alias PhoenixKitPosts.Web.CSP
 
-    # The core floor has no `PhoenixKitWeb.CSP`: no nonce, no attribute, no crash. A core
-    # that has it answers the nonce of the current page, and none outside one.
-    test "nonce/1 answers nil when no page nonce is set, on either core" do
+    # Outside a page with nonces core answers none, and so does the helper: no attribute,
+    # no crash.
+    test "nonce/1 answers nil when no page nonce is set" do
       assert CSP.nonce(:style) == nil
       assert CSP.nonce(:script) == nil
     end

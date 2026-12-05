@@ -39,41 +39,25 @@ defmodule PhoenixKitPosts.Web.CSP do
 
   ## Why a wrapper and not a direct call
 
-  `PhoenixKitWeb.CSP` (core 3.10) is newer than this module's core floor. A
-  direct call would not compile against the floor, and raising the floor for it
-  would lock out every host on an older core. So the call is
-  **feature-detected**: without the function `nonce/1` answers `nil`. It goes
-  through `apply/3`, which both the compiler (`--warnings-as-errors`) and
-  dialyzer accept on either core. Once the floor in `mix.exs` reaches a core
-  that has it, this file can be deleted and its caller can name core directly.
+  Core 3.10, this module's floor, has `PhoenixKitWeb.CSP` and is called
+  directly. The wrapper stays as the one seam: it keeps the two Leaf rules
+  above next to the code, and folds a blank nonce into `nil` so a caller can
+  write `nonce(:script) || ""` without checking for `""` as well.
 
   `test/csp_inline_tags_test.exs` fails on an inline tag without the nonce, on
   a Leaf render without both attributes, and on any inline handler.
   """
 
-  @core PhoenixKitWeb.CSP
-
   @type kind :: :script | :style
 
   @doc """
-  The page's nonce for `kind`, or `nil`: the host set none, or the installed
-  core has no nonce support.
+  The page's nonce for `kind`, or `nil` when the host set none.
   """
   @spec nonce(kind) :: String.t() | nil
   def nonce(kind) when kind in [:script, :style] do
-    case core(:nonce, [kind], nil) do
+    case PhoenixKitWeb.CSP.nonce(kind) do
       value when is_binary(value) and value != "" -> value
       _ -> nil
-    end
-  end
-
-  # The one call into core. `apply/3`, because the core floor has no such
-  # module: a direct call would fail the compiler and dialyzer there.
-  defp core(function, args, default) do
-    if Code.ensure_loaded?(@core) and function_exported?(@core, function, length(args)) do
-      apply(@core, function, args)
-    else
-      default
     end
   end
 end
