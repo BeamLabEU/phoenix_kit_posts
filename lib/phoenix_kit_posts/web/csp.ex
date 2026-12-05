@@ -9,22 +9,17 @@ defmodule PhoenixKitPosts.Web.CSP do
 
   1. **An inline `<style>` or `<script>` carries the page's nonce.** The
      module writes none of its own; the Leaf editor of a post's body
-     (`Web.Edit`) renders one of each and takes the nonces as attributes of
-     the live component:
+     (`Web.Edit`) renders one of each and takes the nonces as attributes:
 
-         <.live_component
-           module={Leaf}
+         <.leaf_editor
            script_nonce={PhoenixKitPosts.Web.CSP.nonce(:script) || ""}
            style_nonce={PhoenixKitPosts.Web.CSP.nonce(:style)}
          />
 
      `script_nonce` is a string to Leaf, `""` for none; `style_nonce` is `nil`
-     for none. Leaf before 0.13.5 has no `style_nonce`: through
-     `<.live_component module={Leaf}>` it ignores it, without a warning, and
-     puts `script_nonce` on the `<style>` too. **Only through that form**:
-     the function component `<.leaf_editor style_nonce={…}>` declares its
-     attributes and warns on Leaf before 0.13.5, which fails
-     `--warnings-as-errors`.
+     for none. Both are declared attributes of `leaf_editor/1` from Leaf
+     0.13.5, the module's Leaf floor, so a misspelled one is a compile
+     warning.
 
   2. **No inline event handlers** (`onclick="…"`, `onerror="…"`): no nonce can
      cover an attribute. Use a `phx-` binding or `Phoenix.LiveView.JS`, or a

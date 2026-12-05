@@ -93,14 +93,13 @@ defmodule PhoenixKitPosts.MixProject do
 
       # The post editor (`Web.Edit` renders `Leaf` directly, with wiki links).
       # Declared here rather than left to core's transitive pin, which still
-      # admits 0.4–0.9. Floor 0.10.1: 0.10.0 sanitizes what it renders and
-      # writes typed text back as text rather than markdown syntax, and 0.10.1
-      # stops dropping text typed right after a `[[wiki link]]` on save.
-      # Open ceiling across later 0.x minors. `style_nonce` (0.13.5) is passed
-      # without requiring it, a floor of 0.13.5 not resolving with core 3.5 and
-      # 3.6: through `<.live_component module={Leaf}>` an older Leaf ignores the
-      # assign without a warning (`<.leaf_editor>` would warn).
-      {:leaf, ">= 0.10.1 and < 1.0.0"},
+      # admits 0.4–0.12. Since 0.10.0 Leaf sanitizes what it renders and writes
+      # typed text back as text rather than markdown syntax; 0.10.1 stops
+      # dropping text typed right after a `[[wiki link]]` on save.
+      # Floor 0.13.5: `style_nonce`, so a nonce-only `style-src` covers the
+      # editor's inline `<style>` (core 3.10, the core floor, admits it).
+      # Open ceiling across later 0.x minors.
+      {:leaf, ">= 0.13.5 and < 1.0.0"},
 
       # LiveView is needed for the admin pages.
       {:phoenix_live_view, "~> 1.1"},

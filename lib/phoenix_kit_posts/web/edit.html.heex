@@ -97,10 +97,7 @@
                       {String.length(@content)}/{@max_content_length}
                     </span>
                   </label>
-                  <%!-- The live component, not `<.leaf_editor>`: that one declares
-                       its attributes and warns on a Leaf without `style_nonce`. --%>
-                  <.live_component
-                    module={Leaf}
+                  <.leaf_editor
                     id="post-content-editor"
                     content={@content}
                     mode={@editor_mode}

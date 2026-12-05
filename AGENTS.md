@@ -17,9 +17,9 @@ standalone Phoenix app.
 - **Depends on:** `phoenix_kit` `>= 3.10.0 and < 4.0.0` (Hex; floor 3.10.0,
   the first core with `PhoenixKitWeb.CSP`, ceiling open through core 3.x),
   `phoenix_kit_comments` `~> 0.5` (hard; `Web.Details` does an unguarded
-  `use PhoenixKitComments.Embed`), `leaf` `>= 0.10.1 and < 1.0.0` (the
+  `use PhoenixKitComments.Embed`), `leaf` `>= 0.13.5 and < 1.0.0` (the
   post editor; declared directly because core's own pin still admits
-  0.4–0.9, and 0.10.1 stops dropping text typed after a wiki link),
+  0.4–0.12, and 0.13.5 is the first with `style_nonce`),
   `phoenix_live_view` `~> 1.1`, `mdex` `~> 0.13` (Markdown rendering on the
   details page, wiki links included).
 - **Consumed by:** no sibling module depends on the package. Core reaches it
@@ -576,12 +576,10 @@ and no inline event handler of its own.
   `script_nonce={PhoenixKitPosts.Web.CSP.nonce(:script) || ""}` and
   `style_nonce={PhoenixKitPosts.Web.CSP.nonce(:style)}`. Every new Leaf render
   does the same.
-- **Render Leaf as `<.live_component module={Leaf}>`**, never
-  `<.leaf_editor>`. `style_nonce` is Leaf 0.13.5 and is not required (the Leaf
-  floor is 0.10.1): through the live component an
-  older Leaf ignores the assign, without a warning, and puts `script_nonce` on
-  both tags. `<.leaf_editor style_nonce={…}>` declares its attributes and warns
-  on Leaf before 0.13.5, which fails `--warnings-as-errors`.
+- **Render Leaf as `<.leaf_editor>`** (imported from `Leaf`): it declares
+  its attributes, so a misspelled or dropped one is a compile warning, which
+  `--warnings-as-errors` fails. `style_nonce` is one of them from Leaf 0.13.5,
+  the Leaf floor. `<.live_component module={Leaf}>` takes any assign silently.
 - **`Web.CSP` is the only caller of core's `PhoenixKitWeb.CSP`** (core 3.10,
   the floor), called directly; it folds a blank nonce into `nil`.
 - **The nonces reach the editor both ways.** Leaf is part of the first (dead)
@@ -601,8 +599,7 @@ and no inline event handler of its own.
 Guarded by `test/csp_inline_tags_test.exs` (sources: inline tags, handlers, the
 bundle, both attributes on every Leaf render) and
 `test/integration/editor_csp_test.exs` (the rendered editor with and without
-nonces, dead and connected render; a Leaf without `style_nonce` is reported
-as skipped). Inline `style="…"` attributes are not covered yet.
+nonces, dead and connected render). Inline `style="…"` attributes are not covered yet.
 
 ## Versioning & releases
 

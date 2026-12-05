@@ -17,15 +17,6 @@ defmodule PhoenixKitPosts.Integration.EditorCSPTest do
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKitPosts.Web
 
-  # Leaf's `style_nonce` is newer than the module's Leaf floor: the tests that
-  # need it are skipped, visibly, where it is missing. `PhoenixKitWeb.CSP` is
-  # in every core the floor admits.
-  @leaf_style_nonce? Code.ensure_loaded?(Leaf) and
-                       :style_nonce in Enum.map(
-                         Leaf.__components__().leaf_editor.attrs,
-                         & &1.name
-                       )
-
   setup do
     previous = Application.fetch_env(:phoenix_kit, :csp_nonce_assign_key)
 
@@ -87,10 +78,6 @@ defmodule PhoenixKitPosts.Integration.EditorCSPTest do
   end
 
   describe "with the host's nonces" do
-    if not @leaf_style_nonce? do
-      @describetag skip: "the installed Leaf has no style_nonce"
-    end
-
     @nonced [~s(<script nonce="script-n0nce">), ~s(<style nonce="style-n0nce">)]
 
     test "the dead render carries them", %{user: user} do

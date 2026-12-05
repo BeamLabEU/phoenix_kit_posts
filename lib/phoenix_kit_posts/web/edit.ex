@@ -26,6 +26,7 @@ defmodule PhoenixKitPosts.Web.Edit do
 
   alias Phoenix.Component
 
+  import Leaf, only: [leaf_editor: 1]
   alias PhoenixKit.Modules.Storage.URLSigner
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
