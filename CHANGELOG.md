@@ -1,15 +1,16 @@
 # Changelog
 
-## 0.8.1 - 2026-12-05
+## 0.9.0 - 2026-12-05
 
 ### Fixed
 
-- **The post editor works under a nonce-only Content-Security-Policy.** The Leaf editor renders an inline `<script>` and `<style>` of its own and was given no nonce, so a host policy of `script-src 'self' 'nonce-…'` blocked them. The editor now receives the page's script and style nonces from core's `PhoenixKitWeb.CSP` (core 3.10 or later; feature-detected, so the `phoenix_kit` floor stays 3.5.0 and an older core renders as before). A nonce-only `style-src` also needs Leaf 0.13.5 or later; an older Leaf puts the script nonce on both tags. The editor is now rendered as `<.live_component module={Leaf}>` rather than `<.leaf_editor>`, which would warn on a Leaf without `style_nonce`.
+- **The post editor works under a nonce-only Content-Security-Policy.** The Leaf editor renders an inline `<script>` and `<style>` of its own and was given no nonce, so a host policy of `script-src 'self' 'nonce-…'` blocked them. The editor now receives the page's script and style nonces from core's `PhoenixKitWeb.CSP`. A nonce-only `style-src` also needs Leaf 0.13.5 or later; an older Leaf puts the script nonce on both tags. The editor is now rendered as `<.live_component module={Leaf}>` rather than `<.leaf_editor>`, which would warn on a Leaf without `style_nonce`.
 
 ### Changed
 
+- **The `phoenix_kit` floor is `>= 3.10.0 and < 4.0.0`**, up from 3.5.0: 3.10.0 is the first core with `PhoenixKitWeb.CSP`, which the editor now calls directly instead of feature-detecting. The schema-prefix check of the module's migration chain likewise always uses core's `validate_prefix!/1` now.
 - **Wiki-link handling is hardened against forged editor messages.** `resolve_wiki_targets/2` answers a target too long to equal any slug or title (over 4 bytes per column character, since `varchar(255)` counts characters) as missing without sending it to Postgres. The new-post title prefilled by Ctrl/Cmd-clicking a missing target is clamped to the title column. A Leaf notification the editor page does not handle (`{:leaf_suggest, …}`, `{:leaf_focus, …}`, …) is ignored instead of crashing the page.
-- Locked dependencies refreshed (`phoenix_kit` 3.10.0, `phoenix_kit_comments` 0.8.0, `leaf` 0.13.10, `mdex` 0.15.1, `ecto`/`ecto_sql` 3.15.0, `postgrex` 0.23.0, `db_connection` 2.10.3 for security advisory EEF-CVE-2026-133555). No requirement in `mix.exs` changed.
+- Locked dependencies refreshed (`phoenix_kit` 3.10.0, `phoenix_kit_comments` 0.8.0, `leaf` 0.13.10, `mdex` 0.15.1, `ecto`/`ecto_sql` 3.15.0, `postgrex` 0.23.0, `db_connection` 2.10.3 for security advisory EEF-CVE-2026-133555). No other requirement in `mix.exs` changed.
 
 ## 0.8.0 - 2026-11-16
 
