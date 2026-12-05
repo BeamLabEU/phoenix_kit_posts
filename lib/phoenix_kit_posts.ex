@@ -552,12 +552,14 @@ defmodule PhoenixKitPosts do
   # past the cap is left out of the answer.
   @max_wiki_targets 200
 
-  # A target longer than this can never match: it is compared against `slug`
-  # and `lower(title)`, whose columns hold at most `varchar(n)` bytes, and
-  # full case mapping (`lower/1`) can triple a string's byte length in the
-  # worst case. The list is client-controlled, so the bound keeps one forged
+  # A target longer than this can never match. It is compared against `slug`
+  # and `lower(title)`, and `varchar(n)` bounds CHARACTERS, not bytes: a UTF-8
+  # character is up to 4 bytes, so a full 255-character emoji title is 1020
+  # bytes. Case mapping never merges characters, so a name whose downcased
+  # form equals `lower(title)` has at most as many characters as the title.
+  # The list is client-controlled, so the bound keeps one forged
   # `resolve_links` event from shipping megabytes of targets to Postgres.
-  @max_wiki_target_bytes 3 * max(Post.column_widths().slug, Post.column_widths().title)
+  @max_wiki_target_bytes 4 * max(Post.column_widths().slug, Post.column_widths().title)
 
   @doc """
   Resolves wiki-link targets (the `Target` of `[[Target]]` in post content)

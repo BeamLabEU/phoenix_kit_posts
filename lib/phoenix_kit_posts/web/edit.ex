@@ -366,8 +366,11 @@ defmodule PhoenixKitPosts.Web.Edit do
 
   # Catch-all for the editor's remaining notifications. Leaf sends more than
   # the clauses above (`{:leaf_suggest, …}`, `{:leaf_focus, …}`, … — its
-  # moduledoc lists them) and the dependency has an open ceiling, so an
-  # unknown `{:leaf_…, …}` is ignored here rather than crashing the editor.
+  # moduledoc lists them; every one is a `{tag, payload}` pair) and the
+  # dependency has an open ceiling. A guard cannot test an atom's prefix, so
+  # this ignores any `{atom, payload}` pair rather than only `{:leaf_…, …}`:
+  # dropping a stray message beats crashing the editor and losing unsaved
+  # work. A specific clause must therefore sit ABOVE this one to be reached.
   def handle_info({msg, _payload}, socket) when is_atom(msg), do: {:noreply, socket}
 
   defp prefill_title(%{"title" => title}) when is_binary(title) do

@@ -124,11 +124,22 @@ defmodule PhoenixKitPosts.Integration.WikiLinksTest do
 
     test "a target too long to equal a slug or title resolves to nil, the rest still do", ctx do
       post = post_fixture(ctx.author, title: "Short", status: "public")
-      over_long = String.duplicate("a", 1000)
+      # Past 4 bytes x 255 characters: no `varchar(255)` value is this long.
+      over_long = String.duplicate("a", 1021)
 
       assert %{^over_long => nil, "Short" => %{uuid: uuid}} =
                PhoenixKitPosts.resolve_wiki_targets([over_long, "Short"])
 
+      assert uuid == post.uuid
+    end
+
+    test "a full-width multibyte title still resolves (varchar counts characters, not bytes)",
+         ctx do
+      # 255 four-byte characters: 1020 bytes, within `varchar(255)`.
+      title = String.duplicate("😀", PhoenixKitPosts.Post.column_widths().title)
+      post = post_fixture(ctx.author, title: title, status: "public")
+
+      assert %{^title => %{uuid: uuid}} = PhoenixKitPosts.resolve_wiki_targets([title])
       assert uuid == post.uuid
     end
   end
