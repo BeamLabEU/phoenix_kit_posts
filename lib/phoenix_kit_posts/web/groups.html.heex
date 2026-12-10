@@ -156,7 +156,7 @@
                 <%!-- Actions --%>
                 <div class="card-actions justify-end mt-4">
                   <.link
-                    navigate={Routes.path("/admin/posts/groups/#{group.uuid}")}
+                    navigate={Routes.path("/admin/posts?group=#{group.uuid}")}
                     class="btn btn-primary btn-sm"
                   >
                     <.icon name="hero-eye" class="w-4 h-4 mr-1" /> View Posts

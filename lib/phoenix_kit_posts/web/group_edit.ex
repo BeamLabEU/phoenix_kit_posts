@@ -185,11 +185,11 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
   defp save_group(socket, nil, group_params) do
     # Creating new group
     case PhoenixKitPosts.create_group(socket.assigns.current_user.uuid, group_params) do
-      {:ok, group} ->
+      {:ok, _group} ->
         {:noreply,
          socket
          |> put_flash(:info, "Group created successfully")
-         |> push_navigate(to: Routes.path("/admin/posts/groups/#{group.uuid}"))}
+         |> push_navigate(to: Routes.path("/admin/posts/groups"))}
 
       {:error, _changeset} ->
         {:noreply,
@@ -202,11 +202,11 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
   defp save_group(socket, _group_uuid, group_params) do
     # Updating existing group
     case PhoenixKitPosts.update_group(socket.assigns.group, group_params) do
-      {:ok, group} ->
+      {:ok, _group} ->
         {:noreply,
          socket
          |> put_flash(:info, "Group updated successfully")
-         |> push_navigate(to: Routes.path("/admin/posts/groups/#{group.uuid}"))}
+         |> push_navigate(to: Routes.path("/admin/posts/groups"))}
 
       {:error, _changeset} ->
         {:noreply,
