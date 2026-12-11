@@ -92,9 +92,10 @@ defmodule PhoenixKitPosts.Web.Posts do
     socket =
       socket
       |> apply_params(params)
+      |> load_groups()
+      |> drop_unknown_group_filter()
       |> load_posts()
       |> load_stats()
-      |> load_groups()
 
     {:noreply, socket}
   end
@@ -367,6 +368,16 @@ defmodule PhoenixKitPosts.Web.Posts do
     |> assign(:page, String.to_integer(Map.get(params, "page", "1")))
   end
 
+  # `?group=` is client-supplied. Only a board in `@groups` (the ones this
+  # viewer may see) filters the list: anything else — deleted, malformed, or
+  # somebody's private board — falls back to all posts, so the list never
+  # tells what a hidden board holds. Needs `load_groups/1` to have run.
+  defp drop_unknown_group_filter(socket) do
+    if Enum.any?(socket.assigns.groups, &(&1.uuid == socket.assigns.filter_group)),
+      do: socket,
+      else: assign(socket, :filter_group, "all")
+  end
+
   defp load_posts(socket) do
     opts = [
       page: socket.assigns.page,
@@ -379,15 +390,16 @@ defmodule PhoenixKitPosts.Web.Posts do
       opts
       |> maybe_add_filter(:type, socket.assigns.filter_type)
       |> maybe_add_filter(:status, socket.assigns.filter_status)
+      |> maybe_add_filter(:group_uuid, socket.assigns.filter_group)
       |> maybe_add_search(socket.assigns.search_query)
-
-    # Build count opts (same filters, no pagination/preload)
-    count_opts =
-      opts
-      |> Keyword.drop([:page, :per_page, :preload])
 
     # Others' drafts and unpublished posts only with `posts.view_all`.
     opts = opts ++ Access.list_opts(socket.assigns[:phoenix_kit_current_scope])
+
+    # Build count opts (same filters, visibility included, no
+    # pagination/preload): the count drives the pager, so one that covered
+    # posts the list leaves out would offer pages with nothing on them.
+    count_opts = Keyword.drop(opts, [:page, :per_page, :preload])
 
     posts = PhoenixKitPosts.list_posts(opts)
     total_count = PhoenixKitPosts.count_posts(count_opts)
@@ -440,6 +452,11 @@ defmodule PhoenixKitPosts.Web.Posts do
   end
 
   defp maybe_add_search(opts, _), do: opts
+
+  # A page of the list as it is filtered now.
+  defp page_path(assigns, page) do
+    Routes.path("/admin/posts?#{build_url_params(assigns, %{"page" => to_string(page)})}")
+  end
 
   defp build_url_params(assigns, new_params) do
     params = %{

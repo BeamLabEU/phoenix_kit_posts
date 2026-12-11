@@ -1,0 +1,141 @@
+defmodule PhoenixKitPosts.Integration.PostListFiltersTest do
+  @moduledoc """
+  The admin list's group filter (`?group=<uuid>`, what the groups page's
+  "View Posts" links to) and its pager. Callbacks are driven directly — this
+  suite has no endpoint.
+  """
+
+  use PhoenixKitPosts.DataCase, async: false
+
+  @moduletag :capture_log
+
+  alias PhoenixKit.Users.Auth.Scope
+  alias PhoenixKitPosts.Web
+
+  setup do
+    author = user_fixture()
+    other = user_fixture()
+
+    {:ok, group} =
+      PhoenixKitPosts.create_group(author.uuid, %{name: "Field team", is_public: false})
+
+    {:ok, author: author, other: other, group: group}
+  end
+
+  defp load(user, params, extra \\ %{}) do
+    scope = %Scope{
+      user: user,
+      authenticated?: true,
+      cached_roles: MapSet.new(),
+      cached_permissions: MapSet.new(["posts"])
+    }
+
+    socket = %Phoenix.LiveView.Socket{
+      assigns:
+        Map.merge(
+          %{
+            __changed__: %{},
+            flash: %{},
+            phoenix_kit_current_scope: scope,
+            phoenix_kit_current_user: user,
+            current_user: user,
+            per_page: 20,
+            bulk_uuids: [],
+            loading: true
+          },
+          extra
+        )
+    }
+
+    {:noreply, socket} = Web.Posts.handle_params(params, "/admin/posts", socket)
+    socket.assigns
+  end
+
+  defp uuids(assigns), do: assigns.posts |> Enum.map(& &1.uuid) |> Enum.sort()
+
+  describe "?group=" do
+    test "lists only that group's posts, and counts only them", ctx do
+      inside = post_fixture(ctx.author)
+      _outside = post_fixture(ctx.author)
+      {:ok, 1} = PhoenixKitPosts.add_posts_to_group([inside.uuid], ctx.group.uuid)
+
+      assigns = load(ctx.author, %{"group" => ctx.group.uuid})
+
+      assert uuids(assigns) == [inside.uuid]
+      assert assigns.total_count == 1
+    end
+
+    test "combines with the other filters", ctx do
+      draft = post_fixture(ctx.author)
+      public = post_fixture(ctx.author, status: "public")
+      {:ok, 2} = PhoenixKitPosts.add_posts_to_group([draft.uuid, public.uuid], ctx.group.uuid)
+
+      assigns = load(ctx.author, %{"group" => ctx.group.uuid, "status" => "public"})
+
+      assert uuids(assigns) == [public.uuid]
+    end
+
+    test "an empty group lists nothing", ctx do
+      post_fixture(ctx.author)
+
+      assigns = load(ctx.author, %{"group" => ctx.group.uuid})
+
+      assert assigns.posts == []
+      assert assigns.total_count == 0
+    end
+
+    test "another user's private group is ignored, so its posts are not revealed", ctx do
+      inside = post_fixture(ctx.author, status: "public")
+      outside = post_fixture(ctx.author, status: "public")
+      {:ok, 1} = PhoenixKitPosts.add_posts_to_group([inside.uuid], ctx.group.uuid)
+
+      assigns = load(ctx.other, %{"group" => ctx.group.uuid})
+
+      assert assigns.filter_group == "all"
+      assert inside.uuid in uuids(assigns)
+      assert outside.uuid in uuids(assigns)
+    end
+
+    test "a value that is no uuid is ignored, not a crash", ctx do
+      post = post_fixture(ctx.author)
+
+      assigns = load(ctx.author, %{"group" => "nonsense"})
+
+      assert assigns.filter_group == "all"
+      assert post.uuid in uuids(assigns)
+    end
+  end
+
+  describe "the pager" do
+    test "counts what the viewer may see, not posts the list hides", ctx do
+      post_fixture(ctx.author, status: "draft")
+      post_fixture(ctx.author, status: "public")
+
+      before = load(ctx.other, %{}).total_count
+      post_fixture(ctx.author, status: "draft")
+
+      assert load(ctx.other, %{}).total_count == before
+    end
+
+    test "keeps the filters on the next and previous links", ctx do
+      posts = for _ <- 1..3, do: post_fixture(ctx.author)
+      {:ok, 3} = PhoenixKitPosts.add_posts_to_group(Enum.map(posts, & &1.uuid), ctx.group.uuid)
+
+      html =
+        ctx.author
+        |> load(%{"group" => ctx.group.uuid, "page" => "2"}, %{per_page: 1})
+        |> Map.merge(%{url_path: "/admin/posts", current_locale: "en", flash: %{}})
+        |> Web.Posts.render()
+        |> Phoenix.LiveViewTest.rendered_to_string()
+
+      pages =
+        ~r|href="[^"]*/admin/posts\?([^"]*)"|
+        |> Regex.scan(html, capture: :all_but_first)
+        |> List.flatten()
+        |> Enum.map(&(&1 |> String.replace("&amp;", "&") |> URI.decode_query()))
+
+      assert %{"page" => "1", "group" => ctx.group.uuid} in pages
+      assert %{"page" => "3", "group" => ctx.group.uuid} in pages
+    end
+  end
+end

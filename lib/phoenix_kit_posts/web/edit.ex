@@ -137,7 +137,9 @@ defmodule PhoenixKitPosts.Web.Edit do
   def handle_event("save", %{"post" => post_params}, socket) do
     # Merge content from assigns (stored separately from form)
     content = socket.assigns[:live_content] || socket.assigns.content
-    post_params = Map.put(post_params, "content", content)
+    # The author is the server's to say: `Post.changeset/2` casts `user_uuid`,
+    # so a crafted save could otherwise put the post in someone else's name.
+    post_params = post_params |> Map.delete("user_uuid") |> Map.put("content", content)
 
     # Parse tags from content if auto-tagging is enabled
     tags = PhoenixKitPosts.parse_hashtags(content)

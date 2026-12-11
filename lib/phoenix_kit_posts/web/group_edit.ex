@@ -147,11 +147,17 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
     # Auto-generate slug from name if slug is empty
     group_params = maybe_generate_slug(group_params)
 
-    # Convert visibility string to is_public boolean for schema
+    # The schema stores visibility as a boolean. The form's own "visibility"
+    # stays in the params: the changeset does not cast it, and a refused save
+    # re-renders the form from them — without it the select falls back to its
+    # first option, so a group meant to be private would be saved public.
+    #
+    # The owner is the server's to say, never the form's: `PostGroup.changeset/2`
+    # casts `user_uuid`, so a crafted save could hand the group to another user.
     group_params =
       group_params
       |> Map.put("is_public", Map.get(group_params, "visibility") == "public")
-      |> Map.delete("visibility")
+      |> Map.delete("user_uuid")
 
     save_group(
       socket,

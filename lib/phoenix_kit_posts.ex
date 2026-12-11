@@ -400,7 +400,7 @@ defmodule PhoenixKitPosts do
           |> repo().insert()
 
         with {:ok, post} <- result do
-          log_post_activity("post.created", post.uuid, post.title, uuid)
+          log_post_activity("post.created", post.uuid, post.title, actor_uuid: uuid)
         end
 
         result
@@ -451,7 +451,7 @@ defmodule PhoenixKitPosts do
     result = repo().delete(post)
 
     with {:ok, deleted} <- result do
-      log_post_activity("post.deleted", deleted.uuid, deleted.title, post_actor(post, opts))
+      log_post_activity("post.deleted", deleted.uuid, deleted.title, actor_opts(post, opts))
     end
 
     result
@@ -645,6 +645,7 @@ defmodule PhoenixKitPosts do
       it for a viewer without `posts.view_all` (see `PhoenixKitPosts.Access`)
     - `:status` - Filter by status (draft/public/unlisted/scheduled)
     - `:type` - Filter by type (post/snippet/repost)
+    - `:group_uuid` - Only posts in this group (board)
     - `:search` - Search in title and content
     - `:page` - Page number (default: 1)
     - `:per_page` - Items per page (default: 20)
@@ -675,6 +676,7 @@ defmodule PhoenixKitPosts do
     |> maybe_filter_visible_to(Keyword.get(opts, :visible_to, :all))
     |> maybe_filter_by_status(status)
     |> maybe_filter_by_type(type)
+    |> maybe_filter_by_group(Keyword.get(opts, :group_uuid))
     |> maybe_search(search)
     |> order_by([p], desc: p.inserted_at)
     |> maybe_paginate(page, per_page)
@@ -686,7 +688,7 @@ defmodule PhoenixKitPosts do
   Counts posts matching the given filter options.
 
   Accepts the same filter options as `list_posts/1` (`:user_uuid`, `:visible_to`, `:status`,
-  `:type`, `:search`)
+  `:type`, `:group_uuid`, `:search`)
   but ignores pagination options.
   """
   def count_posts(opts \\ []) do
@@ -700,6 +702,7 @@ defmodule PhoenixKitPosts do
     |> maybe_filter_visible_to(Keyword.get(opts, :visible_to, :all))
     |> maybe_filter_by_status(status)
     |> maybe_filter_by_type(type)
+    |> maybe_filter_by_group(Keyword.get(opts, :group_uuid))
     |> maybe_search(search)
     |> repo().aggregate(:count)
   rescue
@@ -808,7 +811,7 @@ defmodule PhoenixKitPosts do
           "post.published",
           published.uuid,
           published.title,
-          post_actor(post, opts)
+          actor_opts(post, opts)
         )
 
         {:published, published}
@@ -1093,7 +1096,7 @@ defmodule PhoenixKitPosts do
       result = do_like_post(post_uuid, user_uuid)
 
       with {:ok, _like} <- result do
-        log_post_activity("post.liked", post_uuid, nil, user_uuid)
+        log_post_activity("post.liked", post_uuid, nil, actor_uuid: user_uuid)
       end
 
       result
@@ -1837,6 +1840,17 @@ defmodule PhoenixKitPosts do
     where(query, [p], p.type == ^type)
   end
 
+  defp maybe_filter_by_group(query, nil), do: query
+
+  # A subquery, not a join: `maybe_search/2` and the other filters bind the
+  # post positionally, and a join would also need a `distinct` for the count.
+  defp maybe_filter_by_group(query, group_uuid) do
+    in_group =
+      from(ga in PostGroupAssignment, where: ga.group_uuid == ^group_uuid, select: ga.post_uuid)
+
+    where(query, [p], p.uuid in subquery(in_group))
+  end
+
   defp maybe_search(query, nil), do: query
 
   defp maybe_search(query, search_term) do
@@ -1864,26 +1878,32 @@ defmodule PhoenixKitPosts do
   # carries `resource_type: "post"` + the post uuid, so the feed resolves it to
   # the post's page via `resolve_comment_resources/1`. Core's log never raises,
   # so a logging failure never breaks the underlying post operation.
-  defp log_post_activity(action, post_uuid, title, actor_uuid) do
+  defp log_post_activity(action, post_uuid, title, actor_opts) do
     metadata =
       if title,
         do: %{"actor_role" => "user", "title" => title},
         else: %{"actor_role" => "user"}
 
-    PhoenixKit.Activity.log("posts", action,
-      mode: "auto",
-      actor_uuid: actor_uuid,
-      resource_type: "post",
-      resource_uuid: post_uuid,
-      metadata: metadata
+    PhoenixKit.Activity.log(
+      "posts",
+      action,
+      actor_opts ++
+        [mode: "auto", resource_type: "post", resource_uuid: post_uuid, metadata: metadata]
     )
 
     :ok
   end
 
   # Actor for owner-context actions (publish/delete): an explicit `:actor_uuid`
-  # from the caller, else the post's author.
-  defp post_actor(%Post{user_uuid: owner}, opts), do: Keyword.get(opts, :actor_uuid, owner)
+  # from the caller, else the post's author. `PhoenixKitWeb.Actor.opts/1` also
+  # says who is really behind the session — acting for an organization, or signed
+  # in as this user — and those travel with it, or the feed would put an
+  # administrator's delete in the name of the user they signed in as.
+  defp actor_opts(%Post{user_uuid: owner}, opts) do
+    opts
+    |> Keyword.take([:actor_uuid, :acting_user_uuid, :impersonated_by_uuid])
+    |> Keyword.put_new(:actor_uuid, owner)
+  end
 
   # Get repository based on configuration (for tests and apps with custom repos)
   defp repo do

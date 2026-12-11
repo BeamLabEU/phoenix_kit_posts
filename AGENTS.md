@@ -152,10 +152,12 @@ Repo-local aliases:
 - Activity logging: `log_post_activity/4` writes `PhoenixKit.Activity.log/3`
   entries with `module: "posts"`, `mode: "auto"`, `resource_type: "post"`,
   `resource_uuid`, and metadata `%{"actor_role" => "user", "title" => title}`.
-  Actions are `post.created`, `post.published`, `post.deleted` (updates are
+  Actions are `post.created`, `post.published`, `post.deleted`, `post.liked` (updates are
   not logged). The actor is the creator for `created`; for `published` and
   `deleted` it is the `:actor_uuid` option when the caller passes one (the
-  admin LiveViews pass `PhoenixKitWeb.Actor.opts/1`), else the post's author.
+  admin LiveViews pass `PhoenixKitWeb.Actor.opts/1`), else the post's author;
+  that helper's `:acting_user_uuid` / `:impersonated_by_uuid` are passed on to
+  core's log, so an action in a borrowed session names the real person.
   Core's log never raises, so logging can never fail the post operation. Metadata carries the title and nothing else
   about the user.
 - Soft delete: none. `delete_post/2` is a hard delete; the FK cascades remove
@@ -255,7 +257,12 @@ Repo-local aliases:
   page shows only the viewer's own boards and public ones
   (`Access.group_list_opts/1`, `list_groups/1`'s `:visible_to`), and posts go
   only into the viewer's own boards unless they hold `posts.manage_all`
-  (`Access.can_add_to_group?/2`, checked in `bulk_add_to_group`).
+  (`Access.can_add_to_group?/2`, checked in `bulk_add_to_group`). The list's
+  `?group=` filter applies only to a board in that visible set
+  (`Web.Posts.drop_unknown_group_filter/1`); any other value shows all posts,
+  so the filter never reveals what a hidden board holds.
+  The form never sets the owner: `Web.Edit` and `Web.GroupEdit` drop
+  `user_uuid` from the params, which both changesets cast.
   Every write `handle_event` re-checks — hidden buttons are not the guard —
   and checks use `Scope.can?/2`, never role names or raw key membership.
 - `Web.Settings` needs `posts.settings` at mount and on `save` /
@@ -362,7 +369,7 @@ test/support/                             # Test.Repo, DataCase (fixtures + asse
 Key context areas in `PhoenixKitPosts`: CRUD (`create_post/2` requires an
 existing user, `update_post/2`, `delete_post/2`, `get_post/2`, `get_post!/2`,
 `get_post_by_slug/2`, `resolve_wiki_targets/2`, `list_posts/1` with `:user_uuid` / `:status` / `:type` /
-`:search` / `:page` + `:per_page` / `:preload`, `count_posts/1`,
+`:group_uuid` / `:search` / `:page` + `:per_page` / `:preload`, `count_posts/1`,
 `list_public_posts/1`); publishing (`publish_post/2`, `schedule_post/4`,
 `unschedule_post/1`, `draft_post/1`, `process_scheduled_posts/0`); counter
 caches (`increment_*`/`decrement_*` for like, dislike, comment; `view`);
