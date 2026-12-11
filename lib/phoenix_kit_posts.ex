@@ -390,9 +390,7 @@ defmodule PhoenixKitPosts do
   defp create_post_with_uuid(user_uuid, attrs) do
     case Auth.get_user(user_uuid) do
       %{uuid: uuid} ->
-        attrs =
-          attrs
-          |> Map.put("user_uuid", uuid)
+        attrs = put_owner(attrs, uuid)
 
         result =
           %Post{}
@@ -1430,10 +1428,7 @@ defmodule PhoenixKitPosts do
   defp create_group_with_uuid(user_uuid, attrs) do
     case Auth.get_user(user_uuid) do
       %{uuid: uuid} ->
-        # The same key style as the caller's attrs: the admin form sends
-        # string keys, and Ecto refuses a map that mixes the two.
-        key = if Enum.any?(Map.keys(attrs), &is_binary/1), do: "user_uuid", else: :user_uuid
-        attrs = Map.put(attrs, key, uuid)
+        attrs = put_owner(attrs, uuid)
 
         %PostGroup{}
         |> PostGroup.changeset(attrs)
@@ -1566,6 +1561,9 @@ defmodule PhoenixKitPosts do
 
   @doc """
   Lists user's groups.
+
+  Options: `:search` (text in the name or the description; blank means no
+  search) and `:preload`.
   """
   def list_user_groups(user_uuid, opts \\ [])
 
@@ -1577,6 +1575,7 @@ defmodule PhoenixKitPosts do
     preloads = Keyword.get(opts, :preload, [])
 
     from(g in PostGroup, where: g.user_uuid == ^user_uuid, order_by: [asc: g.position])
+    |> maybe_search_groups(Keyword.get(opts, :search))
     |> repo().all()
     |> repo().preload(preloads)
   end
@@ -1862,6 +1861,32 @@ defmodule PhoenixKitPosts do
       [p],
       ilike(p.title, ^search_pattern) or ilike(p.content, ^search_pattern)
     )
+  end
+
+  defp maybe_search_groups(query, nil), do: query
+
+  defp maybe_search_groups(query, search_term) do
+    case String.trim(search_term) do
+      "" ->
+        query
+
+      term ->
+        search_pattern = "%#{term}%"
+
+        where(
+          query,
+          [g],
+          ilike(g.name, ^search_pattern) or ilike(g.description, ^search_pattern)
+        )
+    end
+  end
+
+  # Forms send string keys, code calls with atoms, and `cast/3` raises on a map
+  # that mixes the two — so the keys become strings before the owner joins them.
+  defp put_owner(attrs, user_uuid) do
+    attrs
+    |> Map.new(fn {key, value} -> {to_string(key), value} end)
+    |> Map.put("user_uuid", user_uuid)
   end
 
   defp maybe_paginate(query, nil, _per_page), do: query
