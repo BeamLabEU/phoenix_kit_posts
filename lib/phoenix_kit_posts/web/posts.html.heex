@@ -44,7 +44,7 @@
 
     <%!-- Filters & Search --%>
     <div class="bg-base-200 rounded-lg p-6 mb-6">
-      <.form for={%{}} phx-change="filter" class="space-y-4">
+      <.form for={%{}} phx-change="filter" phx-submit="filter" class="space-y-4">
         <%!-- Search Bar --%>
         <div class="fieldset">
           <label class="label">

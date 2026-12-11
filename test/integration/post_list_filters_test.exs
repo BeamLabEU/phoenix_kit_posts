@@ -106,6 +106,35 @@ defmodule PhoenixKitPosts.Integration.PostListFiltersTest do
     end
   end
 
+  describe "the search box" do
+    # A form with `phx-change` but no `phx-submit` is submitted by the browser
+    # on Enter, to `?search[query]=…` — a nested param this page cannot render.
+    test "Enter searches instead of leaving the form to the browser", ctx do
+      html =
+        ctx.author
+        |> load(%{})
+        |> Map.merge(%{url_path: "/admin/posts", current_locale: "en", flash: %{}})
+        |> Web.Posts.render()
+        |> Phoenix.LiveViewTest.rendered_to_string()
+
+      assert html =~ ~r/<form[^>]*phx-submit="filter"/
+    end
+
+    test "the filter event puts the search in the URL", ctx do
+      assigns = load(ctx.author, %{"type" => "post"})
+
+      {:noreply, s} =
+        Web.Posts.handle_event(
+          "filter",
+          %{"search" => %{"query" => " spring "}},
+          %Phoenix.LiveView.Socket{assigns: assigns}
+        )
+
+      {:live, :patch, %{to: to}} = s.redirected
+      assert %{"search" => "spring", "type" => "post"} = URI.decode_query(URI.parse(to).query)
+    end
+  end
+
   describe "the pager" do
     test "counts what the viewer may see, not posts the list hides", ctx do
       post_fixture(ctx.author, status: "draft")
