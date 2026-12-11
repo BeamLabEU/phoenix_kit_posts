@@ -1430,9 +1430,10 @@ defmodule PhoenixKitPosts do
   defp create_group_with_uuid(user_uuid, attrs) do
     case Auth.get_user(user_uuid) do
       %{uuid: uuid} ->
-        attrs =
-          attrs
-          |> Map.put(:user_uuid, uuid)
+        # The same key style as the caller's attrs: the admin form sends
+        # string keys, and Ecto refuses a map that mixes the two.
+        key = if Enum.any?(Map.keys(attrs), &is_binary/1), do: "user_uuid", else: :user_uuid
+        attrs = Map.put(attrs, key, uuid)
 
         %PostGroup{}
         |> PostGroup.changeset(attrs)

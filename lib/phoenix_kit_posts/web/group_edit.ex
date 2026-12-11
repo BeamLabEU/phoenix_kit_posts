@@ -40,8 +40,8 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
       socket =
         socket
         # Trail: Admin Panel / Posts / Groups / New group, or
-        # / Posts / Groups / <group> / Edit. A group has no page of its own,
-        # so its crumb is text. Title and crumbs land in handle_params.
+        # / Posts / Groups / <group name> on an edit (the tab reads
+        # "Edit <name>"). Title and crumbs land in handle_params.
         |> assign(:page_title, gettext("Group"))
         |> assign(:page_section, gettext("Posts"))
         |> assign(:page_section_path, Routes.path("/admin/posts"))
@@ -75,6 +75,22 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
 
   defp groups_crumb do
     %{label: gettext("Groups"), path: Routes.path("/admin/posts/groups")}
+  end
+
+  # An edit page names the group: the header shows its name, the browser tab
+  # reads "Edit <name>", and the trail stops at the Groups list. A group has
+  # no page of its own, so the name is not a link. A save leaves the page.
+  defp assign_edit_titles(socket, group) do
+    name =
+      case group.name && String.trim(group.name) do
+        blank when blank in [nil, ""] -> gettext("Untitled")
+        _ -> group.name
+      end
+
+    socket
+    |> assign(:page_title, gettext("Edit %{name}", name: name))
+    |> assign(:page_heading, name)
+    |> assign(:page_crumbs, [groups_crumb()])
   end
 
   defp load_group_form(socket, nil, current_user, project_title) do
@@ -120,8 +136,7 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
       form = Component.to_form(form_data, as: :post_group)
 
       socket
-      |> assign(:page_title, gettext("Edit"))
-      |> assign(:page_crumbs, [groups_crumb(), %{label: group.name}])
+      |> assign_edit_titles(group)
       |> assign(:project_title, project_title)
       |> assign(:group, group)
       |> assign(:form, form)
@@ -176,11 +191,11 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
   defp save_group(socket, nil, group_params) do
     # Creating new group
     case PhoenixKitPosts.create_group(socket.assigns.current_user.uuid, group_params) do
-      {:ok, group} ->
+      {:ok, _group} ->
         {:noreply,
          socket
          |> put_flash(:info, "Group created successfully")
-         |> push_navigate(to: Routes.path("/admin/posts/groups/#{group.uuid}"))}
+         |> push_navigate(to: Routes.path("/admin/posts/groups"))}
 
       {:error, _changeset} ->
         {:noreply,
@@ -193,11 +208,11 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
   defp save_group(socket, _group_uuid, group_params) do
     # Updating existing group
     case PhoenixKitPosts.update_group(socket.assigns.group, group_params) do
-      {:ok, group} ->
+      {:ok, _group} ->
         {:noreply,
          socket
          |> put_flash(:info, "Group updated successfully")
-         |> push_navigate(to: Routes.path("/admin/posts/groups/#{group.uuid}"))}
+         |> push_navigate(to: Routes.path("/admin/posts/groups"))}
 
       {:error, _changeset} ->
         {:noreply,

@@ -266,7 +266,7 @@ msgstr ""
 msgid "Publish post"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/edit.ex:524
+#: lib/phoenix_kit_posts/web/edit.ex:552
 #, elixir-autogen, elixir-format
 msgid "Something went wrong. Please try again."
 msgstr ""
@@ -276,12 +276,6 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "View post"
 msgstr ""
-
-#: lib/phoenix_kit_posts/web/edit.ex:89
-#: lib/phoenix_kit_posts/web/group_edit.ex:123
-#, elixir-autogen, elixir-format
-msgid "Edit"
-msgstr "Muuda"
 
 #: lib/phoenix_kit_posts/web/group_edit.html.heex:6
 #, elixir-autogen, elixir-format
@@ -299,13 +293,13 @@ msgstr "Grupp"
 msgid "Groups"
 msgstr "Grupid"
 
-#: lib/phoenix_kit_posts/web/group_edit.ex:91
+#: lib/phoenix_kit_posts/web/group_edit.ex:107
 #: lib/phoenix_kit_posts/web/group_edit.html.heex:8
 #, elixir-autogen, elixir-format
 msgid "New group"
 msgstr "Uus grupp"
 
-#: lib/phoenix_kit_posts/web/edit.ex:122
+#: lib/phoenix_kit_posts/web/edit.ex:119
 #, elixir-autogen, elixir-format
 msgid "New post"
 msgstr "Uus postitus"
@@ -331,8 +325,8 @@ msgstr "Postitused"
 msgid "Settings"
 msgstr "Seaded"
 
-#: lib/phoenix_kit_posts/web/details.ex:215
-#: lib/phoenix_kit_posts/web/edit.html.heex:277
+#: lib/phoenix_kit_posts/web/details.ex:217
+#: lib/phoenix_kit_posts/web/edit.html.heex:279
 #: lib/phoenix_kit_posts/web/posts.ex:332
 #, elixir-autogen, elixir-format
 msgid "Another user"
@@ -344,7 +338,7 @@ msgstr "Teine kasutaja"
 msgid "You don't have permission to change the Posts settings"
 msgstr "Sul pole õigust postituste seadeid muuta"
 
-#: lib/phoenix_kit_posts/web/details.ex:177
+#: lib/phoenix_kit_posts/web/details.ex:179
 #: lib/phoenix_kit_posts/web/posts.ex:319
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change this post"
@@ -360,7 +354,19 @@ msgstr "Sul pole õigust seda postitust vaadata"
 msgid "You don't have permission to add posts to this group"
 msgstr "Sul pole õigust sellesse gruppi postitusi lisada"
 
-#: lib/phoenix_kit_posts/web/edit.ex:382
+#: lib/phoenix_kit_posts/web/edit.ex:410
 #, elixir-autogen, elixir-format
 msgid "No post with this title yet. Ctrl/Cmd-click to start one."
 msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.ex:138
+#: lib/phoenix_kit_posts/web/group_edit.ex:91
+#, elixir-autogen, elixir-format
+msgid "Edit %{name}"
+msgstr "Muuda %{name}"
+
+#: lib/phoenix_kit_posts/web/edit.ex:133
+#: lib/phoenix_kit_posts/web/group_edit.ex:86
+#, elixir-autogen, elixir-format
+msgid "Untitled"
+msgstr "Pealkirjata"

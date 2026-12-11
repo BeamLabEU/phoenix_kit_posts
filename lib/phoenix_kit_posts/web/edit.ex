@@ -86,10 +86,7 @@ defmodule PhoenixKitPosts.Web.Edit do
 
           {:noreply,
            socket
-           |> assign(:page_title, gettext("Edit"))
-           |> assign(:page_crumbs, [
-             %{label: post.title, path: Routes.path("/admin/posts/#{post.uuid}")}
-           ])
+           |> assign_edit_titles(post)
            |> assign(:post, post)
            |> assign(:form, Component.to_form(form_data, as: :post))
            |> assign(:content, post.content || "")
@@ -125,6 +122,23 @@ defmodule PhoenixKitPosts.Web.Edit do
      |> assign(:form, Component.to_form(form_data, as: :post))
      |> assign(:content, "")
      |> load_form_data()}
+  end
+
+  # An edit page names the post: the header shows its title, linked to the
+  # post's own page; the browser tab reads "Edit <title>"; the trail stops at
+  # the list. A save leaves the page, so the title cannot go stale here.
+  defp assign_edit_titles(socket, post) do
+    name =
+      case post.title && String.trim(post.title) do
+        blank when blank in [nil, ""] -> gettext("Untitled")
+        _ -> post.title
+      end
+
+    socket
+    |> assign(:page_title, gettext("Edit %{name}", name: name))
+    |> assign(:page_heading, name)
+    |> assign(:page_heading_path, Routes.path("/admin/posts/#{post.uuid}"))
+    |> assign(:page_crumbs, [])
   end
 
   @impl true

@@ -82,7 +82,7 @@ defmodule PhoenixKitPosts.Web.Groups do
 
   @impl true
   def handle_event("view_group", %{"id" => group_uuid}, socket) do
-    {:noreply, push_navigate(socket, to: Routes.path("/admin/posts/groups/#{group_uuid}"))}
+    {:noreply, push_navigate(socket, to: Routes.path("/admin/posts?group=#{group_uuid}"))}
   end
 
   @impl true
