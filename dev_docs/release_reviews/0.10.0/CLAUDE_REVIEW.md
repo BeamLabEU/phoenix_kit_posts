@@ -1,4 +1,4 @@
-# Release report: phoenix_kit_posts 0.10.0
+# Release review: phoenix_kit_posts 0.10.0
 
 Prepared 2026-12-20 by Claude (Opus 5.5). Range reviewed: tag `0.9.0`..the
 release commit (`46445f3` through `fc25653`, plus the release commit itself).

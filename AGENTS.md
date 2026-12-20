@@ -629,7 +629,35 @@ publish has succeeded.
 
 - Commit messages start with an action verb (`Add`, `Update`, `Fix`, `Remove`, `Merge`).
 - Version bumps and CHANGELOG entries land with the release commit on upstream, not in feature PRs.
-- Review files live in `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md`, one file per reviewing agent, never edited by another agent; `FOLLOW_UP.md` records how each finding was resolved. Severities: `BUG - CRITICAL/HIGH/MEDIUM`, `IMPROVEMENT - HIGH/MEDIUM`, `NITPICK`.
+- **PR reviews:** `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md` (`CLAUDE_REVIEW.md` for Claude). Severities: `BUG - CRITICAL/HIGH/MEDIUM`, `IMPROVEMENT - HIGH/MEDIUM`, `NITPICK`.
+- **Every other review and note** (a release review, a review of direct commits, a handoff, a plan): see "dev_docs" below. `dev_docs/pull_requests/` holds pull requests only.
+
+## dev_docs
+
+Notes for people and agents working on this repository, laid out as in
+core (`phoenix_kit`'s `dev_docs/README.md`). `dev_docs/README.md` has the
+same table.
+
+| What you are writing | Where it goes |
+|---|---|
+| A review of one pull request | `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md` |
+| How the findings of a PR review were resolved | `FOLLOW_UP.md` in that PR's folder |
+| A release review (everything since the last release, before the next) | `dev_docs/release_reviews/{version}/{AGENT}_REVIEW.md` |
+| Any other review (direct commits, a batch of merges, a topic, a week) | `dev_docs/reviews/{YYYY-MM-DD}-{topic}/{AGENT}_REVIEW.md` |
+| A handoff, or a bug report or spec sent by a host or another module | `dev_docs/handoffs/{YYYY-MM-DD}-{topic}.md` |
+| The design of a change | `dev_docs/plans/{YYYY-MM-DD}-{topic}.md` |
+| The diagnosis of one bug | `dev_docs/investigations/{YYYY-MM-DD}-{topic}.md` |
+| A pattern checked across the codebase | `dev_docs/audits/{YYYY-MM-DD}-{topic}-audit.md` |
+| How a part of the module works, for contributors | `dev_docs/guides/{YYYY-MM-DD}-{topic}.md` |
+
+- ⚠️ **`dev_docs/pull_requests/` holds pull requests only.** Every folder in it starts with a real PR number. A review of anything that is not one PR goes to `release_reviews/` or `reviews/`. A review of several PRs at once writes one file per PR there and its summary in `reviews/`.
+- **Only `pull_requests/` has a `{year}/` level.** `release_reviews/` is by version, bare as the tags are (`0.10.0`); `reviews/` by the day of the review and a topic (`2026-12-20-direct-commits`).
+- **A release review is filed under the version it is for**, not under a date. The folder is made when the first review is written, and is used by every agent reviewing that release.
+- **Each agent writes its own file** (`CLAUDE_REVIEW.md`, `CODEX_REVIEW.md`, `GEMINI_REVIEW.md`, …) and never edits another agent's. A second review of the same thing by the same agent is a new section in its own file, or a file with the date in its name (`CLAUDE_REVIEW_2026-09-16.md`).
+- **A review is written to its file, not only said in the chat.** A review that fixed things names the commits.
+- **Nothing is kept directly in `dev_docs/`** except `README.md` and `todos.md`. A note that fits no folder is a handoff.
+- **Moving a document:** `git mv` it, then fix the links to it (`git grep` the old path: other reviews, `FOLLOW_UP.md` files, `CHANGELOG.md`, and comments in `lib/` and `test/`).
+- ⚠️ **`dev_docs/` is never published.** The Hex package is `lib priv .formatter.exs mix.exs README.md CHANGELOG.md LICENSE` (`package/0` in `mix.exs`). A document a host application needs goes into `README.md` or a `@moduledoc`, never into `dev_docs/`.
 
 ## TODOs
 

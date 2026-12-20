@@ -1,7 +1,7 @@
 # PR #20 Follow-up — Module-owned migration chain V1
 
 After-action for `CLAUDE_REVIEW.md` (the author-side agent review) and
-`CLAUDE_OPUS5_REVIEW.md` (the independent review). Verified against current
+`CLAUDE_REVIEW_2026-09-16.md` (the independent review). Verified against current
 code on `main`.
 
 ## Merged as-is
