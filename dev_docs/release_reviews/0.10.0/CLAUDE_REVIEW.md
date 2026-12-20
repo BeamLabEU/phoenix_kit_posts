@@ -13,7 +13,7 @@ verify it.
 | `@version` 0.9.0 → 0.10.0, CHANGELOG entry | done |
 | `mix precommit` | clean |
 | Full suite with the DB tier (`PGDATABASE=beamlab_test PGPOOL=8 mix test`) | 194 tests, 0 failures |
-| Commit + push to `main` | done (release commit "Bump version to 0.10.0") |
+| Commit + push to `main` | done: `15285a7` "Bump version to 0.10.0" (floor, version, CHANGELOG, query-param fix, tests); `d03480e` dev_docs layout to match core (this file moved here) |
 | `mix hex.publish`, tag `0.10.0`, GitHub release | **NOT done**: awaiting the maintainer's go-ahead |
 
 ## 1. Core floor 3.10 → 3.13
@@ -89,7 +89,8 @@ migration log shows V239→V241 applied.
 ## 3. How to re-check
 
 ```bash
-git show --stat HEAD                       # release commit contents
+git show --stat 15285a7                    # release commit contents
+git show --stat d03480e                    # dev_docs layout (docs only, no code)
 git diff 0.9.0..HEAD -- lib mix.exs test   # whole reviewed range
 mix precommit
 PGDATABASE=beamlab_test PGPOOL=8 mix test  # without PGDATABASE the :integration tier is skipped silently
