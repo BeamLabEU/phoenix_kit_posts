@@ -167,4 +167,36 @@ defmodule PhoenixKitPosts.Integration.PostListFiltersTest do
       assert %{"page" => "3", "group" => ctx.group.uuid} in pages
     end
   end
+
+  describe "malformed query strings" do
+    test "a page that is not a positive integer reads as page 1", ctx do
+      post = post_fixture(ctx.author)
+
+      for page <- ["abc", "0", "-3", "2x", ""] do
+        assigns = load(ctx.author, %{"page" => page})
+        assert assigns.page == 1, "?page=#{page}"
+        assert uuids(assigns) == [post.uuid]
+      end
+    end
+
+    test "a filter that is not a string reads as its default", ctx do
+      post = post_fixture(ctx.author)
+
+      assigns =
+        load(ctx.author, %{
+          "search" => ["x"],
+          "type" => %{"a" => "b"},
+          "status" => ["draft"],
+          "group" => ["x"],
+          "page" => ["2"]
+        })
+
+      assert assigns.search_query == ""
+      assert assigns.filter_type == "all"
+      assert assigns.filter_status == "all"
+      assert assigns.filter_group == "all"
+      assert assigns.page == 1
+      assert uuids(assigns) == [post.uuid]
+    end
+  end
 end

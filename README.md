@@ -9,7 +9,7 @@ Social posts module for [PhoenixKit](https://github.com/BeamLabEU/phoenix_kit) â
 ## Requirements
 
 - Elixir ~> 1.18
-- [PhoenixKit](https://github.com/BeamLabEU/phoenix_kit) >= 3.11.0 and < 4.0.0 (host application)
+- [PhoenixKit](https://github.com/BeamLabEU/phoenix_kit) >= 3.13.0 and < 4.0.0 (host application)
 - Phoenix LiveView ~> 1.1
 - Leaf `~> 0.15`
 

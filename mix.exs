@@ -1,7 +1,7 @@
 defmodule PhoenixKitPosts.MixProject do
   use Mix.Project
 
-  @version "0.9.0"
+  @version "0.10.0"
   @source_url "https://github.com/BeamLabEU/phoenix_kit_posts"
 
   def project do
@@ -79,8 +79,13 @@ defmodule PhoenixKitPosts.MixProject do
       # migration chain that builds this module's tables, which is why the
       # integration suite cares which core resolves here.
       #
-      # PhoenixKit 3.11 is the first core release that allows Leaf 0.15.
-      pk_dep(:phoenix_kit, ">= 3.11.0 and < 4.0.0"),
+      # Floor 3.13.0: the release this module is built and tested against.
+      # It is past the first core that admits Leaf 0.15 (3.11), the first that
+      # renders `page_heading` / `page_heading_path` on the edit pages (3.12),
+      # and the one whose orphan-file check honours `file_references/0` for
+      # tables under a non-`public` prefix (3.13). Ceiling open through every
+      # core 3.x (see test/core_pin_conformance_test.exs).
+      pk_dep(:phoenix_kit, ">= 3.13.0 and < 4.0.0"),
       # Comments module for post detail page comments section. `Web.Details`
       # does an unguarded `use PhoenixKitComments.Embed` (first published in
       # 0.2.6), so the dep is hard; 0.5 is the line this release is built and

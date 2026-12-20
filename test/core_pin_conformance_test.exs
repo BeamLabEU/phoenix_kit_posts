@@ -5,14 +5,21 @@ defmodule PhoenixKitPosts.CorePinConformanceTest do
   Guards the `:phoenix_kit` requirement against being re-narrowed to a single
   core MINOR, and against a local path override reaching a commit.
 
-  PhoenixKit 3.11.0 admits Leaf 0.15. Keep the range open through all
-  later core 3.x releases so hosts can update core independently.
+  The trap is the three-segment form: `~> 3.13.0` expands to
+  `>= 3.13.0 and < 3.14.0`, so no later core minor satisfies it, and a host
+  running this module alongside a newer core gets an unsolvable dependency
+  set. Nothing else in this repo's own test run would notice.
+
+  The requirement is `>= 3.13.0 and < 4.0.0`: floor 3.13.0 (the release this
+  module is built and tested against; see the comment on the pin in
+  `mix.exs`), ceiling open through every core 3.x. Raising the FLOOR is
+  allowed; move `@must_admit` / `@must_reject` with it.
   """
 
-  @must_admit ["3.11.0", "3.11.1", "3.12.0", "3.99.9"]
-  @must_reject ["1.7.236", "2.65.0", "3.0.0", "3.5.0", "3.6.0", "3.9.9", "3.10.0", "4.0.0"]
+  @must_admit ["3.13.0", "3.13.1", "3.14.0", "3.99.9"]
+  @must_reject ["1.7.236", "2.65.0", "3.0.0", "3.10.0", "3.11.0", "3.12.0", "3.12.9", "4.0.0"]
 
-  test "the :phoenix_kit requirement admits every core >= 3.11.0 minor and nothing else" do
+  test "the :phoenix_kit requirement admits every core >= 3.13.0 minor and nothing else" do
     requirement = core_requirement()
 
     assert match?({:ok, _parsed}, Version.parse_requirement(requirement)),
@@ -22,7 +29,7 @@ defmodule PhoenixKitPosts.CorePinConformanceTest do
       assert Version.match?(version, requirement),
              "`:phoenix_kit` requirement #{inspect(requirement)} rejects core #{version}. " <>
                "A pin that excludes a core minor breaks `mix deps.get` for every host " <>
-               "running this module alongside that core. Keep the floor patch-precise and the ceiling open (`>= 3.11.0 and < 4.0.0`)."
+               "running this module alongside that core. Keep the floor patch-precise and the ceiling open (`>= 3.13.0 and < 4.0.0`)."
     end
 
     for version <- @must_reject do

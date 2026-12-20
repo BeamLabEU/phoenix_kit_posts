@@ -358,14 +358,31 @@ defmodule PhoenixKitPosts.Web.Posts do
     |> assign(:per_page, per_page)
   end
 
+  # The query string is client-supplied: a value that is not a string
+  # (`?search[]=x`) reads as its default, and a page that is not a positive
+  # integer (`?page=abc`, `?page=0`) as page 1, instead of crashing the page.
   defp apply_params(socket, params) do
     socket
-    |> assign(:filter_type, Map.get(params, "type", "all"))
-    |> assign(:filter_status, Map.get(params, "status", "all"))
-    |> assign(:filter_group, Map.get(params, "group", "all"))
-    |> assign(:filter_tag, Map.get(params, "tag", "all"))
-    |> assign(:search_query, Map.get(params, "search", ""))
-    |> assign(:page, String.to_integer(Map.get(params, "page", "1")))
+    |> assign(:filter_type, string_param(params, "type", "all"))
+    |> assign(:filter_status, string_param(params, "status", "all"))
+    |> assign(:filter_group, string_param(params, "group", "all"))
+    |> assign(:filter_tag, string_param(params, "tag", "all"))
+    |> assign(:search_query, string_param(params, "search", ""))
+    |> assign(:page, page_param(params))
+  end
+
+  defp string_param(params, key, default) do
+    case Map.get(params, key) do
+      value when is_binary(value) -> value
+      _ -> default
+    end
+  end
+
+  defp page_param(params) do
+    case Integer.parse(string_param(params, "page", "1")) do
+      {page, ""} when page >= 1 -> page
+      _ -> 1
+    end
   end
 
   # `?group=` is client-supplied. Only a board in `@groups` (the ones this

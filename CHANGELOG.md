@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.10.0 - 2026-12-20
+
+### Changed
+
+- **The `phoenix_kit` floor is `>= 3.13.0 and < 4.0.0`**, up from 3.10.0. 3.11 is the first core that admits Leaf 0.15; 3.12 is the first that shows the record's name in the edit pages' header (`page_heading` / `page_heading_path`, see below); 3.13 is the release this one is built and tested against, and its orphan-file check honours this module's `file_references/0` for tables under a non-`public` prefix. Run `mix deps.update phoenix_kit leaf` on a host with an older core or Leaf locked.
+- **The `leaf` requirement is `~> 0.15`** (core's own), up from `>= 0.13.5`. Leaf 0.15 makes the editor's HTML tab opt-in; the post editor opts in (`html_mode={true}`), so it keeps the tab it had. Leaf 0.15 also brings the slash menu and table controls; 0.16 ships Leaf's own translations of its toolbar and menus.
+- **Edit pages name the record.** The post and group edit pages show the post's title or the group's name in the header (a post's links to its page) and read "Edit <name>" in the browser tab ("Untitled" when blank; translated in et and ru). The record's own crumb is gone from the trail.
+- **Saving a group returns to the groups list**, and a group's "View Posts" opens the posts list filtered to that group (`/admin/posts?group=<uuid>`).
+- Locked dependencies refreshed (`phoenix_kit` 3.13.0, `phoenix_kit_comments` 0.10.0, `leaf` 0.16.0, `mdex` 0.15.3, `phoenix` 1.8.19, `phoenix_live_view` 1.2.18, `postgrex` 0.23.1, among others).
+
+### Fixed
+
+- **The posts list's group filter works.** `?group=` and the Group dropdown were ignored, so every post was listed. The list now filters by a group, but only by one the viewer may see: any other value lists all posts, so the filter never reveals what a hidden board holds. `list_posts/1` and `count_posts/1` take a `:group_uuid` option.
+- **The posts list's pager keeps the filters** (it dropped search, status, type and group on Previous/Next), and its count covers only the posts the viewer may see, so it no longer offers pages with nothing on them.
+- **Enter in the posts list's search box no longer crashes the page** (the form was submitted by the browser to a URL the page could not read), and a malformed query string (`?page=abc`, `?page=0`, `?search[]=x`) reads as the defaults instead of crashing it.
+- **The groups page's search box searches** names and descriptions (`list_user_groups/2` ignored `:search`).
+- **Group links no longer answer 404**: saving a group and "View Posts" pointed at `/admin/posts/groups/<uuid>`, which has no route.
+- **A crafted form save can no longer put a post or a group in another user's name**: the edit pages drop `user_uuid` from the params, which both changesets cast.
+- **A refused group save no longer redraws a private group as public** (the visibility select fell back to its first option).
+- **`create_post/2` and `create_group/2` accept atom keys**, as documented; mixing them with the owner's string key raised `Ecto.CastError`.
+- **The activity log names who is really behind a borrowed session.** For a publish or a delete, `PhoenixKitWeb.Actor.opts/1`'s `:acting_user_uuid` and `:impersonated_by_uuid` now reach core's log with the actor, so an administrator's delete is not recorded in the name of the user they signed in as.
+
 ## 0.9.0 - 2026-12-05
 
 ### Fixed
