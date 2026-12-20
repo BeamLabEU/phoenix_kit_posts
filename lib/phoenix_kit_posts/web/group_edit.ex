@@ -174,11 +174,20 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
       |> Map.put("is_public", Map.get(group_params, "visibility") == "public")
       |> Map.delete("user_uuid")
 
-    save_group(
-      socket,
-      Map.get(socket.assigns.group, :uuid) || socket.assigns.group[:uuid],
-      group_params
-    )
+    # Re-checked here and not only when the form loaded: every write event
+    # re-checks. Groups are own-only — no `posts.manage_all` override, the
+    # same rule the load-time check and `Web.Groups`' delete apply.
+    group = socket.assigns.group
+
+    if Map.get(group, :user_uuid) != socket.assigns.current_user.uuid do
+      {:noreply, put_flash(socket, :error, "You don't have permission to edit this group")}
+    else
+      save_group(
+        socket,
+        Map.get(group, :uuid) || group[:uuid],
+        group_params
+      )
+    end
   end
 
   @impl true

@@ -69,4 +69,19 @@ defmodule PhoenixKitPosts.Integration.GroupSearchTest do
 
     assert html =~ ~r/<form[^>]*phx-submit="search"/
   end
+
+  # Event params are client-supplied: the one clause this event had matched
+  # only `%{"search" => %{"query" => binary}}`, and a query that was not a
+  # string reached `String.trim/1` in the search filter.
+  test "a search event with a malformed payload does not crash the page", ctx do
+    for params <- [
+          %{"search" => %{"query" => ["x"]}},
+          %{"search" => %{"query" => %{"a" => "b"}}},
+          %{"search" => "x"},
+          %{"value" => "x"},
+          %{}
+        ] do
+      assert {:noreply, _socket} = Web.Groups.handle_event("search", params, socket(ctx.user))
+    end
+  end
 end

@@ -164,7 +164,19 @@ defmodule PhoenixKitPosts.Web.Edit do
     # Get post_uuid - handle both struct and map cases
     post_uuid = Map.get(socket.assigns.post, :uuid)
 
-    save_post(socket, post_uuid, post_params, tags)
+    # Re-checked here and not only when the form loaded: every write event
+    # re-checks (PhoenixKitPosts.Access), so a socket holding a post this
+    # user may not change cannot save it. A new post (no uuid) is created in
+    # the server's name regardless.
+    if post_uuid &&
+         !Access.can_manage_post?(
+           socket.assigns[:phoenix_kit_current_scope],
+           socket.assigns.post
+         ) do
+      {:noreply, put_flash(socket, :error, "You don't have permission to edit this post")}
+    else
+      save_post(socket, post_uuid, post_params, tags)
+    end
   end
 
   @impl true

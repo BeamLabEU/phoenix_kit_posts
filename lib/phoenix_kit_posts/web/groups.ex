@@ -65,12 +65,17 @@ defmodule PhoenixKitPosts.Web.Groups do
   end
 
   @impl true
-  def handle_event("search", %{"search" => %{"query" => query}}, socket) do
+  def handle_event("search", %{"search" => %{"query" => query}}, socket) when is_binary(query) do
     {:noreply,
      socket
      |> assign(:search_query, query)
      |> load_groups()}
   end
+
+  # Event params are client-supplied: any other shape is ignored rather
+  # than crashing the page with a FunctionClauseError, and a query that is
+  # not a string never reaches `String.trim/1` in the search filter.
+  def handle_event("search", _params, socket), do: {:noreply, socket}
 
   @impl true
   def handle_event("clear_search", _params, socket) do

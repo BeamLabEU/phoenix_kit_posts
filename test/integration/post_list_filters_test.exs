@@ -199,4 +199,38 @@ defmodule PhoenixKitPosts.Integration.PostListFiltersTest do
       assert uuids(assigns) == [post.uuid]
     end
   end
+
+  describe "malformed event params" do
+    # Event params are client-supplied too, and the query-string hardening
+    # above does not reach them: the "filter" event read them raw.
+    test "a filter event with non-string values does not crash the page", ctx do
+      assigns = load(ctx.author, %{"type" => "post"})
+      socket = %Phoenix.LiveView.Socket{assigns: assigns}
+
+      for params <- [
+            %{"search" => %{"query" => ["x"]}},
+            %{"search" => %{"query" => %{"a" => "b"}}},
+            %{"filter" => %{"type" => ["post"]}},
+            %{"filter" => %{"status" => %{"a" => "b"}}}
+          ] do
+        assert {:noreply, _socket} = Web.Posts.handle_event("filter", params, socket)
+      end
+    end
+
+    test "a filter event with a valid search still patches the URL", ctx do
+      assigns = load(ctx.author, %{"type" => "post"})
+
+      {:noreply, s} =
+        Web.Posts.handle_event(
+          "filter",
+          %{"search" => %{"query" => " spring "}, "filter" => %{"status" => "draft"}},
+          %Phoenix.LiveView.Socket{assigns: assigns}
+        )
+
+      {:live, :patch, %{to: to}} = s.redirected
+
+      assert %{"search" => "spring", "status" => "draft", "type" => "post"} =
+               URI.decode_query(URI.parse(to).query)
+    end
+  end
 end

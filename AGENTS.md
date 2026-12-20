@@ -252,14 +252,17 @@ Repo-local aliases:
   `public`/`unlisted`) needs `posts.view_all` (or `manage_all`); an author's
   email shows only to the author or a `posts.view_all` holder; the admin
   list filters with `Access.list_opts/1` (`list_posts/1`'s `:visible_to`).
-  Groups (boards) follow the same split: without `posts.view_all` the list
-  page shows only the viewer's own boards and public ones
-  (`Access.group_list_opts/1`, `list_groups/1`'s `:visible_to`), and posts go
-  only into the viewer's own boards unless they hold `posts.manage_all`
-  (`Access.can_add_to_group?/2`, checked in `bulk_add_to_group`). The list's
-  `?group=` filter applies only to a board in that visible set
-  (`Web.Posts.drop_unknown_group_filter/1`); any other value shows all posts,
-  so the filter never reveals what a hidden board holds.
+  Groups (boards) follow the same split, with one deliberately narrower
+  rule: the posts list's Group dropdown and `?group=` filter see the
+  viewer's own boards and public ones (`Access.group_list_opts/1`,
+  `list_groups/1`'s `:visible_to`; `Web.Posts.drop_unknown_group_filter/1`
+  drops any other `?group=` value back to all posts, so the filter never
+  reveals what a hidden board holds), while the Groups page (`Web.Groups`)
+  lists only the viewer's own boards (`list_user_groups/2`) and its edit
+  and delete check ownership by `user_uuid` equality — no `posts.manage_all`
+  override, unlike posts. Posts go only into the viewer's own boards unless
+  they hold `posts.manage_all` (`Access.can_add_to_group?/2`, checked in
+  `bulk_add_to_group`).
   The form never sets the owner: `Web.Edit` and `Web.GroupEdit` drop
   `user_uuid` from the params, which both changesets cast.
   Every write `handle_event` re-checks — hidden buttons are not the guard —
@@ -672,3 +675,10 @@ same table.
 - Drop or repurpose the legacy comment schemas (`PostComment`, `CommentLike`,
   `CommentDislike`) and `PostView`. Trigger: a core migration that retires
   the tables; until then leave the schemas so `Post` still compiles.
+- Most `handle_event` clauses in the six LiveViews still match one params
+  shape with no fallback, and `Web.GroupEdit`'s save has no rescue (the
+  post editor's save has one): a crafted event payload (`search[query][]=x`,
+  a save without its form key, a non-string `name`) crashes the LiveView.
+  The posts list's query string and its filter/search events and the groups
+  page's search event are hardened; the rest are not. Trigger: a hardening
+  pass over the remaining events.

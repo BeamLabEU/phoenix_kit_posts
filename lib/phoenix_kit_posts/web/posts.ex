@@ -104,21 +104,35 @@ defmodule PhoenixKitPosts.Web.Posts do
 
   @impl true
   def handle_event("filter", params, socket) do
-    # Handle search and filter parameters
+    # Handle search and filter parameters. Event params are client-supplied
+    # too, so a value that is not a string (`search[query][]=x`) is dropped
+    # rather than crashing the page — the same rule `apply_params/2` applies
+    # to the query string.
     combined_params = %{}
 
     # Extract search parameters
     combined_params =
       case Map.get(params, "search") do
-        %{"query" => query} -> Map.put(combined_params, "search", String.trim(query || ""))
-        _ -> combined_params
+        %{"query" => query} when is_binary(query) ->
+          Map.put(combined_params, "search", String.trim(query))
+
+        _ ->
+          combined_params
       end
 
-    # Extract filter parameters
+    # Extract filter parameters, keeping only string values
     combined_params =
       case Map.get(params, "filter") do
-        filter_params when is_map(filter_params) -> Map.merge(combined_params, filter_params)
-        _ -> combined_params
+        filter_params when is_map(filter_params) ->
+          string_params =
+            filter_params
+            |> Enum.filter(fn {_key, value} -> is_binary(value) end)
+            |> Map.new()
+
+          Map.merge(combined_params, string_params)
+
+        _ ->
+          combined_params
       end
 
     # Reset to first page when filtering
