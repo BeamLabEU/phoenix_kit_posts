@@ -79,12 +79,8 @@ defmodule PhoenixKitPosts.MixProject do
       # migration chain that builds this module's tables, which is why the
       # integration suite cares which core resolves here.
       #
-      # Floor 3.10.0, the first core with `PhoenixKitWeb.CSP` (the post
-      # editor's nonces, called directly by `Web.CSP`) and the one whose
-      # `Migrations.Postgres.Helpers.validate_prefix!/1` the module chain uses
-      # unconditionally. Ceiling open through every core 3.x (see
-      # test/core_pin_conformance_test.exs).
-      pk_dep(:phoenix_kit, ">= 3.10.0 and < 4.0.0"),
+      # PhoenixKit 3.11 is the first core release that allows Leaf 0.15.
+      pk_dep(:phoenix_kit, ">= 3.11.0 and < 4.0.0"),
       # Comments module for post detail page comments section. `Web.Details`
       # does an unguarded `use PhoenixKitComments.Embed` (first published in
       # 0.2.6), so the dep is hard; 0.5 is the line this release is built and
@@ -92,14 +88,8 @@ defmodule PhoenixKitPosts.MixProject do
       {:phoenix_kit_comments, "~> 0.5"},
 
       # The post editor (`Web.Edit` renders `Leaf` directly, with wiki links).
-      # Declared here rather than left to core's transitive pin, which still
-      # admits 0.4–0.12. Since 0.10.0 Leaf sanitizes what it renders and writes
-      # typed text back as text rather than markdown syntax; 0.10.1 stops
-      # dropping text typed right after a `[[wiki link]]` on save.
-      # Floor 0.13.5: `style_nonce`, so a nonce-only `style-src` covers the
-      # editor's inline `<style>` (core 3.10, the core floor, admits it).
-      # Open ceiling across later 0.x minors.
-      {:leaf, ">= 0.13.5 and < 1.0.0"},
+      # Match core's Leaf requirement and admit future 0.x releases.
+      {:leaf, "~> 0.15"},
 
       # LiveView is needed for the admin pages.
       {:phoenix_live_view, "~> 1.1"},

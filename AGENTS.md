@@ -14,12 +14,10 @@ callbacks. `PhoenixKitPosts` is both the `PhoenixKit.Module` implementation
 and the context module for every post operation. This is a library, not a
 standalone Phoenix app.
 
-- **Depends on:** `phoenix_kit` `>= 3.10.0 and < 4.0.0` (Hex; floor 3.10.0,
-  the first core with `PhoenixKitWeb.CSP`, ceiling open through core 3.x),
+- **Depends on:** `phoenix_kit` `>= 3.11.0 and < 4.0.0` (the first
+  core release that admits Leaf 0.15),
   `phoenix_kit_comments` `~> 0.5` (hard; `Web.Details` does an unguarded
-  `use PhoenixKitComments.Embed`), `leaf` `>= 0.13.5 and < 1.0.0` (the
-  post editor; declared directly because core's own pin still admits
-  0.4–0.12, and 0.13.5 is the first with `style_nonce`),
+  `use PhoenixKitComments.Embed`), `leaf` `~> 0.15` (the post editor),
   `phoenix_live_view` `~> 1.1`, `mdex` `~> 0.13` (Markdown rendering on the
   details page, wiki links included).
 - **Consumed by:** no sibling module depends on the package. Core reaches it
@@ -90,7 +88,7 @@ plain Hex pin, so a local comments checkout means a temporary
 `{:phoenix_kit_comments, path: "../phoenix_kit_comments", override: true}`
 reverted together with `mix.lock` before committing.
 `test/core_pin_conformance_test.exs` fails on a committed `path:` dep and on a
-three-segment core pin (`~> 3.10.0` would exclude the next core minor for every
+three-segment core pin (`~> 3.11.0` would exclude the next core minor for every
 host); move its `@must_admit` / `@must_reject` lists together with the pin.
 
 Repo-local aliases:
@@ -585,10 +583,10 @@ and no inline event handler of its own.
   does the same.
 - **Render Leaf as `<.leaf_editor>`** (imported from `Leaf`): it declares
   its attributes, so a misspelled or dropped one is a compile warning, which
-  `--warnings-as-errors` fails. `style_nonce` is one of them from Leaf 0.13.5,
-  the Leaf floor. `<.live_component module={Leaf}>` takes any assign silently.
-- **`Web.CSP` is the only caller of core's `PhoenixKitWeb.CSP`** (core 3.10,
-  the floor), called directly; it folds a blank nonce into `nil`.
+  `--warnings-as-errors` fails. Leaf has declared `style_nonce` since 0.13.5.
+  `<.live_component module={Leaf}>` takes any assign silently.
+- **`Web.CSP` is the only caller of core's `PhoenixKitWeb.CSP`**.
+  It folds a blank nonce into `nil`.
 - **The nonces reach the editor both ways.** Leaf is part of the first (dead)
   render, covered by core's plug; after the socket connects core's admin live
   session (and `use PhoenixKitWeb, :live_view`) restores them. No view here is

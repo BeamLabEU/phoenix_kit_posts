@@ -18,8 +18,7 @@ defmodule PhoenixKitPosts.Web.CSP do
 
      `script_nonce` is a string to Leaf, `""` for none; `style_nonce` is `nil`
      for none. Both are declared attributes of `leaf_editor/1` from Leaf
-     0.13.5, the module's Leaf floor, so a misspelled one is a compile
-     warning.
+     0.13.5, so a misspelled one is a compile warning.
 
   2. **No inline event handlers** (`onclick="…"`, `onerror="…"`): no nonce can
      cover an attribute. Use a `phx-` binding or `Phoenix.LiveView.JS`, or a
@@ -34,9 +33,8 @@ defmodule PhoenixKitPosts.Web.CSP do
 
   ## Why a wrapper and not a direct call
 
-  Core 3.10, this module's floor, has `PhoenixKitWeb.CSP` and is called
-  directly. The wrapper stays as the one seam: it keeps the two Leaf rules
-  above next to the code, and folds a blank nonce into `nil` so a caller can
+  The wrapper calls `PhoenixKitWeb.CSP` directly and folds a blank nonce
+  into `nil` so a caller can
   write `nonce(:script) || ""` without checking for `""` as well.
 
   `test/csp_inline_tags_test.exs` fails on an inline tag without the nonce, on

@@ -116,6 +116,7 @@ defmodule PhoenixKitPosts.Integration.EditorCSPTest do
     assert leaf_tag(html) =~ ~r/\sstyle="/
     # What the editor is configured with reaches it.
     assert leaf_tag(html) =~ ~s(id="post-content-editor")
+    assert leaf_tag(html) =~ ~s(data-deny-html-mode="false")
     assert leaf_tag(html) =~ ~s(data-wikilinks-resolve="true")
     assert leaf_tag(html) =~ ~s(data-wikilinks-follow="modifier")
   end
