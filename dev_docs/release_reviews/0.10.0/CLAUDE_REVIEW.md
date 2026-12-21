@@ -101,3 +101,17 @@ PGDATABASE=beamlab_test PGPOOL=8 mix test  # without PGDATABASE the :integration
 1. `mix hex.publish --yes`
 2. `git tag 0.10.0 && git push origin 0.10.0` (bare tags; `source_ref` in `mix.exs` is `@version`)
 3. `gh release create 0.10.0` with the CHANGELOG entry, if the repo keeps GitHub releases (`gh release list`).
+
+## 5. Second pass, 2026-12-21: Vibe's fixes (`8a41a4d`)
+
+Read the whole diff of `8a41a4d` against `5c540f8`. No findings.
+
+- The new save guards do not block creation: `Web.GroupEdit` assigns a new
+  group as `%{uuid: nil, user_uuid: current_user.uuid}`, so the ownership
+  check passes; `Web.Edit` skips its check when the post has no uuid. Checked
+  by reading; no test drives a new-group save through the LiveView event.
+- The post guard uses `Access.can_manage_post?/2`, the same rule as the
+  form's load, so a `posts.manage_all` holder can still save.
+- `mix precommit` clean; full suite with the DB tier: 199 tests, 0 failures.
+- The CHANGELOG did not mention these fixes; added, and the entry is dated
+  2026-12-21.

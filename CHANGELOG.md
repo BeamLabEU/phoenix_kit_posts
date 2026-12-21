@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.0 - 2026-12-20
+## 0.10.0 - 2026-12-21
 
 ### Changed
 
@@ -14,10 +14,10 @@
 
 - **The posts list's group filter works.** `?group=` and the Group dropdown were ignored, so every post was listed. The list now filters by a group, but only by one the viewer may see: any other value lists all posts, so the filter never reveals what a hidden board holds. `list_posts/1` and `count_posts/1` take a `:group_uuid` option.
 - **The posts list's pager keeps the filters** (it dropped search, status, type and group on Previous/Next), and its count covers only the posts the viewer may see, so it no longer offers pages with nothing on them.
-- **Enter in the posts list's search box no longer crashes the page** (the form was submitted by the browser to a URL the page could not read), and a malformed query string (`?page=abc`, `?page=0`, `?search[]=x`) reads as the defaults instead of crashing it.
+- **Enter in the posts list's search box no longer crashes the page** (the form was submitted by the browser to a URL the page could not read), and a malformed query string (`?page=abc`, `?page=0`, `?search[]=x`) reads as the defaults instead of crashing it. A malformed filter event on the posts list, or search event on the groups page, is ignored the same way.
 - **The groups page's search box searches** names and descriptions (`list_user_groups/2` ignored `:search`).
 - **Group links no longer answer 404**: saving a group and "View Posts" pointed at `/admin/posts/groups/<uuid>`, which has no route.
-- **A crafted form save can no longer put a post or a group in another user's name**: the edit pages drop `user_uuid` from the params, which both changesets cast.
+- **A crafted form save can no longer put a post or a group in another user's name**: the edit pages drop `user_uuid` from the params, which both changesets cast. Saving also re-checks that the user may edit the record, not only when the form loads.
 - **A refused group save no longer redraws a private group as public** (the visibility select fell back to its first option).
 - **`create_post/2` and `create_group/2` accept atom keys**, as documented; mixing them with the owner's string key raised `Ecto.CastError`.
 - **The activity log names who is really behind a borrowed session.** For a publish or a delete, `PhoenixKitWeb.Actor.opts/1`'s `:acting_user_uuid` and `:impersonated_by_uuid` now reach core's log with the actor, so an administrator's delete is not recorded in the name of the user they signed in as.
