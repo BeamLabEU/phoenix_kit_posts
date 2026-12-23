@@ -65,7 +65,7 @@ defmodule PhoenixKitPosts.Web.Posts do
         socket
         # Landing page: the module is the title, no section (admin header trail).
         |> assign(:page_title, gettext("Posts"))
-        |> assign(:page_subtitle, "Manage and organize your social posts")
+        |> assign(:page_subtitle, gettext("Manage and organize your social posts"))
         |> assign(:project_title, project_title)
         |> assign(:current_user, current_user)
         |> assign(:posts, [])
@@ -83,7 +83,7 @@ defmodule PhoenixKitPosts.Web.Posts do
     else
       {:ok,
        socket
-       |> put_flash(:error, "Posts module is not enabled")
+       |> put_flash(:error, gettext("Posts module is not enabled"))
        |> push_navigate(to: Routes.path("/admin"))}
     end
   end
@@ -173,12 +173,12 @@ defmodule PhoenixKitPosts.Web.Posts do
           {:ok, _} ->
             {:noreply,
              socket
-             |> put_flash(:info, "Post deleted successfully")
+             |> put_flash(:info, gettext("Post deleted successfully"))
              |> load_posts()
              |> load_stats()}
 
           {:error, _changeset} ->
-            {:noreply, socket |> put_flash(:error, "Failed to delete post")}
+            {:noreply, socket |> put_flash(:error, gettext("Failed to delete post"))}
         end
     end
   end
@@ -194,12 +194,12 @@ defmodule PhoenixKitPosts.Web.Posts do
           {:ok, _} ->
             {:noreply,
              socket
-             |> put_flash(:info, "Post published successfully")
+             |> put_flash(:info, gettext("Post published successfully"))
              |> load_posts()
              |> load_stats()}
 
           {:error, _changeset} ->
-            {:noreply, socket |> put_flash(:error, "Failed to publish post")}
+            {:noreply, socket |> put_flash(:error, gettext("Failed to publish post"))}
         end
     end
   end
@@ -215,12 +215,12 @@ defmodule PhoenixKitPosts.Web.Posts do
           {:ok, _} ->
             {:noreply,
              socket
-             |> put_flash(:info, "Post moved to drafts")
+             |> put_flash(:info, gettext("Post moved to drafts"))
              |> load_posts()
              |> load_stats()}
 
           {:error, _changeset} ->
-            {:noreply, socket |> put_flash(:error, "Failed to update post")}
+            {:noreply, socket |> put_flash(:error, gettext("Failed to update post"))}
         end
     end
   end
@@ -250,7 +250,7 @@ defmodule PhoenixKitPosts.Web.Posts do
 
     {:noreply,
      socket
-     |> put_flash(:info, "Published #{count} post(s)")
+     |> put_flash(:info, ngettext("Published %{count} post", "Published %{count} posts", count))
      |> load_posts()
      |> load_stats()}
   end
@@ -275,7 +275,7 @@ defmodule PhoenixKitPosts.Web.Posts do
 
     {:noreply,
      socket
-     |> put_flash(:info, "Deleted #{count} post(s)")
+     |> put_flash(:info, ngettext("Deleted %{count} post", "Deleted %{count} posts", count))
      |> load_posts()
      |> load_stats()}
   end
@@ -319,11 +319,18 @@ defmodule PhoenixKitPosts.Web.Posts do
       {:ok, count} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Added #{count} post(s) to group")
+         |> put_flash(
+           :info,
+           ngettext(
+             "Added %{count} post to the group",
+             "Added %{count} posts to the group",
+             count
+           )
+         )
          |> load_posts()}
 
       {:error, _reason} ->
-        {:noreply, socket |> put_flash(:error, "Failed to add posts to group")}
+        {:noreply, socket |> put_flash(:error, gettext("Failed to add posts to group"))}
     end
   end
 
@@ -339,7 +346,7 @@ defmodule PhoenixKitPosts.Web.Posts do
           else: {:error, gettext("You don't have permission to change this post")}
 
       _ ->
-        {:error, "Post not found"}
+        {:error, gettext("Post not found")}
     end
   end
 
@@ -347,7 +354,7 @@ defmodule PhoenixKitPosts.Web.Posts do
   # or with `posts.view_all`, else the author's username.
   defp author_label(scope, post) do
     cond do
-      is_nil(post.user) -> "Unknown"
+      is_nil(post.user) -> gettext("Unknown")
       Access.can_see_author_email?(scope, post) -> post.user.email
       true -> Map.get(post.user, :username) || gettext("Another user")
     end
@@ -526,16 +533,16 @@ defmodule PhoenixKitPosts.Web.Posts do
     |> URI.encode_query()
   end
 
-  defp format_post_type("post"), do: "Post"
-  defp format_post_type("snippet"), do: "Snippet"
-  defp format_post_type("repost"), do: "Repost"
-  defp format_post_type(_), do: "Unknown"
+  defp format_post_type("post"), do: gettext("Post")
+  defp format_post_type("snippet"), do: gettext("Snippet")
+  defp format_post_type("repost"), do: gettext("Repost")
+  defp format_post_type(_), do: gettext("Unknown")
 
-  defp format_status("draft"), do: "Draft"
-  defp format_status("public"), do: "Public"
-  defp format_status("unlisted"), do: "Unlisted"
-  defp format_status("scheduled"), do: "Scheduled"
-  defp format_status(_), do: "Unknown"
+  defp format_status("draft"), do: gettext("Draft")
+  defp format_status("public"), do: gettext("Public")
+  defp format_status("unlisted"), do: gettext("Unlisted")
+  defp format_status("scheduled"), do: gettext("Scheduled")
+  defp format_status(_), do: gettext("Unknown")
 
   defp status_badge_class("draft"), do: "badge-neutral"
   defp status_badge_class("public"), do: "badge-success"

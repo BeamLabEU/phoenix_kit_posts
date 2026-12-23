@@ -71,7 +71,7 @@ defmodule PhoenixKitPosts.Web.Details do
       is_nil(post) ->
         {:noreply,
          socket
-         |> put_flash(:error, "Post not found")
+         |> put_flash(:error, gettext("Post not found"))
          |> push_navigate(to: Routes.path("/admin/posts"))}
 
       # Someone else's draft or unpublished post needs `posts.view_all`
@@ -185,11 +185,11 @@ defmodule PhoenixKitPosts.Web.Details do
       {:ok, _} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Post deleted successfully")
+         |> put_flash(:info, gettext("Post deleted successfully"))
          |> push_navigate(to: Routes.path("/admin/posts"))}
 
       {:error, _} ->
-        {:noreply, socket |> put_flash(:error, "Failed to delete post")}
+        {:noreply, socket |> put_flash(:error, gettext("Failed to delete post"))}
     end
   end
 
@@ -199,10 +199,13 @@ defmodule PhoenixKitPosts.Web.Details do
         {:noreply,
          socket
          |> assign(:post, updated_post)
-         |> put_flash(:info, "Post status updated to #{status}")}
+         |> put_flash(
+           :info,
+           gettext("Post status updated to %{status}", status: format_status(status))
+         )}
 
       {:error, _} ->
-        {:noreply, socket |> put_flash(:error, "Failed to update post status")}
+        {:noreply, socket |> put_flash(:error, gettext("Failed to update post status"))}
     end
   end
 
@@ -212,22 +215,22 @@ defmodule PhoenixKitPosts.Web.Details do
   # with `posts.view_all`, else the author's username.
   defp author_label(scope, post) do
     cond do
-      is_nil(post.user) -> "Unknown"
+      is_nil(post.user) -> gettext("Unknown")
       Access.can_see_author_email?(scope, post) -> post.user.email
       true -> Map.get(post.user, :username) || gettext("Another user")
     end
   end
 
-  defp format_post_type("post"), do: "Post"
-  defp format_post_type("snippet"), do: "Snippet"
-  defp format_post_type("repost"), do: "Repost"
-  defp format_post_type(_), do: "Unknown"
+  defp format_post_type("post"), do: gettext("Post")
+  defp format_post_type("snippet"), do: gettext("Snippet")
+  defp format_post_type("repost"), do: gettext("Repost")
+  defp format_post_type(_), do: gettext("Unknown")
 
-  defp format_status("draft"), do: "Draft"
-  defp format_status("public"), do: "Public"
-  defp format_status("unlisted"), do: "Unlisted"
-  defp format_status("scheduled"), do: "Scheduled"
-  defp format_status(_), do: "Unknown"
+  defp format_status("draft"), do: gettext("Draft")
+  defp format_status("public"), do: gettext("Public")
+  defp format_status("unlisted"), do: gettext("Unlisted")
+  defp format_status("scheduled"), do: gettext("Scheduled")
+  defp format_status(_), do: gettext("Unknown")
 
   defp format_type_badge_class("post"), do: "badge badge-primary"
   defp format_type_badge_class("snippet"), do: "badge badge-secondary"

@@ -3,7 +3,7 @@
       <.link
         navigate={Routes.path("/admin/settings/posts")}
         class="btn btn-ghost btn-sm"
-        title="Posts Settings"
+        title={gettext("Posts Settings")}
       >
         <.icon name="hero-cog-6-tooth" class="w-5 h-5" />
       </.link>
@@ -11,34 +11,34 @@
         navigate={Routes.path("/admin/posts/new")}
         class="btn btn-primary btn-sm"
       >
-        + New Post
+        + {gettext("New Post")}
       </.link>
     </div>
 
     <%!-- Statistics Summary --%>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
       <div class="stat bg-base-200 rounded-xl">
-        <div class="stat-title">Total Posts</div>
+        <div class="stat-title">{gettext("Total Posts")}</div>
         <div class="stat-value text-primary">{@stats.total}</div>
-        <div class="stat-desc">All time</div>
+        <div class="stat-desc">{gettext("All time")}</div>
       </div>
 
       <div class="stat bg-base-200 rounded-xl">
-        <div class="stat-title">Drafts</div>
+        <div class="stat-title">{gettext("Drafts")}</div>
         <div class="stat-value text-neutral">{@stats.drafts}</div>
-        <div class="stat-desc">Unpublished</div>
+        <div class="stat-desc">{gettext("Unpublished")}</div>
       </div>
 
       <div class="stat bg-base-200 rounded-xl">
-        <div class="stat-title">Public</div>
+        <div class="stat-title">{gettext("Public")}</div>
         <div class="stat-value text-success">{@stats.public}</div>
-        <div class="stat-desc">Live posts</div>
+        <div class="stat-desc">{gettext("Live posts")}</div>
       </div>
 
       <div class="stat bg-base-200 rounded-xl">
-        <div class="stat-title">Scheduled</div>
+        <div class="stat-title">{gettext("Scheduled")}</div>
         <div class="stat-value text-info">{@stats.scheduled}</div>
-        <div class="stat-desc">Auto-publish</div>
+        <div class="stat-desc">{gettext("Auto-publish")}</div>
       </div>
     </div>
 
@@ -48,13 +48,13 @@
         <%!-- Search Bar --%>
         <div class="fieldset">
           <label class="label">
-            <span class="fieldset-legend font-semibold">Search</span>
+            <span class="fieldset-legend font-semibold">{gettext("Search")}</span>
           </label>
           <input
             type="text"
             name="search[query]"
             value={@search_query}
-            placeholder="Search titles and content..."
+            placeholder={gettext("Search titles and content...")}
             class="input w-full"
           />
         </div>
@@ -64,14 +64,14 @@
           <%!-- Type Filter --%>
           <div class="fieldset">
             <label class="label">
-              <span class="fieldset-legend">Type</span>
+              <span class="fieldset-legend">{gettext("Type")}</span>
             </label>
             <label class="select w-full">
               <select name="filter[type]">
-                <option value="all" selected={@filter_type == "all"}>All Types</option>
-                <option value="post" selected={@filter_type == "post"}>Post</option>
-                <option value="snippet" selected={@filter_type == "snippet"}>Snippet</option>
-                <option value="repost" selected={@filter_type == "repost"}>Repost</option>
+                <option value="all" selected={@filter_type == "all"}>{gettext("All Types")}</option>
+                <option value="post" selected={@filter_type == "post"}>{gettext("Post")}</option>
+                <option value="snippet" selected={@filter_type == "snippet"}>{gettext("Snippet")}</option>
+                <option value="repost" selected={@filter_type == "repost"}>{gettext("Repost")}</option>
               </select>
             </label>
           </div>
@@ -79,16 +79,16 @@
           <%!-- Status Filter --%>
           <div class="fieldset">
             <label class="label">
-              <span class="fieldset-legend">Status</span>
+              <span class="fieldset-legend">{gettext("Status")}</span>
             </label>
             <label class="select w-full">
               <select name="filter[status]">
-                <option value="all" selected={@filter_status == "all"}>All Statuses</option>
-                <option value="draft" selected={@filter_status == "draft"}>Draft</option>
-                <option value="public" selected={@filter_status == "public"}>Public</option>
-                <option value="unlisted" selected={@filter_status == "unlisted"}>Unlisted</option>
+                <option value="all" selected={@filter_status == "all"}>{gettext("All Statuses")}</option>
+                <option value="draft" selected={@filter_status == "draft"}>{gettext("Draft")}</option>
+                <option value="public" selected={@filter_status == "public"}>{gettext("Public")}</option>
+                <option value="unlisted" selected={@filter_status == "unlisted"}>{gettext("Unlisted")}</option>
                 <option value="scheduled" selected={@filter_status == "scheduled"}>
-                  Scheduled
+                  {gettext("Scheduled")}
                 </option>
               </select>
             </label>
@@ -97,11 +97,11 @@
           <%!-- Group Filter --%>
           <div class="fieldset">
             <label class="label">
-              <span class="fieldset-legend">Group</span>
+              <span class="fieldset-legend">{gettext("Group")}</span>
             </label>
             <label class="select w-full">
               <select name="filter[group]">
-                <option value="all" selected={@filter_group == "all"}>All Groups</option>
+                <option value="all" selected={@filter_group == "all"}>{gettext("All Groups")}</option>
                 <%= for group <- @groups do %>
                   <option value={group.uuid} selected={@filter_group == group.uuid}>
                     {group.name}
@@ -130,10 +130,10 @@
         <%!-- Action Buttons --%>
         <div class="flex gap-2">
           <button type="button" phx-click="clear_filters" class="btn btn-ghost btn-sm">
-            Clear Filters
+            {gettext("Clear Filters")}
           </button>
           <button type="button" phx-click="refresh" class="btn btn-ghost btn-sm">
-            Refresh
+            {gettext("Refresh")}
           </button>
         </div>
       </.form>
@@ -143,11 +143,13 @@
       <%!-- Bulk Actions --%>
       <div class="alert alert-info mb-4" data-bulk-show="has-selection" style="display: none;">
         <div class="flex-1">
-          <span data-bulk-text-template="%{count} post(s) selected">0 post(s) selected</span>
+          <span data-bulk-text-template={gettext("Selected posts: %{count}", count: "%{count}")}>
+            {gettext("Selected posts: %{count}", count: 0)}
+          </span>
         </div>
         <div class="flex gap-2">
           <button data-bulk-action="bulk_publish" class="btn btn-success btn-sm">
-            Publish Selected
+            {gettext("Publish Selected")}
           </button>
           <div class="dropdown dropdown-end">
             <div
@@ -156,7 +158,7 @@
               class="btn btn-primary btn-sm"
               data-bulk-action="capture_selection"
             >
-              Add to Group
+              {gettext("Add to Group")}
             </div>
             <ul
               tabindex="0"
@@ -171,7 +173,7 @@
               <% end %>
               <%= if @target_groups == [] do %>
                 <li class="disabled">
-                  <span class="text-base-content/50">No groups yet</span>
+                  <span class="text-base-content/50">{gettext("No groups yet")}</span>
                 </li>
               <% end %>
             </ul>
@@ -179,9 +181,9 @@
           <button
             data-bulk-action="bulk_delete"
             class="btn btn-error btn-sm"
-            data-confirm="Are you sure you want to delete the selected posts?"
+            data-confirm={gettext("Are you sure you want to delete the selected posts?")}
           >
-            Delete Selected
+            {gettext("Delete Selected")}
           </button>
         </div>
       </div>
@@ -191,14 +193,14 @@
         <.table_default variant="zebra" class="w-full">
           <.table_default_header>
             <.table_default_row>
-              <.bulk_select_header_cell id="posts-select-all" aria_label="Select all posts" />
-              <.table_default_header_cell>Title</.table_default_header_cell>
-              <.table_default_header_cell>Type</.table_default_header_cell>
-              <.table_default_header_cell>Status</.table_default_header_cell>
-              <.table_default_header_cell>Author</.table_default_header_cell>
-              <.table_default_header_cell>Stats</.table_default_header_cell>
-              <.table_default_header_cell>Created</.table_default_header_cell>
-              <.table_default_header_cell>Actions</.table_default_header_cell>
+              <.bulk_select_header_cell id="posts-select-all" aria_label={gettext("Select all posts")} />
+              <.table_default_header_cell>{gettext("Title")}</.table_default_header_cell>
+              <.table_default_header_cell>{gettext("Type")}</.table_default_header_cell>
+              <.table_default_header_cell>{gettext("Status")}</.table_default_header_cell>
+              <.table_default_header_cell>{gettext("Author")}</.table_default_header_cell>
+              <.table_default_header_cell>{gettext("Stats")}</.table_default_header_cell>
+              <.table_default_header_cell>{gettext("Created")}</.table_default_header_cell>
+              <.table_default_header_cell>{gettext("Actions")}</.table_default_header_cell>
             </.table_default_row>
           </.table_default_header>
           <.table_default_body>
@@ -206,7 +208,7 @@
               <.table_default_row>
                 <.table_default_cell colspan={8} class="text-center py-8">
                   <span class="loading loading-spinner loading-lg"></span>
-                  <p class="mt-2">Loading posts...</p>
+                  <p class="mt-2">{gettext("Loading posts...")}</p>
                 </.table_default_cell>
               </.table_default_row>
             <% else %>
@@ -214,16 +216,16 @@
                 <.table_default_row>
                   <.table_default_cell colspan={8} class="text-center py-8">
                     <div class="text-base-content/60">
-                      <p class="text-lg mb-2">No posts found</p>
+                      <p class="text-lg mb-2">{gettext("No posts found")}</p>
                       <p class="text-sm">
                         <%= if @search_query != "" or @filter_status != "all" or @filter_type != "all" or
-                                @filter_group != "all" do %>
-                          Try adjusting your filters or
+                                @filter_group != "all" or @filter_tag != "all" do %>
+                          {gettext("No post matches these filters.")}
                           <button phx-click="clear_filters" class="link link-primary">
-                            clear filters
+                            {gettext("Clear filters")}
                           </button>
                         <% else %>
-                          Create your first post to get started
+                          {gettext("Create your first post to get started")}
                         <% end %>
                       </p>
                     </div>
@@ -261,9 +263,9 @@
                     </.table_default_cell>
                     <.table_default_cell>
                       <div class="flex gap-2 text-sm">
-                        <span title="Views">👁️ {post.view_count}</span>
-                        <span title="Likes">❤️ {post.like_count}</span>
-                        <span title="Comments">💬 {post.comment_count}</span>
+                        <span title={gettext("Views")}>👁️ {post.view_count}</span>
+                        <span title={gettext("Likes")}>❤️ {post.like_count}</span>
+                        <span title={gettext("Comments")}>💬 {post.comment_count}</span>
                       </div>
                     </.table_default_cell>
                     <.table_default_cell class="text-sm">
@@ -317,7 +319,7 @@
                           <button
                             phx-click="delete_post"
                             phx-value-id={post.uuid}
-                            data-confirm="Are you sure you want to delete this post?"
+                            data-confirm={gettext("Are you sure you want to delete this post?")}
                             class="btn btn-xs btn-outline btn-error tooltip tooltip-bottom"
                             data-tip={gettext("Delete post")}
                           >
@@ -345,18 +347,18 @@
               patch={page_path(assigns, @page - 1)}
               class="btn btn-outline"
             >
-              « Previous
+              « {gettext("Previous")}
             </.link>
           <% end %>
 
-          <button class="btn btn-outline btn-active">Page {@page}</button>
+          <button class="btn btn-outline btn-active">{gettext("Page %{page}", page: @page)}</button>
 
           <%= if @total_count > @page * @per_page do %>
             <.link
               patch={page_path(assigns, @page + 1)}
               class="btn btn-outline"
             >
-              Next »
+              {gettext("Next")} »
             </.link>
           <% end %>
         </div>

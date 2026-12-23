@@ -177,6 +177,64 @@ defmodule PhoenixKitPostsTest do
       end
     end
 
+    test "the admin templates carry no bare English text" do
+      # A literal in a template renders English in every locale and no
+      # catalogue check can see it. Text nodes and the user-facing
+      # attributes must go through gettext; `<code>` examples (slug formats)
+      # are not prose and are left alone.
+      attrs =
+        ~w(title placeholder data-confirm aria_label aria-label data-tip phx-disable-with alt data-bulk-text-template)
+        |> Enum.join("|")
+
+      for path <- Path.wildcard("lib/**/*.html.heex") do
+        source =
+          path
+          |> File.read!()
+          |> String.replace(~r/<%!--.*?--%>/s, "")
+          |> String.replace(~r/<%.*?%>/s, "")
+          |> String.replace(~r/<code>[^<]*<\/code>/, "")
+
+        for [_, text] <- Regex.scan(~r/>([^<>{}]*[A-Za-z]{2,}[^<>{}]*)</, source) do
+          flunk("#{path} has bare text #{inspect(String.trim(text))}; wrap it in gettext")
+        end
+
+        for [attr | _] <- Regex.scan(~r/\b(?:#{attrs})="[^"]*[A-Za-z][^"]*"/, source) do
+          flunk("#{path} has a literal #{attr}; pass it through gettext")
+        end
+      end
+    end
+
+    test "every et and ru message is translated" do
+      for locale <- ~w(et ru) do
+        po = File.read!("priv/gettext/#{locale}/LC_MESSAGES/default.po")
+        # The header is the one entry with an empty msgid.
+        [_header | entries] = String.split(po, ~r/\n\n+/, trim: true)
+
+        for entry <- entries,
+            Regex.match?(~r/^msgstr(\[\d\])? ""$(?!\n")/m, entry) do
+          flunk("#{locale} has an untranslated message:\n#{entry}")
+        end
+
+        refute po =~ "#, fuzzy", "#{locale} has a fuzzy message"
+      end
+    end
+
+    test "Russian plurals pick their three forms" do
+      Gettext.put_locale(PhoenixKitPosts.Gettext, "ru")
+
+      deleted =
+        &Gettext.ngettext(
+          PhoenixKitPosts.Gettext,
+          "Deleted %{count} post",
+          "Deleted %{count} posts",
+          &1
+        )
+
+      assert deleted.(1) == "Удалён 1 пост"
+      assert deleted.(3) == "Удалено 3 поста"
+      assert deleted.(5) == "Удалено 5 постов"
+    end
+
     test "every extracted msgid is in the catalogues" do
       # A code-vs-catalogue diff, which is the only honest completeness check:
       # a msgid bound to the wrong backend is missing here while every

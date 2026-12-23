@@ -77,6 +77,10 @@ msgstr ""
 msgid "Display view counter on posts"
 msgstr ""
 
+#: lib/phoenix_kit_posts/web/details.ex:229
+#: lib/phoenix_kit_posts/web/edit.html.heex:357
+#: lib/phoenix_kit_posts/web/posts.ex:541
+#: lib/phoenix_kit_posts/web/posts.html.heex:87
 #: lib/phoenix_kit_posts/web/settings.html.heex:172
 #, elixir-autogen, elixir-format
 msgid "Draft"
@@ -187,12 +191,18 @@ msgstr ""
 msgid "Posts Per Page"
 msgstr ""
 
+#: lib/phoenix_kit_posts/web/posts.html.heex:6
 #: lib/phoenix_kit_posts/web/settings.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "Posts Settings"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/groups.ex:185
+#: lib/phoenix_kit_posts/web/details.ex:230
+#: lib/phoenix_kit_posts/web/edit.html.heex:358
+#: lib/phoenix_kit_posts/web/groups.ex:187
+#: lib/phoenix_kit_posts/web/posts.ex:542
+#: lib/phoenix_kit_posts/web/posts.html.heex:33
+#: lib/phoenix_kit_posts/web/posts.html.heex:88
 #: lib/phoenix_kit_posts/web/settings.html.heex:175
 #, elixir-autogen, elixir-format
 msgid "Public"
@@ -218,6 +228,7 @@ msgstr ""
 msgid "Save Settings"
 msgstr ""
 
+#: lib/phoenix_kit_posts/web/edit.html.heex:399
 #: lib/phoenix_kit_posts/web/group_edit.html.heex:154
 #: lib/phoenix_kit_posts/web/settings.html.heex:344
 #, elixir-autogen, elixir-format
@@ -239,42 +250,47 @@ msgstr ""
 msgid "Show View Count"
 msgstr ""
 
+#: lib/phoenix_kit_posts/web/details.ex:231
+#: lib/phoenix_kit_posts/web/edit.html.heex:359
+#: lib/phoenix_kit_posts/web/posts.ex:543
+#: lib/phoenix_kit_posts/web/posts.html.heex:89
 #: lib/phoenix_kit_posts/web/settings.html.heex:178
 #, elixir-autogen, elixir-format
 msgid "Unlisted"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:322
-#: lib/phoenix_kit_posts/web/posts.html.heex:325
+#: lib/phoenix_kit_posts/web/posts.html.heex:324
+#: lib/phoenix_kit_posts/web/posts.html.heex:327
 #, elixir-autogen, elixir-format
 msgid "Delete post"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:287
-#: lib/phoenix_kit_posts/web/posts.html.heex:290
+#: lib/phoenix_kit_posts/web/posts.html.heex:289
+#: lib/phoenix_kit_posts/web/posts.html.heex:292
 #, elixir-autogen, elixir-format
 msgid "Edit post"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:309
-#: lib/phoenix_kit_posts/web/posts.html.heex:313
+#: lib/phoenix_kit_posts/web/posts.html.heex:311
+#: lib/phoenix_kit_posts/web/posts.html.heex:315
 #, elixir-autogen, elixir-format
 msgid "Move to draft"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:297
-#: lib/phoenix_kit_posts/web/posts.html.heex:301
+#: lib/phoenix_kit_posts/web/posts.html.heex:299
+#: lib/phoenix_kit_posts/web/posts.html.heex:303
 #, elixir-autogen, elixir-format
 msgid "Publish post"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/edit.ex:566
+#: lib/phoenix_kit_posts/web/edit.ex:504
+#: lib/phoenix_kit_posts/web/edit.ex:567
 #, elixir-autogen, elixir-format
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:277
-#: lib/phoenix_kit_posts/web/posts.html.heex:280
+#: lib/phoenix_kit_posts/web/posts.html.heex:279
+#: lib/phoenix_kit_posts/web/posts.html.heex:282
 #, elixir-autogen, elixir-format
 msgid "View post"
 msgstr ""
@@ -286,6 +302,7 @@ msgid "Edit group"
 msgstr ""
 
 #: lib/phoenix_kit_posts/web/group_edit.ex:45
+#: lib/phoenix_kit_posts/web/posts.html.heex:100
 #, elixir-autogen, elixir-format
 msgid "Group"
 msgstr ""
@@ -308,7 +325,10 @@ msgid "New post"
 msgstr ""
 
 #: lib/phoenix_kit_posts/web/details.ex:49
+#: lib/phoenix_kit_posts/web/details.ex:224
 #: lib/phoenix_kit_posts/web/edit.ex:50
+#: lib/phoenix_kit_posts/web/posts.ex:536
+#: lib/phoenix_kit_posts/web/posts.html.heex:72
 #, elixir-autogen, elixir-format
 msgid "Post"
 msgstr ""
@@ -328,10 +348,10 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/details.ex:217
-#: lib/phoenix_kit_posts/web/edit.html.heex:280
-#: lib/phoenix_kit_posts/web/groups.ex:181
-#: lib/phoenix_kit_posts/web/posts.ex:352
+#: lib/phoenix_kit_posts/web/details.ex:220
+#: lib/phoenix_kit_posts/web/edit.html.heex:279
+#: lib/phoenix_kit_posts/web/groups.ex:183
+#: lib/phoenix_kit_posts/web/posts.ex:359
 #, elixir-autogen, elixir-format
 msgid "Another user"
 msgstr ""
@@ -343,7 +363,7 @@ msgid "You don't have permission to change the Posts settings"
 msgstr ""
 
 #: lib/phoenix_kit_posts/web/details.ex:179
-#: lib/phoenix_kit_posts/web/posts.ex:339
+#: lib/phoenix_kit_posts/web/posts.ex:346
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change this post"
 msgstr ""
@@ -358,7 +378,7 @@ msgstr ""
 msgid "You don't have permission to add posts to this group"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/edit.ex:424
+#: lib/phoenix_kit_posts/web/edit.ex:425
 #, elixir-autogen, elixir-format
 msgid "No post with this title yet. Ctrl/Cmd-click to start one."
 msgstr ""
@@ -407,6 +427,7 @@ msgstr ""
 msgid "Are you sure you want to delete this group? Posts will not be deleted."
 msgstr ""
 
+#: lib/phoenix_kit_posts/web/edit.html.heex:410
 #: lib/phoenix_kit_posts/web/group_edit.html.heex:148
 #, elixir-autogen, elixir-format
 msgid "Cancel"
@@ -467,7 +488,7 @@ msgstr ""
 msgid "Editing Existing Group"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/group_edit.ex:212
+#: lib/phoenix_kit_posts/web/group_edit.ex:213
 #, elixir-autogen, elixir-format
 msgid "Failed to create group"
 msgstr ""
@@ -477,7 +498,7 @@ msgstr ""
 msgid "Failed to delete group"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/group_edit.ex:229
+#: lib/phoenix_kit_posts/web/group_edit.ex:230
 #, elixir-autogen, elixir-format
 msgid "Failed to update group"
 msgstr ""
@@ -487,7 +508,7 @@ msgstr ""
 msgid "Group Name *"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/group_edit.ex:206
+#: lib/phoenix_kit_posts/web/group_edit.ex:207
 #, elixir-autogen, elixir-format
 msgid "Group created successfully"
 msgstr ""
@@ -503,7 +524,7 @@ msgstr ""
 msgid "Group not found"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/group_edit.ex:223
+#: lib/phoenix_kit_posts/web/group_edit.ex:224
 #, elixir-autogen, elixir-format
 msgid "Group updated successfully"
 msgstr ""
@@ -545,6 +566,7 @@ msgid "No groups found"
 msgstr ""
 
 #: lib/phoenix_kit_posts/web/groups.html.heex:84
+#: lib/phoenix_kit_posts/web/posts.html.heex:176
 #, elixir-autogen, elixir-format
 msgid "No groups yet"
 msgstr ""
@@ -564,7 +586,7 @@ msgstr ""
 msgid "Organize your posts into collections"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/groups.ex:186
+#: lib/phoenix_kit_posts/web/groups.ex:188
 #, elixir-autogen, elixir-format
 msgid "Private"
 msgstr ""
@@ -580,6 +602,7 @@ msgid "Public - Visible to everyone"
 msgstr ""
 
 #: lib/phoenix_kit_posts/web/groups.html.heex:57
+#: lib/phoenix_kit_posts/web/posts.html.heex:136
 #, elixir-autogen, elixir-format
 msgid "Refresh"
 msgstr ""
@@ -619,8 +642,15 @@ msgstr ""
 msgid "URL-friendly identifier. Leave empty to auto-generate from name."
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/groups.ex:179
-#: lib/phoenix_kit_posts/web/groups.ex:187
+#: lib/phoenix_kit_posts/web/details.ex:218
+#: lib/phoenix_kit_posts/web/details.ex:227
+#: lib/phoenix_kit_posts/web/details.ex:233
+#: lib/phoenix_kit_posts/web/edit.html.heex:275
+#: lib/phoenix_kit_posts/web/groups.ex:181
+#: lib/phoenix_kit_posts/web/groups.ex:189
+#: lib/phoenix_kit_posts/web/posts.ex:357
+#: lib/phoenix_kit_posts/web/posts.ex:539
+#: lib/phoenix_kit_posts/web/posts.ex:545
 #, elixir-autogen, elixir-format
 msgid "Unknown"
 msgstr ""
@@ -656,13 +686,13 @@ msgid "You don't have permission to delete this group"
 msgstr ""
 
 #: lib/phoenix_kit_posts/web/group_edit.ex:146
-#: lib/phoenix_kit_posts/web/group_edit.ex:183
+#: lib/phoenix_kit_posts/web/group_edit.ex:184
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to edit this group"
 msgstr ""
 
 #: lib/phoenix_kit_posts/web/edit.ex:97
-#: lib/phoenix_kit_posts/web/edit.ex:176
+#: lib/phoenix_kit_posts/web/edit.ex:177
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to edit this post"
 msgstr ""
@@ -690,4 +720,580 @@ msgstr ""
 #: lib/phoenix_kit_posts/web/posts.ex:312
 #, elixir-autogen, elixir-format
 msgid "Posts refreshed"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.html.heex:120
+#, elixir-autogen, elixir-format
+msgid "%{count} comment"
+msgid_plural "%{count} comments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/phoenix_kit_posts/web/details.html.heex:111
+#, elixir-autogen, elixir-format
+msgid "%{count} like"
+msgid_plural "%{count} likes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/phoenix_kit_posts/web/details.html.heex:102
+#, elixir-autogen, elixir-format
+msgid "%{count} view"
+msgid_plural "%{count} views"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:233
+#, elixir-autogen, elixir-format
+msgid "%{count}/%{max} tags"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:203
+#, elixir-autogen, elixir-format
+msgid "Actions"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:231
+#, elixir-autogen, elixir-format
+msgid "Add Tag Manually"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:161
+#, elixir-autogen, elixir-format
+msgid "Add to Group"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.ex:324
+#, elixir-autogen, elixir-format
+msgid "Added %{count} post to the group"
+msgid_plural "Added %{count} posts to the group"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:104
+#, elixir-autogen, elixir-format
+msgid "All Groups"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:86
+#, elixir-autogen, elixir-format
+msgid "All Statuses"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:71
+#, elixir-autogen, elixir-format
+msgid "All Types"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:23
+#, elixir-autogen, elixir-format
+msgid "All time"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:184
+#, elixir-autogen, elixir-format
+msgid "Are you sure you want to delete the selected posts?"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.html.heex:38
+#: lib/phoenix_kit_posts/web/posts.html.heex:322
+#, elixir-autogen, elixir-format
+msgid "Are you sure you want to delete this post?"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:200
+#, elixir-autogen, elixir-format
+msgid "Author"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:130
+#, elixir-autogen, elixir-format
+msgid "Auto-generated from title..."
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:138
+#, elixir-autogen, elixir-format
+msgid "Auto-generation enabled. The URL slug will be created from the title."
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Auto-publish"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:27
+#, elixir-autogen, elixir-format
+msgid "Basic Information"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:133
+#, elixir-autogen, elixir-format
+msgid "Clear Filters"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:225
+#, elixir-autogen, elixir-format
+msgid "Clear filters"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:154
+#, elixir-autogen, elixir-format
+msgid "Collections / Groups"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.html.heex:183
+#, elixir-autogen, elixir-format
+msgid "Collections:"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:268
+#, elixir-autogen, elixir-format
+msgid "Comments"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:95
+#, elixir-autogen, elixir-format
+msgid "Content"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:365
+#, elixir-autogen, elixir-format
+msgid "Control post visibility"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:402
+#, elixir-autogen, elixir-format
+msgid "Create Post"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:190
+#, elixir-autogen, elixir-format
+msgid "Create a group to organize your posts."
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:228
+#, elixir-autogen, elixir-format
+msgid "Create your first post to get started"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:202
+#, elixir-autogen, elixir-format
+msgid "Created"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:271
+#, elixir-autogen, elixir-format
+msgid "Created by:"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:287
+#, elixir-autogen, elixir-format
+msgid "Created:"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.html.heex:40
+#, elixir-autogen, elixir-format
+msgid "Delete Post"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:186
+#, elixir-autogen, elixir-format
+msgid "Delete Selected"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.ex:278
+#, elixir-autogen, elixir-format
+msgid "Deleted %{count} post"
+msgid_plural "Deleted %{count} posts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:344
+#, elixir-autogen, elixir-format
+msgid "Different types have different display layouts"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:27
+#, elixir-autogen, elixir-format
+msgid "Drafts"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:87
+#, elixir-autogen, elixir-format
+msgid "Drag to reorder. The first image is the featured image."
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.html.heex:10
+#, elixir-autogen, elixir-format
+msgid "Edit"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:42
+#, elixir-autogen, elixir-format
+msgid "Enter post title..."
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:241
+#, elixir-autogen, elixir-format
+msgid "Enter tag and press Enter"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.ex:333
+#, elixir-autogen, elixir-format
+msgid "Failed to add posts to group"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.ex:497
+#, elixir-autogen, elixir-format
+msgid "Failed to create post"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.ex:192
+#: lib/phoenix_kit_posts/web/posts.ex:181
+#, elixir-autogen, elixir-format
+msgid "Failed to delete post"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.ex:202
+#, elixir-autogen, elixir-format
+msgid "Failed to publish post"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.ex:560
+#: lib/phoenix_kit_posts/web/posts.ex:223
+#, elixir-autogen, elixir-format
+msgid "Failed to update post"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.ex:208
+#, elixir-autogen, elixir-format
+msgid "Failed to update post status"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.html.heex:210
+#, elixir-autogen, elixir-format
+msgid "Like"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:267
+#, elixir-autogen, elixir-format
+msgid "Likes"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:35
+#, elixir-autogen, elixir-format
+msgid "Live posts"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:211
+#, elixir-autogen, elixir-format
+msgid "Loading posts..."
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.html.heex:32
+#, elixir-autogen, elixir-format
+msgid "Make Unlisted"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.ex:68
+#, elixir-autogen, elixir-format
+msgid "Manage and organize your social posts"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:70
+#, elixir-autogen, elixir-format
+msgid "Media"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.html.heex:16
+#, elixir-autogen, elixir-format
+msgid "Move to Draft"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:14
+#, elixir-autogen, elixir-format
+msgid "New Post"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:361
+#, elixir-autogen, elixir-format
+msgid "Next"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:188
+#, elixir-autogen, elixir-format
+msgid "No groups created yet."
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:223
+#, elixir-autogen, elixir-format
+msgid "No post matches these filters."
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:219
+#, elixir-autogen, elixir-format
+msgid "No posts found"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:224
+#, elixir-autogen, elixir-format
+msgid "No tags added yet. Tags will be automatically extracted from #hashtags in your content."
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:59
+#, elixir-autogen, elixir-format
+msgid "Optional subtitle or tagline..."
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:182
+#, elixir-autogen, elixir-format
+msgid "Organize posts into your personal collections"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:354
+#, elixir-autogen, elixir-format
+msgid "Page %{page}"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:337
+#, elixir-autogen, elixir-format
+msgid "Post (Full content)"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:264
+#, elixir-autogen, elixir-format
+msgid "Post Info"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:325
+#, elixir-autogen, elixir-format
+msgid "Post Settings"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:332
+#, elixir-autogen, elixir-format
+msgid "Post Type"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.ex:491
+#, elixir-autogen, elixir-format
+msgid "Post created successfully"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.ex:188
+#: lib/phoenix_kit_posts/web/posts.ex:176
+#, elixir-autogen, elixir-format
+msgid "Post deleted successfully"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.ex:218
+#, elixir-autogen, elixir-format
+msgid "Post moved to drafts"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.ex:74
+#: lib/phoenix_kit_posts/web/edit.ex:71
+#: lib/phoenix_kit_posts/web/posts.ex:349
+#, elixir-autogen, elixir-format
+msgid "Post not found"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.ex:197
+#, elixir-autogen, elixir-format
+msgid "Post published successfully"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.ex:204
+#, elixir-autogen, elixir-format
+msgid "Post status updated to %{status}"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.ex:554
+#, elixir-autogen, elixir-format
+msgid "Post updated successfully"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:383
+#, elixir-autogen, elixir-format
+msgid "Post will be published at this time"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.ex:86
+#, elixir-autogen, elixir-format
+msgid "Posts module is not enabled"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:350
+#, elixir-autogen, elixir-format
+msgid "Previous"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:298
+#, elixir-autogen, elixir-format
+msgid "Public URL:"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.html.heex:24
+#, elixir-autogen, elixir-format
+msgid "Publish"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:152
+#, elixir-autogen, elixir-format
+msgid "Publish Selected"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:313
+#, elixir-autogen, elixir-format
+msgid "Publish to get a public URL"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.ex:253
+#, elixir-autogen, elixir-format
+msgid "Published %{count} post"
+msgid_plural "Published %{count} posts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/phoenix_kit_posts/web/details.ex:226
+#: lib/phoenix_kit_posts/web/posts.ex:538
+#: lib/phoenix_kit_posts/web/posts.html.heex:74
+#, elixir-autogen, elixir-format
+msgid "Repost"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:339
+#, elixir-autogen, elixir-format
+msgid "Repost (Share existing)"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:123
+#, elixir-autogen, elixir-format
+msgid "SEO Slug"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.ex:232
+#: lib/phoenix_kit_posts/web/edit.html.heex:360
+#: lib/phoenix_kit_posts/web/posts.ex:544
+#: lib/phoenix_kit_posts/web/posts.html.heex:39
+#: lib/phoenix_kit_posts/web/posts.html.heex:91
+#, elixir-autogen, elixir-format
+msgid "Scheduled"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:374
+#, elixir-autogen, elixir-format
+msgid "Scheduled Publish Time"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:51
+#, elixir-autogen, elixir-format
+msgid "Search"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:57
+#, elixir-autogen, elixir-format
+msgid "Search titles and content..."
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:196
+#, elixir-autogen, elixir-format
+msgid "Select all posts"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:146
+#: lib/phoenix_kit_posts/web/posts.html.heex:147
+#, elixir-autogen, elixir-format
+msgid "Selected posts: %{count}"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.ex:225
+#: lib/phoenix_kit_posts/web/posts.ex:537
+#: lib/phoenix_kit_posts/web/posts.html.heex:73
+#, elixir-autogen, elixir-format
+msgid "Snippet"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:338
+#, elixir-autogen, elixir-format
+msgid "Snippet (Short update)"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:201
+#, elixir-autogen, elixir-format
+msgid "Stats"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:352
+#: lib/phoenix_kit_posts/web/posts.html.heex:82
+#: lib/phoenix_kit_posts/web/posts.html.heex:199
+#, elixir-autogen, elixir-format
+msgid "Status"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:51
+#, elixir-autogen, elixir-format
+msgid "Subtitle / Tagline"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:202
+#, elixir-autogen, elixir-format
+msgid "Tags"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:249
+#, elixir-autogen, elixir-format
+msgid "Tags are automatically extracted from #hashtags in content"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:34
+#: lib/phoenix_kit_posts/web/posts.html.heex:197
+#, elixir-autogen, elixir-format
+msgid "Title"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:21
+#, elixir-autogen, elixir-format
+msgid "Total Posts"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:67
+#: lib/phoenix_kit_posts/web/posts.html.heex:198
+#, elixir-autogen, elixir-format
+msgid "Type"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:140
+#, elixir-autogen, elixir-format
+msgid "URL-friendly identifier (e.g., my-awesome-post)"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/details.html.heex:210
+#, elixir-autogen, elixir-format
+msgid "Unlike"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:29
+#, elixir-autogen, elixir-format
+msgid "Unpublished"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:402
+#, elixir-autogen, elixir-format
+msgid "Update Post"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:115
+#, elixir-autogen, elixir-format
+msgid "Use #hashtags in your content for automatic tag extraction"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:266
+#, elixir-autogen, elixir-format
+msgid "Views"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:105
+#, elixir-autogen, elixir-format
+msgid "Write your post content here... Use #hashtags for auto-tagging"
 msgstr ""

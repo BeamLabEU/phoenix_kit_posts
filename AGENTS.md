@@ -550,6 +550,9 @@ There is deliberately no automated uninstall path; see README.md
   a bundle that really is in `priv/` under a `PhoenixKitPosts*` global; and
   every `phx-hook="PhoenixKitPosts…"` in a template names a hook the bundle
   defines. All four fail when broken — verified by breaking them.
+  Beside them, two catalogue guards: no `.html.heex` carries bare English
+  text or a literal `title`/`placeholder`/`data-confirm`/… attribute (`<code>`
+  examples excepted), and every `et`/`ru` message is translated, none fuzzy.
 - `test/integration/migrations_shape_identity_test.exs` is the only check that
   runs the module chain against a real database rather than against core's
   `ExpectedSchema` manifest: it builds core's whole chain into one schema and
@@ -670,14 +673,10 @@ same table.
 
 ## TODOs
 
-- Translate the `et`/`ru` msgstrs for the six msgids the 2026-09-08 extract
-  added (the `Web.Posts` row actions and `Web.Edit`'s generic save error).
-  They are empty on purpose — English beats an invented translation — so
-  those strings still render English. Trigger: a translator pass.
-- Most user-facing copy in `Web.Posts`, `Web.Edit`, `Web.Details`,
-  `Web.Groups` and `Web.GroupEdit` is still bare literals, not `gettext/1`
-  calls; the backends are now bound correctly, but only 6 strings outside
-  `Web.Settings` are extractable. Trigger: an i18n pass on the admin pages.
+- Dates on the admin pages are `Calendar.strftime/2` with English month
+  names (`"%b %d, %Y"` and the like, in `Web.Posts`, `Web.Details`,
+  `Web.Edit`, `Web.Groups`, `Web.GroupEdit`), so they read English in `et`
+  and `ru`. Trigger: moving them to a locale-aware core date formatter.
 - Drop or repurpose the legacy comment schemas (`PostComment`, `CommentLike`,
   `CommentDislike`) and `PostView`. Trigger: a core migration that retires
   the tables; until then leave the schemas so `Post` still compiles.

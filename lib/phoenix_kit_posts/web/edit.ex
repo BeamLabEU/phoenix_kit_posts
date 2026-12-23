@@ -68,7 +68,7 @@ defmodule PhoenixKitPosts.Web.Edit do
       nil ->
         {:noreply,
          socket
-         |> put_flash(:error, "Post not found")
+         |> put_flash(:error, gettext("Post not found"))
          |> push_navigate(to: Routes.path("/admin/posts"))}
 
       post ->
@@ -488,20 +488,20 @@ defmodule PhoenixKitPosts.Web.Edit do
 
           {:noreply,
            socket
-           |> put_flash(:info, "Post created successfully")
+           |> put_flash(:info, gettext("Post created successfully"))
            |> push_navigate(to: Routes.path("/admin/posts/#{post.uuid}"))}
 
         {:error, _changeset} ->
           {:noreply,
            socket
-           |> put_flash(:error, "Failed to create post")
+           |> put_flash(:error, gettext("Failed to create post"))
            |> assign(:form, Component.to_form(post_params, as: :post))}
       end
     rescue
       e ->
         require Logger
         Logger.error("Post save failed: #{Exception.message(e)}")
-        {:noreply, put_flash(socket, :error, "Something went wrong. Please try again.")}
+        {:noreply, put_flash(socket, :error, gettext("Something went wrong. Please try again."))}
     end
   end
 
@@ -551,13 +551,13 @@ defmodule PhoenixKitPosts.Web.Edit do
 
         {:noreply,
          socket
-         |> put_flash(:info, "Post updated successfully")
+         |> put_flash(:info, gettext("Post updated successfully"))
          |> push_navigate(to: Routes.path("/admin/posts/#{saved_post.uuid}"))}
 
       {:error, _error} ->
         {:noreply,
          socket
-         |> put_flash(:error, "Failed to update post")
+         |> put_flash(:error, gettext("Failed to update post"))
          |> assign(:form, Component.to_form(post_params, as: :post))}
     end
   rescue
