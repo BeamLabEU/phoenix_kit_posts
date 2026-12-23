@@ -152,7 +152,9 @@ Repo-local aliases:
   entries with `module: "posts"`, `mode: "auto"`, `resource_type: "post"`,
   `resource_uuid`, and metadata `%{"actor_role" => "user", "title" => title}`.
   Actions are `post.created`, `post.published`, `post.deleted`, `post.liked` (updates are
-  not logged). The actor is the creator for `created`; for `published` and
+  not logged), plus `group.deleted` (`delete_group/2`, `resource_type:
+  "post_group"`, metadata `name`; actor rule as for a post's delete, the
+  group's owner being the fallback). The actor is the creator for `created`; for `published` and
   `deleted` it is the `:actor_uuid` option when the caller passes one (the
   admin LiveViews pass `PhoenixKitWeb.Actor.opts/1`), else the post's author;
   that helper's `:acting_user_uuid` / `:impersonated_by_uuid` are passed on to
@@ -252,18 +254,18 @@ Repo-local aliases:
   `public`/`unlisted`) needs `posts.view_all` (or `manage_all`); an author's
   email shows only to the author or a `posts.view_all` holder; the admin
   list filters with `Access.list_opts/1` (`list_posts/1`'s `:visible_to`).
-  Groups (boards) follow the same split, with one deliberately narrower
-  rule: the posts list's Group dropdown and `?group=` filter see the
-  viewer's own boards and public ones (`Access.group_list_opts/1`,
+  Groups (boards) follow the same split: the posts list's Group dropdown
+  and `?group=` filter see the viewer's own boards and public ones (`Access.group_list_opts/1`,
   `list_groups/1`'s `:visible_to`; `Web.Posts.drop_unknown_group_filter/1`
   drops any other `?group=` value back to all posts, so the filter never
-  reveals what a hidden board holds). The Groups page (`Web.Groups`) shows
-  the viewer's own boards by default (`list_user_groups/2`) and, with
-  `?show=all`, the same set as that filter; a board's post count covers
-  only the posts the viewer may see (`count_posts_by_group/2` with
-  `Access.list_opts/1`). Its edit and delete check ownership by `user_uuid`
-  equality — no `posts.manage_all` override, unlike posts — and the page
-  offers them only on the viewer's own boards. The list's Tag filter
+  reveals what a hidden board holds). The Groups page (`Web.Groups`) opens
+  on that same set (`?show=all`, the default) and lists only the viewer's
+  own boards with `?show=mine` (`list_user_groups/2`); a board's post count
+  covers only the posts the viewer may see (`count_posts_by_group/2` with
+  `Access.list_opts/1`). Editing or deleting a board needs its ownership or
+  `posts.manage_all`, as for a post (`Access.can_manage_group?/2`: the
+  page's buttons, `Web.Groups`' `delete_group` and `Web.GroupEdit`'s load
+  and save); editing never changes the owner. The list's Tag filter
   (`?tag=`) works the same way: it offers only the tags on posts the viewer
   may see (`list_tags/1`), and `Web.Posts.drop_unknown_tag_filter/1` drops
   any other value. Posts go only into the viewer's own boards unless
@@ -421,7 +423,7 @@ Sub-permissions, enforced in the module by `PhoenixKitPosts.Access`:
 
 | Key | Allows |
 |-----|--------|
-| `posts.manage_all` | Edit, delete, publish and unpublish other users' posts |
+| `posts.manage_all` | Edit, delete, publish and unpublish other users' posts; edit and delete their groups |
 | `posts.view_all` | See other users' drafts/unpublished posts and every author's email |
 | `posts.settings` | Open and save the settings page |
 

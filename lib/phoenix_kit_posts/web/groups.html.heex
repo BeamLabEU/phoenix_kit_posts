@@ -1,20 +1,20 @@
   <div class="container flex-col mx-auto px-4 py-6">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-      <%!-- Own groups (the default), or every group the viewer may see. --%>
+      <%!-- Every group the viewer may see (the default), or only their own. --%>
       <div role="tablist" class="tabs tabs-box tabs-sm" id="groups-show">
         <.link
           patch={Routes.path("/admin/posts/groups")}
           role="tab"
-          class={["tab", @show == "mine" && "tab-active"]}
-        >
-          {gettext("My groups")}
-        </.link>
-        <.link
-          patch={Routes.path("/admin/posts/groups?show=all")}
-          role="tab"
           class={["tab", @show == "all" && "tab-active"]}
         >
           {gettext("All groups")}
+        </.link>
+        <.link
+          patch={Routes.path("/admin/posts/groups?show=mine")}
+          role="tab"
+          class={["tab", @show == "mine" && "tab-active"]}
+        >
+          {gettext("My groups")}
         </.link>
       </div>
       <.link
@@ -131,7 +131,7 @@
                       <.icon name="hero-eye" class="w-4 h-4" />
                     </button>
                     <button
-                      :if={own_group?(group, @current_user)}
+                      :if={can_manage_group?(@phoenix_kit_current_scope, group)}
                       phx-click="edit_group"
                       phx-value-id={group.uuid}
                       class="btn btn-xs btn-ghost"
@@ -140,7 +140,7 @@
                       <.icon name="hero-pencil" class="w-4 h-4" />
                     </button>
                     <button
-                      :if={own_group?(group, @current_user)}
+                      :if={can_manage_group?(@phoenix_kit_current_scope, group)}
                       phx-click="delete_group"
                       phx-value-id={group.uuid}
                       data-confirm={

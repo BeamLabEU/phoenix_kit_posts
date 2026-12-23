@@ -1,9 +1,10 @@
 defmodule PhoenixKitPosts.Integration.GroupsPageTest do
   @moduledoc """
-  The groups page: "My groups" by default, or every group the viewer may see
-  with `?show=all` — the same set the posts list's Group filter offers
-  (`Access.group_list_opts/1`). Only the owner gets Edit and Delete, and a
-  group's post count covers only the posts the viewer may see.
+  The groups page: every group the viewer may see by default (`?show=all`,
+  the same set the posts list's Group filter offers,
+  `Access.group_list_opts/1`), or only their own with `?show=mine`. The owner
+  or a `posts.manage_all` holder gets Edit and Delete, and a group's post
+  count covers only the posts the viewer may see.
 
   Callbacks are driven directly with a real `Scope`; this suite has no
   endpoint.
@@ -74,18 +75,19 @@ defmodule PhoenixKitPosts.Integration.GroupsPageTest do
     |> Phoenix.LiveViewTest.rendered_to_string()
   end
 
-  test "lists only the viewer's own groups by default", ctx do
+  test "opens on all groups: own plus others' public ones, never their private ones", ctx do
     socket = load(ctx.viewer, ["posts"], %{})
-
-    assert socket.assigns.show == "mine"
-    assert names(socket) == ["Viewer board"]
-  end
-
-  test "?show=all adds others' public groups, never their private ones", ctx do
-    socket = load(ctx.viewer, ["posts"], %{"show" => "all"})
 
     assert socket.assigns.show == "all"
     assert names(socket) == ["Owner public", "Viewer board"]
+    assert names(load(ctx.viewer, ["posts"], %{"show" => "all"})) == names(socket)
+  end
+
+  test "?show=mine lists only the viewer's own groups", ctx do
+    socket = load(ctx.viewer, ["posts"], %{"show" => "mine"})
+
+    assert socket.assigns.show == "mine"
+    assert names(socket) == ["Viewer board"]
   end
 
   test "?show=all with posts.view_all includes others' private groups", ctx do
@@ -95,7 +97,8 @@ defmodule PhoenixKitPosts.Integration.GroupsPageTest do
   end
 
   test "an unknown ?show= reads as the default", ctx do
-    assert names(load(ctx.viewer, ["posts"], %{"show" => "everything"})) == ["Viewer board"]
+    assert names(load(ctx.viewer, ["posts"], %{"show" => "everything"})) ==
+             ["Owner public", "Viewer board"]
   end
 
   test "the search applies in both views", ctx do
@@ -107,14 +110,21 @@ defmodule PhoenixKitPosts.Integration.GroupsPageTest do
     assert names(s) == ["Owner public"]
   end
 
-  test "only the owner's groups carry Edit and Delete", ctx do
-    html = ctx.viewer |> load(["posts", "posts.manage_all"], %{"show" => "all"}) |> render()
+  test "without posts.manage_all only the viewer's own groups carry Edit and Delete", ctx do
+    html = ctx.viewer |> load(["posts"], %{}) |> render()
 
-    assert html =~ ~s(phx-click="edit_group" phx-value-id="#{ctx.own.uuid}")
-    refute html =~ ~s(phx-value-id="#{ctx.public.uuid}" class="btn btn-xs btn-ghost" title="Edit)
+    assert html =~ ~r/phx-click="edit_group"\s+phx-value-id="#{ctx.own.uuid}"/
+    assert html =~ ~r/phx-click="delete_group"\s+phx-value-id="#{ctx.own.uuid}"/
     refute html =~ ~r/phx-click="edit_group"\s+phx-value-id="#{ctx.public.uuid}"/
     refute html =~ ~r/phx-click="delete_group"\s+phx-value-id="#{ctx.public.uuid}"/
-    assert html =~ ~r/phx-click="delete_group"\s+phx-value-id="#{ctx.own.uuid}"/
+  end
+
+  test "posts.manage_all puts Edit and Delete on other people's groups too", ctx do
+    html = ctx.viewer |> load(["posts", "posts.manage_all"], %{}) |> render()
+
+    assert html =~ ~r/phx-click="edit_group"\s+phx-value-id="#{ctx.own.uuid}"/
+    assert html =~ ~r/phx-click="edit_group"\s+phx-value-id="#{ctx.public.uuid}"/
+    assert html =~ ~r/phx-click="delete_group"\s+phx-value-id="#{ctx.public.uuid}"/
     # Someone else's group says whose it is (no view_all: username, never email).
     assert html =~ "by #{Map.get(ctx.owner, :username) || "Another user"}"
     refute html =~ "by #{ctx.owner.email}"
@@ -130,5 +140,39 @@ defmodule PhoenixKitPosts.Integration.GroupsPageTest do
 
     owner = load(ctx.owner, ["posts"], %{})
     assert owner.assigns.post_counts[ctx.public.uuid] == 2
+  end
+
+  test "a posts.manage_all holder deletes another user's group, and the feed names them", ctx do
+    socket = load(ctx.viewer, ["posts", "posts.manage_all"], %{})
+
+    {:noreply, s} =
+      Web.Groups.handle_event("delete_group", %{"id" => ctx.public.uuid}, socket)
+
+    assert s.assigns.flash["info"] =~ "deleted"
+    assert PhoenixKitPosts.get_group(ctx.public.uuid) == nil
+    assert_activity_count("group.deleted", ctx.public.uuid, 1)
+
+    logged =
+      Repo.one(
+        from(a in "phoenix_kit_activities",
+          where:
+            a.action == "group.deleted" and a.resource_uuid == type(^ctx.public.uuid, Ecto.UUID),
+          select: type(a.actor_uuid, Ecto.UUID)
+        )
+      )
+
+    assert logged == ctx.viewer.uuid
+  end
+
+  test "a forged delete_group on another user's group is refused without posts.manage_all",
+       ctx do
+    socket = load(ctx.viewer, ["posts"], %{})
+
+    {:noreply, s} =
+      Web.Groups.handle_event("delete_group", %{"id" => ctx.public.uuid}, socket)
+
+    assert s.assigns.flash["error"] =~ "permission"
+    assert PhoenixKitPosts.get_group(ctx.public.uuid)
+    assert_activity_count("group.deleted", ctx.public.uuid, 0)
   end
 end
