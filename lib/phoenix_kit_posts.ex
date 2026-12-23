@@ -644,6 +644,7 @@ defmodule PhoenixKitPosts do
     - `:status` - Filter by status (draft/public/unlisted/scheduled)
     - `:type` - Filter by type (post/snippet/repost)
     - `:group_uuid` - Only posts in this group (board)
+    - `:tag_uuid` - Only posts carrying this tag
     - `:search` - Search in title and content
     - `:page` - Page number (default: 1)
     - `:per_page` - Items per page (default: 20)
@@ -675,6 +676,7 @@ defmodule PhoenixKitPosts do
     |> maybe_filter_by_status(status)
     |> maybe_filter_by_type(type)
     |> maybe_filter_by_group(Keyword.get(opts, :group_uuid))
+    |> maybe_filter_by_tag(Keyword.get(opts, :tag_uuid))
     |> maybe_search(search)
     |> order_by([p], desc: p.inserted_at)
     |> maybe_paginate(page, per_page)
@@ -686,7 +688,7 @@ defmodule PhoenixKitPosts do
   Counts posts matching the given filter options.
 
   Accepts the same filter options as `list_posts/1` (`:user_uuid`, `:visible_to`, `:status`,
-  `:type`, `:group_uuid`, `:search`)
+  `:type`, `:group_uuid`, `:tag_uuid`, `:search`)
   but ignores pagination options.
   """
   def count_posts(opts \\ []) do
@@ -701,6 +703,7 @@ defmodule PhoenixKitPosts do
     |> maybe_filter_by_status(status)
     |> maybe_filter_by_type(type)
     |> maybe_filter_by_group(Keyword.get(opts, :group_uuid))
+    |> maybe_filter_by_tag(Keyword.get(opts, :tag_uuid))
     |> maybe_search(search)
     |> repo().aggregate(:count)
   rescue
@@ -1414,6 +1417,24 @@ defmodule PhoenixKitPosts do
     |> repo().all()
   end
 
+  @doc """
+  Lists the tags carried by at least one post, ordered by name. With
+  `visible_to:` (as in `list_posts/1`) only posts that viewer may see
+  count, so a tag used only on someone else's draft is not listed.
+  """
+  def list_tags(opts \\ []) do
+    tagged =
+      from(p in Post,
+        join: ta in PostTagAssignment,
+        on: ta.post_uuid == p.uuid,
+        select: ta.tag_uuid
+      )
+      |> maybe_filter_visible_to(Keyword.get(opts, :visible_to, :all))
+
+    from(t in PostTag, where: t.uuid in subquery(tagged), order_by: [asc: t.name])
+    |> repo().all()
+  end
+
   # ============================================================================
   # Group Operations
   # ============================================================================
@@ -1583,15 +1604,35 @@ defmodule PhoenixKitPosts do
   @doc """
   Lists groups ordered by name: every group, or with `visible_to: user_uuid`
   only that user's own groups and public ones (`is_public`). A nil uuid keeps
-  public groups only.
+  public groups only. Also takes `:search` (as `list_user_groups/2`) and
+  `:preload`.
   """
   def list_groups(opts \\ []) do
     preloads = Keyword.get(opts, :preload, [])
 
     from(g in PostGroup, order_by: [asc: g.name])
     |> maybe_groups_visible_to(Keyword.get(opts, :visible_to, :all))
+    |> maybe_search_groups(Keyword.get(opts, :search))
     |> repo().all()
     |> repo().preload(preloads)
+  end
+
+  @doc """
+  Counts the posts in each of `group_uuids`, as `%{group_uuid => count}`
+  (a group with none is absent). With `visible_to:` (as in `list_posts/1`)
+  only the posts that viewer may see are counted.
+  """
+  def count_posts_by_group(group_uuids, opts \\ []) when is_list(group_uuids) do
+    from(p in Post,
+      join: ga in PostGroupAssignment,
+      on: ga.post_uuid == p.uuid,
+      where: ga.group_uuid in ^group_uuids,
+      group_by: ga.group_uuid,
+      select: {ga.group_uuid, count(p.uuid)}
+    )
+    |> maybe_filter_visible_to(Keyword.get(opts, :visible_to, :all))
+    |> repo().all()
+    |> Map.new()
   end
 
   @doc """
@@ -1849,6 +1890,16 @@ defmodule PhoenixKitPosts do
       from(ga in PostGroupAssignment, where: ga.group_uuid == ^group_uuid, select: ga.post_uuid)
 
     where(query, [p], p.uuid in subquery(in_group))
+  end
+
+  defp maybe_filter_by_tag(query, nil), do: query
+
+  # A subquery, as for the group filter.
+  defp maybe_filter_by_tag(query, tag_uuid) do
+    tagged =
+      from(ta in PostTagAssignment, where: ta.tag_uuid == ^tag_uuid, select: ta.post_uuid)
+
+    where(query, [p], p.uuid in subquery(tagged))
   end
 
   defp maybe_search(query, nil), do: query

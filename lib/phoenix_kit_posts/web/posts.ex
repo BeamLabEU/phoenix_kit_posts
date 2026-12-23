@@ -74,6 +74,7 @@ defmodule PhoenixKitPosts.Web.Posts do
         |> assign(:loading, true)
         |> assign(:bulk_uuids, [])
         |> assign(:groups, [])
+        |> assign(:tags, [])
         |> assign(:target_groups, [])
         |> assign_filter_defaults()
         |> assign_pagination_defaults()
@@ -94,6 +95,8 @@ defmodule PhoenixKitPosts.Web.Posts do
       |> apply_params(params)
       |> load_groups()
       |> drop_unknown_group_filter()
+      |> load_tags()
+      |> drop_unknown_tag_filter()
       |> load_posts()
       |> load_stats()
 
@@ -304,7 +307,9 @@ defmodule PhoenixKitPosts.Web.Posts do
      |> assign(:loading, true)
      |> load_posts()
      |> load_stats()
-     |> put_flash(:info, "Posts refreshed")}
+     |> load_groups()
+     |> load_tags()
+     |> put_flash(:info, gettext("Posts refreshed"))}
   end
 
   ## --- Private Helper Functions ---
@@ -409,6 +414,21 @@ defmodule PhoenixKitPosts.Web.Posts do
       else: assign(socket, :filter_group, "all")
   end
 
+  # `?tag=` likewise: only a tag on a post this viewer may see filters the
+  # list, so a tag used only on someone's draft is never confirmed to exist.
+  # Needs `load_tags/1` to have run.
+  defp drop_unknown_tag_filter(socket) do
+    if Enum.any?(socket.assigns.tags, &(&1.uuid == socket.assigns.filter_tag)),
+      do: socket,
+      else: assign(socket, :filter_tag, "all")
+  end
+
+  # The tags carried by posts this viewer may see (`Access.list_opts/1`).
+  defp load_tags(socket) do
+    scope = socket.assigns[:phoenix_kit_current_scope]
+    assign(socket, :tags, PhoenixKitPosts.list_tags(Access.list_opts(scope)))
+  end
+
   defp load_posts(socket) do
     opts = [
       page: socket.assigns.page,
@@ -422,6 +442,7 @@ defmodule PhoenixKitPosts.Web.Posts do
       |> maybe_add_filter(:type, socket.assigns.filter_type)
       |> maybe_add_filter(:status, socket.assigns.filter_status)
       |> maybe_add_filter(:group_uuid, socket.assigns.filter_group)
+      |> maybe_add_filter(:tag_uuid, socket.assigns.filter_tag)
       |> maybe_add_search(socket.assigns.search_query)
 
     # Others' drafts and unpublished posts only with `posts.view_all`.

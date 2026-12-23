@@ -114,12 +114,14 @@
           <%!-- Tag Filter --%>
           <div class="fieldset">
             <label class="label">
-              <span class="fieldset-legend">Tag</span>
+              <span class="fieldset-legend">{gettext("Tag")}</span>
             </label>
             <label class="select w-full">
               <select name="filter[tag]">
-                <option value="all" selected={@filter_tag == "all"}>All Tags</option>
-                <%!-- TODO: Add dynamic tags --%>
+                <option value="all" selected={@filter_tag == "all"}>{gettext("All Tags")}</option>
+                <option :for={tag <- @tags} value={tag.uuid} selected={@filter_tag == tag.uuid}>
+                  {tag.name}
+                </option>
               </select>
             </label>
           </div>

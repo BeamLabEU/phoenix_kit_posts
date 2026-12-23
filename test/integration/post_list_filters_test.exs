@@ -106,6 +106,53 @@ defmodule PhoenixKitPosts.Integration.PostListFiltersTest do
     end
   end
 
+  describe "?tag=" do
+    test "lists only posts with that tag, and counts only them", ctx do
+      tagged = post_fixture(ctx.author, status: "public")
+      _untagged = post_fixture(ctx.author, status: "public")
+      {:ok, [tag]} = PhoenixKitPosts.add_tags_to_post(tagged, ["spring"])
+
+      assigns = load(ctx.author, %{"tag" => tag.uuid})
+
+      assert assigns.filter_tag == tag.uuid
+      assert uuids(assigns) == [tagged.uuid]
+      assert assigns.total_count == 1
+    end
+
+    test "the select offers the tags on posts the viewer may see", ctx do
+      published = post_fixture(ctx.author, status: "public")
+      draft = post_fixture(ctx.author, status: "draft")
+      {:ok, _} = PhoenixKitPosts.add_tags_to_post(published, ["open"])
+      {:ok, _} = PhoenixKitPosts.add_tags_to_post(draft, ["secret plan"])
+
+      tag_names = fn assigns -> assigns.tags |> Enum.map(& &1.name) |> Enum.sort() end
+
+      assert tag_names.(load(ctx.author, %{})) == ["open", "secret plan"]
+      # Another user without `posts.view_all` never learns the draft's tag.
+      assert tag_names.(load(ctx.other, %{})) == ["open"]
+    end
+
+    test "a tag used only on a post the viewer may not see is ignored", ctx do
+      draft = post_fixture(ctx.author, status: "draft")
+      public = post_fixture(ctx.author, status: "public")
+      {:ok, [tag]} = PhoenixKitPosts.add_tags_to_post(draft, ["hidden"])
+
+      assigns = load(ctx.other, %{"tag" => tag.uuid})
+
+      assert assigns.filter_tag == "all"
+      assert uuids(assigns) == [public.uuid]
+    end
+
+    test "a value that is no tag is ignored, not a crash", ctx do
+      post = post_fixture(ctx.author)
+
+      assigns = load(ctx.author, %{"tag" => "nonsense"})
+
+      assert assigns.filter_tag == "all"
+      assert post.uuid in uuids(assigns)
+    end
+  end
+
   describe "the search box" do
     # A form with `phx-change` but no `phx-submit` is submitted by the browser
     # on Enter, to `?search[query]=…` — a nested param this page cannot render.
