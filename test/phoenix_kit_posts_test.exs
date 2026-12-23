@@ -192,7 +192,7 @@ defmodule PhoenixKitPostsTest do
           |> File.read!()
           |> String.replace(~r/<%!--.*?--%>/s, "")
           |> String.replace(~r/<%.*?%>/s, "")
-          |> String.replace(~r/<code>[^<]*<\/code>/, "")
+          |> String.replace(~r/<code\b[^>]*>[^<]*<\/code>/, "")
 
         for [_, text] <- Regex.scan(~r/>([^<>{}]*[A-Za-z]{2,}[^<>{}]*)</, source) do
           flunk("#{path} has bare text #{inspect(String.trim(text))}; wrap it in gettext")

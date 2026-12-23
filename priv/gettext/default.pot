@@ -743,11 +743,6 @@ msgid_plural "%{count} views"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:233
-#, elixir-autogen, elixir-format
-msgid "%{count}/%{max} tags"
-msgstr ""
-
 #: lib/phoenix_kit_posts/web/posts.html.heex:203
 #, elixir-autogen, elixir-format
 msgid "Actions"
@@ -1296,4 +1291,9 @@ msgstr ""
 #: lib/phoenix_kit_posts/web/edit.html.heex:105
 #, elixir-autogen, elixir-format
 msgid "Write your post content here... Use #hashtags for auto-tagging"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:233
+#, elixir-autogen, elixir-format
+msgid "Tags: %{count}/%{max}"
 msgstr ""

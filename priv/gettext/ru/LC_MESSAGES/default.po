@@ -747,11 +747,6 @@ msgstr[0] "%{count} просмотр"
 msgstr[1] "%{count} просмотра"
 msgstr[2] "%{count} просмотров"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:233
-#, elixir-autogen, elixir-format
-msgid "%{count}/%{max} tags"
-msgstr "%{count}/%{max} тегов"
-
 #: lib/phoenix_kit_posts/web/posts.html.heex:203
 #, elixir-autogen, elixir-format
 msgid "Actions"
@@ -1304,3 +1299,8 @@ msgstr "Просмотры"
 #, elixir-autogen, elixir-format
 msgid "Write your post content here... Use #hashtags for auto-tagging"
 msgstr "Напишите текст поста... #хэштеги автоматически станут тегами"
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:233
+#, elixir-autogen, elixir-format
+msgid "Tags: %{count}/%{max}"
+msgstr "Теги: %{count}/%{max}"

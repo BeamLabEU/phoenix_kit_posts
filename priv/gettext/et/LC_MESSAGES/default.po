@@ -743,11 +743,6 @@ msgid_plural "%{count} views"
 msgstr[0] "%{count} vaatamine"
 msgstr[1] "%{count} vaatamist"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:233
-#, elixir-autogen, elixir-format
-msgid "%{count}/%{max} tags"
-msgstr "%{count}/%{max} silti"
-
 #: lib/phoenix_kit_posts/web/posts.html.heex:203
 #, elixir-autogen, elixir-format
 msgid "Actions"
@@ -1297,3 +1292,8 @@ msgstr "Vaatamised"
 #, elixir-autogen, elixir-format
 msgid "Write your post content here... Use #hashtags for auto-tagging"
 msgstr "Kirjuta siia postituse sisu... #räsimärgendid lisavad sildid automaatselt"
+
+#: lib/phoenix_kit_posts/web/edit.html.heex:233
+#, elixir-autogen, elixir-format
+msgid "Tags: %{count}/%{max}"
+msgstr "Silte: %{count}/%{max}"
