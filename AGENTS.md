@@ -292,9 +292,12 @@ Repo-local aliases:
 - `css_sources/0` returns `[:phoenix_kit_posts]` (an atom list, the OTP app
   name), so the host's Tailwind picks up this module's templates. Without it
   classes unique to these templates are purged.
-- Dialyzer runs with `list_unused_filters: true`; `.dialyzer_ignore.exs` is
-  intentionally empty. An entry covering a not-yet-released core API is
-  removed the moment the floor moves to the release that adds it.
+- Dialyzer runs with `list_unused_filters: true`; `.dialyzer_ignore.exs`
+  holds one entry, the Gettext/Expo `call_without_opaque` false positive at
+  `gettext.ex:1` that every backend with a plural entry gets (the same skip
+  as the other `phoenix_kit_*` packages). Any other entry covering a
+  not-yet-released core API is removed the moment the floor moves to the
+  release that adds it.
 
 ### Landmines
 
