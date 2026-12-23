@@ -9,10 +9,11 @@ defmodule PhoenixKitPosts.Web.Groups do
 
   - **Group Management**: Create, view, edit, delete groups
   - **Post Organization**: See post count for each group
-  - **Search & Filter**: Find groups by name or description; "My groups"
-    (the default, `?show=mine`) or every group the viewer may see
-    (`?show=all`: `Access.group_list_opts/1`, the same set the posts list's
-    Group filter offers). Only the owner edits or deletes a group.
+  - **Search & Filter**: Find groups by name or description; every group
+    the viewer may see (the default, `?show=all`: `Access.group_list_opts/1`,
+    the same set the posts list's Group filter offers) or "My groups"
+    (`?show=mine`). The owner, or a holder of `posts.manage_all`, edits or
+    deletes a group (`Access.can_manage_group?/2`), the same rule as posts.
   - **Privacy Control**: Public/private group settings
   - **Slug Management**: URL-friendly unique identifiers
 
@@ -36,6 +37,7 @@ defmodule PhoenixKitPosts.Web.Groups do
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitPosts.Access
+  alias PhoenixKitWeb.Actor
 
   @impl true
   def mount(_params, _session, socket) do
@@ -52,7 +54,7 @@ defmodule PhoenixKitPosts.Web.Groups do
         |> assign(:current_user, socket.assigns[:phoenix_kit_current_user])
         |> assign(:groups, [])
         |> assign(:search_query, "")
-        |> assign(:show, "mine")
+        |> assign(:show, "all")
         |> assign(:post_counts, %{})
         |> assign(:loading, true)
 
@@ -67,7 +69,8 @@ defmodule PhoenixKitPosts.Web.Groups do
 
   @impl true
   def handle_params(params, _uri, socket) do
-    show = if Map.get(params, "show") == "all", do: "all", else: "mine"
+    # "All groups" is the default: the admin side is mostly for admins.
+    show = if Map.get(params, "show") == "mine", do: "mine", else: "all"
 
     {:noreply, socket |> assign(:show, show) |> load_groups()}
   end
@@ -110,9 +113,9 @@ defmodule PhoenixKitPosts.Web.Groups do
         {:noreply, socket |> put_flash(:error, gettext("Group not found"))}
 
       group ->
-        # Verify user owns this group
-        if group.user_uuid == socket.assigns.current_user.uuid do
-          case PhoenixKitPosts.delete_group(group) do
+        # Re-checked here: a hidden button is not the guard.
+        if Access.can_manage_group?(socket.assigns[:phoenix_kit_current_scope], group) do
+          case PhoenixKitPosts.delete_group(group, Actor.opts(socket)) do
             {:ok, _} ->
               {:noreply,
                socket
@@ -171,8 +174,11 @@ defmodule PhoenixKitPosts.Web.Groups do
     |> assign(:loading, false)
   end
 
-  # Groups are own-only: no `posts.manage_all` override (see `Web.GroupEdit`).
   defp own_group?(group, user), do: group.user_uuid == user.uuid
+
+  # Edit and Delete: the owner or a `posts.manage_all` holder, the rule
+  # `handle_event("delete_group", ...)` and `Web.GroupEdit` re-check.
+  defp can_manage_group?(scope, group), do: Access.can_manage_group?(scope, group)
 
   # Whose group, on someone else's: the email under the posts list's rule
   # (`Access.can_see_author_email?/2`), else the username.

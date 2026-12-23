@@ -5,6 +5,8 @@ defmodule PhoenixKitPosts.Access do
 
     * **Act** (edit, delete, publish, unpublish, change status, add to a
       group): the post's author, or a holder of `posts.manage_all`.
+    * **Edit or delete a group**: its owner, or a holder of
+      `posts.manage_all` — the same rule as a post.
     * **See**: the author, anyone while the post is published (`public` or
       `unlisted`), or a holder of `posts.view_all` or `posts.manage_all`.
       The admin list shows other people's unpublished posts only with
@@ -76,12 +78,18 @@ defmodule PhoenixKitPosts.Access do
   end
 
   @doc """
+  True when the scope may edit or delete `group`: its owner, or a holder of
+  `posts.manage_all`, the same rule as `can_manage_post?/2`.
+  """
+  def can_manage_group?(scope, group) do
+    own_post?(scope, group) or Scope.can?(scope, @manage_all)
+  end
+
+  @doc """
   True when the scope may add posts to `group`: its own group, or any group
   with `posts.manage_all`.
   """
-  def can_add_to_group?(scope, group) do
-    own_post?(scope, group) or Scope.can?(scope, @manage_all)
-  end
+  def can_add_to_group?(scope, group), do: can_manage_group?(scope, group)
 
   @doc "The groups the scope may add posts to, out of `groups`."
   def target_groups(scope, groups), do: Enum.filter(groups, &can_add_to_group?(scope, &1))

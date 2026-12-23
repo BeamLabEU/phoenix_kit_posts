@@ -12,6 +12,9 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
   - **Slug Management**: Auto-generate or manually set URL-friendly slugs
   - **Visibility Control**: Public or private group settings
   - **Validation**: Ensure slug uniqueness within user's groups
+  - **Access**: an existing group is edited by its owner or a holder of
+    `posts.manage_all` (`Access.can_manage_group?/2`), checked when the form
+    loads and again on every save. Editing never changes the owner.
 
   ## Route
 
@@ -33,6 +36,7 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
   alias PhoenixKit.Utils.Slug
+  alias PhoenixKitPosts.Access
 
   @impl true
   def mount(_params, _session, socket) do
@@ -125,7 +129,7 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
   end
 
   defp load_existing_group(socket, group, current_user, project_title) do
-    if group.user_uuid == current_user.uuid do
+    if Access.can_manage_group?(socket.assigns[:phoenix_kit_current_scope], group) do
       form_data = %{
         "name" => group.name || "",
         "description" => group.description || "",
@@ -175,11 +179,13 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
       |> Map.delete("user_uuid")
 
     # Re-checked here and not only when the form loaded: every write event
-    # re-checks. Groups are own-only — no `posts.manage_all` override, the
-    # same rule the load-time check and `Web.Groups`' delete apply.
+    # re-checks. The owner or a `posts.manage_all` holder, the same rule the
+    # load-time check and `Web.Groups`' delete apply. A new group (no uuid
+    # yet) is always the viewer's own: `save_group/3` creates it in their name.
     group = socket.assigns.group
 
-    if Map.get(group, :user_uuid) != socket.assigns.current_user.uuid do
+    if Map.get(group, :uuid) &&
+         !Access.can_manage_group?(socket.assigns[:phoenix_kit_current_scope], group) do
       {:noreply,
        put_flash(socket, :error, gettext("You don't have permission to edit this group"))}
     else

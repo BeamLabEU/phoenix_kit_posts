@@ -187,7 +187,8 @@ defmodule PhoenixKitPosts do
         %{
           key: "manage_all",
           label: "Manage everyone's posts",
-          description: "Edit, delete, publish and unpublish posts written by other users"
+          description:
+            "Edit, delete, publish and unpublish posts written by other users, and edit or delete their groups"
         },
         %{
           key: "view_all",
@@ -1470,10 +1471,31 @@ defmodule PhoenixKitPosts do
   end
 
   @doc """
-  Deletes a group.
+  Deletes a group and logs `group.deleted`. The posts in it are not deleted.
+
+  The actor is the `:actor_uuid` option when the caller passes one (the
+  admin LiveViews pass `PhoenixKitWeb.Actor.opts/1`), else the group's owner,
+  so a `posts.manage_all` holder deleting someone else's board is named in
+  the feed.
   """
-  def delete_group(%PostGroup{} = group) do
-    repo().delete(group)
+  def delete_group(%PostGroup{} = group, opts \\ []) do
+    result = repo().delete(group)
+
+    with {:ok, deleted} <- result do
+      PhoenixKit.Activity.log(
+        "posts",
+        "group.deleted",
+        actor_opts(group, opts) ++
+          [
+            mode: "auto",
+            resource_type: "post_group",
+            resource_uuid: deleted.uuid,
+            metadata: %{"actor_role" => "user", "name" => deleted.name}
+          ]
+      )
+    end
+
+    result
   end
 
   @doc """
@@ -1971,12 +1993,13 @@ defmodule PhoenixKitPosts do
     :ok
   end
 
-  # Actor for owner-context actions (publish/delete): an explicit `:actor_uuid`
-  # from the caller, else the post's author. `PhoenixKitWeb.Actor.opts/1` also
+  # Actor for owner-context actions (publish/delete, a post or a group): an
+  # explicit `:actor_uuid` from the caller, else the post's author or the
+  # group's owner. `PhoenixKitWeb.Actor.opts/1` also
   # says who is really behind the session — acting for an organization, or signed
   # in as this user — and those travel with it, or the feed would put an
   # administrator's delete in the name of the user they signed in as.
-  defp actor_opts(%Post{user_uuid: owner}, opts) do
+  defp actor_opts(%{user_uuid: owner}, opts) do
     opts
     |> Keyword.take([:actor_uuid, :acting_user_uuid, :impersonated_by_uuid])
     |> Keyword.put_new(:actor_uuid, owner)
