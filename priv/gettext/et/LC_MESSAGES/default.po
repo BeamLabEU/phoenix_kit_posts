@@ -192,6 +192,7 @@ msgstr "Postitusi lehe kohta"
 msgid "Posts Settings"
 msgstr "Postituste seaded"
 
+#: lib/phoenix_kit_posts/web/groups.ex:185
 #: lib/phoenix_kit_posts/web/settings.html.heex:175
 #, elixir-autogen, elixir-format
 msgid "Public"
@@ -217,6 +218,7 @@ msgstr "Kas lähtestada KÕIK postituste seaded vaikeväärtustele? Piirangud, f
 msgid "Save Settings"
 msgstr "Salvesta seaded"
 
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:154
 #: lib/phoenix_kit_posts/web/settings.html.heex:344
 #, elixir-autogen, elixir-format
 msgid "Saving..."
@@ -242,42 +244,43 @@ msgstr "Kuva vaatamiste arv"
 msgid "Unlisted"
 msgstr "Loetlemata"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:319
 #: lib/phoenix_kit_posts/web/posts.html.heex:322
+#: lib/phoenix_kit_posts/web/posts.html.heex:325
 #, elixir-autogen, elixir-format
 msgid "Delete post"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:284
 #: lib/phoenix_kit_posts/web/posts.html.heex:287
+#: lib/phoenix_kit_posts/web/posts.html.heex:290
 #, elixir-autogen, elixir-format
 msgid "Edit post"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:306
-#: lib/phoenix_kit_posts/web/posts.html.heex:310
+#: lib/phoenix_kit_posts/web/posts.html.heex:309
+#: lib/phoenix_kit_posts/web/posts.html.heex:313
 #, elixir-autogen, elixir-format
 msgid "Move to draft"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:294
-#: lib/phoenix_kit_posts/web/posts.html.heex:298
+#: lib/phoenix_kit_posts/web/posts.html.heex:297
+#: lib/phoenix_kit_posts/web/posts.html.heex:301
 #, elixir-autogen, elixir-format
 msgid "Publish post"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/edit.ex:552
+#: lib/phoenix_kit_posts/web/edit.ex:566
 #, elixir-autogen, elixir-format
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:274
 #: lib/phoenix_kit_posts/web/posts.html.heex:277
+#: lib/phoenix_kit_posts/web/posts.html.heex:280
 #, elixir-autogen, elixir-format
 msgid "View post"
 msgstr ""
 
 #: lib/phoenix_kit_posts/web/group_edit.html.heex:6
+#: lib/phoenix_kit_posts/web/groups.html.heex:138
 #, elixir-autogen, elixir-format
 msgid "Edit group"
 msgstr "Muuda gruppi"
@@ -288,7 +291,7 @@ msgid "Group"
 msgstr "Grupp"
 
 #: lib/phoenix_kit_posts/web/group_edit.ex:77
-#: lib/phoenix_kit_posts/web/groups.ex:42
+#: lib/phoenix_kit_posts/web/groups.ex:46
 #, elixir-autogen, elixir-format
 msgid "Groups"
 msgstr "Grupid"
@@ -313,7 +316,7 @@ msgstr "Postitus"
 #: lib/phoenix_kit_posts/web/details.ex:50
 #: lib/phoenix_kit_posts/web/edit.ex:51
 #: lib/phoenix_kit_posts/web/group_edit.ex:46
-#: lib/phoenix_kit_posts/web/groups.ex:43
+#: lib/phoenix_kit_posts/web/groups.ex:47
 #: lib/phoenix_kit_posts/web/posts.ex:67
 #: lib/phoenix_kit_posts/web/settings.ex:85
 #, elixir-autogen, elixir-format
@@ -326,8 +329,9 @@ msgid "Settings"
 msgstr "Seaded"
 
 #: lib/phoenix_kit_posts/web/details.ex:217
-#: lib/phoenix_kit_posts/web/edit.html.heex:279
-#: lib/phoenix_kit_posts/web/posts.ex:332
+#: lib/phoenix_kit_posts/web/edit.html.heex:280
+#: lib/phoenix_kit_posts/web/groups.ex:181
+#: lib/phoenix_kit_posts/web/posts.ex:352
 #, elixir-autogen, elixir-format
 msgid "Another user"
 msgstr "Teine kasutaja"
@@ -339,7 +343,7 @@ msgid "You don't have permission to change the Posts settings"
 msgstr "Sul pole õigust postituste seadeid muuta"
 
 #: lib/phoenix_kit_posts/web/details.ex:179
-#: lib/phoenix_kit_posts/web/posts.ex:319
+#: lib/phoenix_kit_posts/web/posts.ex:339
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change this post"
 msgstr "Sul pole õigust seda postitust muuta"
@@ -349,12 +353,12 @@ msgstr "Sul pole õigust seda postitust muuta"
 msgid "You don't have permission to see this post"
 msgstr "Sul pole õigust seda postitust vaadata"
 
-#: lib/phoenix_kit_posts/web/posts.ex:281
+#: lib/phoenix_kit_posts/web/posts.ex:299
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to add posts to this group"
 msgstr "Sul pole õigust sellesse gruppi postitusi lisada"
 
-#: lib/phoenix_kit_posts/web/edit.ex:410
+#: lib/phoenix_kit_posts/web/edit.ex:424
 #, elixir-autogen, elixir-format
 msgid "No post with this title yet. Ctrl/Cmd-click to start one."
 msgstr ""
@@ -370,3 +374,320 @@ msgstr "Muuda %{name}"
 #, elixir-autogen, elixir-format
 msgid "Untitled"
 msgstr "Pealkirjata"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:171
+#, elixir-autogen, elixir-format
+msgid "%{count} post"
+msgid_plural "%{count} posts"
+msgstr[0] "%{count} postitus"
+msgstr[1] "%{count} postitust"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:24
+#, elixir-autogen, elixir-format
+msgid "+ New Group"
+msgstr "+ Uus grupp"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:44
+#, elixir-autogen, elixir-format
+msgid "A descriptive name for this collection"
+msgstr "Kirjeldav nimi sellele kogule"
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:121
+#, elixir-autogen, elixir-format
+msgid "All Tags"
+msgstr "Kõik sildid"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:17
+#, elixir-autogen, elixir-format
+msgid "All groups"
+msgstr "Kõik grupid"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:147
+#, elixir-autogen, elixir-format
+msgid "Are you sure you want to delete this group? Posts will not be deleted."
+msgstr "Kas kustutad selle grupi? Postitusi ei kustutata."
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:148
+#, elixir-autogen, elixir-format
+msgid "Cancel"
+msgstr "Tühista"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:121
+#, elixir-autogen, elixir-format
+msgid "Control who can see this group and its posts"
+msgstr "Määra, kes näeb seda gruppi ja selle postitusi"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:92
+#, elixir-autogen, elixir-format
+msgid "Create First Group"
+msgstr "Loo esimene grupp"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:157
+#, elixir-autogen, elixir-format
+msgid "Create Group"
+msgstr "Loo grupp"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:15
+#, elixir-autogen, elixir-format
+msgid "Create a new collection to organize your posts"
+msgstr "Loo uus kogu oma postituste korrastamiseks"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:86
+#, elixir-autogen, elixir-format
+msgid "Create your first group to start organizing posts"
+msgstr "Loo oma esimene grupp, et postitusi korrastada"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:185
+#, elixir-autogen, elixir-format
+msgid "Created %{date}"
+msgstr "Loodud %{date}"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:133
+#, elixir-autogen, elixir-format
+msgid "Created on %{date}"
+msgstr "Loodud %{date}"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:152
+#, elixir-autogen, elixir-format
+msgid "Delete group"
+msgstr "Kustuta grupp"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:52
+#, elixir-autogen, elixir-format
+msgid "Description"
+msgstr "Kirjeldus"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:13
+#, elixir-autogen, elixir-format
+msgid "Edit your group details and settings"
+msgstr "Muuda oma grupi andmeid ja seadeid"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:131
+#, elixir-autogen, elixir-format
+msgid "Editing Existing Group"
+msgstr "Olemasoleva grupi muutmine"
+
+#: lib/phoenix_kit_posts/web/group_edit.ex:212
+#, elixir-autogen, elixir-format
+msgid "Failed to create group"
+msgstr "Gruppi ei õnnestunud luua"
+
+#: lib/phoenix_kit_posts/web/groups.ex:123
+#, elixir-autogen, elixir-format
+msgid "Failed to delete group"
+msgstr "Gruppi ei õnnestunud kustutada"
+
+#: lib/phoenix_kit_posts/web/group_edit.ex:229
+#, elixir-autogen, elixir-format
+msgid "Failed to update group"
+msgstr "Gruppi ei õnnestunud uuendada"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:34
+#, elixir-autogen, elixir-format
+msgid "Group Name *"
+msgstr "Grupi nimi *"
+
+#: lib/phoenix_kit_posts/web/group_edit.ex:206
+#, elixir-autogen, elixir-format
+msgid "Group created successfully"
+msgstr "Grupp loodud"
+
+#: lib/phoenix_kit_posts/web/groups.ex:119
+#, elixir-autogen, elixir-format
+msgid "Group deleted successfully"
+msgstr "Grupp kustutatud"
+
+#: lib/phoenix_kit_posts/web/group_edit.ex:119
+#: lib/phoenix_kit_posts/web/groups.ex:110
+#, elixir-autogen, elixir-format
+msgid "Group not found"
+msgstr "Gruppi ei leitud"
+
+#: lib/phoenix_kit_posts/web/group_edit.ex:223
+#, elixir-autogen, elixir-format
+msgid "Group updated successfully"
+msgstr "Grupp uuendatud"
+
+#: lib/phoenix_kit_posts/web/group_edit.ex:58
+#: lib/phoenix_kit_posts/web/groups.ex:63
+#, elixir-autogen, elixir-format
+msgid "Groups feature is not enabled"
+msgstr "Grupid ei ole sisse lülitatud"
+
+#: lib/phoenix_kit_posts/web/groups.ex:138
+#, elixir-autogen, elixir-format
+msgid "Groups refreshed"
+msgstr "Grupid värskendatud"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:61
+#, elixir-autogen, elixir-format
+msgid "Help yourself remember what this group is for"
+msgstr "Aitab meeles pidada, milleks see grupp on"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:99
+#, elixir-autogen, elixir-format
+msgid "Invalid:"
+msgstr "Vigane:"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:68
+#, elixir-autogen, elixir-format
+msgid "Loading groups..."
+msgstr "Gruppide laadimine..."
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:10
+#, elixir-autogen, elixir-format
+msgid "My groups"
+msgstr "Minu grupid"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:76
+#, elixir-autogen, elixir-format
+msgid "No groups found"
+msgstr "Gruppe ei leitud"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:84
+#, elixir-autogen, elixir-format
+msgid "No groups yet"
+msgstr "Gruppe veel pole"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:89
+#, elixir-autogen, elixir-format
+msgid "Only lowercase letters, numbers, and hyphens. Must be unique among your groups."
+msgstr "Ainult väiketähed, numbrid ja sidekriipsud. Peab sinu gruppide seas olema unikaalne."
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:56
+#, elixir-autogen, elixir-format
+msgid "Optional description of what this group contains..."
+msgstr "Valikuline kirjeldus, mida see grupp sisaldab..."
+
+#: lib/phoenix_kit_posts/web/groups.ex:50
+#, elixir-autogen, elixir-format
+msgid "Organize your posts into collections"
+msgstr "Korrasta oma postitused kogudesse"
+
+#: lib/phoenix_kit_posts/web/groups.ex:186
+#, elixir-autogen, elixir-format
+msgid "Private"
+msgstr "Privaatne"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:116
+#, elixir-autogen, elixir-format
+msgid "Private - Only visible to you"
+msgstr "Privaatne – näed ainult sina"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:115
+#, elixir-autogen, elixir-format
+msgid "Public - Visible to everyone"
+msgstr "Avalik – näevad kõik"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:57
+#, elixir-autogen, elixir-format
+msgid "Refresh"
+msgstr "Värskenda"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:33
+#, elixir-autogen, elixir-format
+msgid "Search Groups"
+msgstr "Otsi gruppe"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:40
+#, elixir-autogen, elixir-format
+msgid "Search by name or description..."
+msgstr "Otsi nime või kirjelduse järgi..."
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:87
+#, elixir-autogen, elixir-format
+msgid "Slug Format:"
+msgstr "Lühinime vorming:"
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:117
+#, elixir-autogen, elixir-format
+msgid "Tag"
+msgstr "Silt"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:78
+#, elixir-autogen, elixir-format
+msgid "Try adjusting your search or"
+msgstr "Muuda otsingut või"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:69
+#, elixir-autogen, elixir-format
+msgid "URL Slug *"
+msgstr "URL-i lühinimi *"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:79
+#, elixir-autogen, elixir-format
+msgid "URL-friendly identifier. Leave empty to auto-generate from name."
+msgstr "URL-i jaoks sobiv tunnus. Jäta tühjaks, et see luuakse nimest."
+
+#: lib/phoenix_kit_posts/web/groups.ex:179
+#: lib/phoenix_kit_posts/web/groups.ex:187
+#, elixir-autogen, elixir-format
+msgid "Unknown"
+msgstr "Teadmata"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:157
+#, elixir-autogen, elixir-format
+msgid "Update Group"
+msgstr "Uuenda gruppi"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:95
+#, elixir-autogen, elixir-format
+msgid "Valid:"
+msgstr "Sobib:"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:194
+#, elixir-autogen, elixir-format
+msgid "View Posts"
+msgstr "Vaata postitusi"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:129
+#, elixir-autogen, elixir-format
+msgid "View group"
+msgstr "Vaata gruppi"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:110
+#, elixir-autogen, elixir-format
+msgid "Visibility"
+msgstr "Nähtavus"
+
+#: lib/phoenix_kit_posts/web/groups.ex:127
+#, elixir-autogen, elixir-format
+msgid "You don't have permission to delete this group"
+msgstr "Sul pole õigust seda gruppi kustutada"
+
+#: lib/phoenix_kit_posts/web/group_edit.ex:146
+#: lib/phoenix_kit_posts/web/group_edit.ex:183
+#, elixir-autogen, elixir-format
+msgid "You don't have permission to edit this group"
+msgstr "Sul pole õigust seda gruppi muuta"
+
+#: lib/phoenix_kit_posts/web/edit.ex:97
+#: lib/phoenix_kit_posts/web/edit.ex:176
+#, elixir-autogen, elixir-format
+msgid "You don't have permission to edit this post"
+msgstr "Sul pole õigust seda postitust muuta"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:74
+#, elixir-autogen, elixir-format
+msgid "auto-generated-from-name"
+msgstr "luuakse-nimest"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:118
+#, elixir-autogen, elixir-format
+msgid "by %{owner}"
+msgstr "omanik %{owner}"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:80
+#, elixir-autogen, elixir-format
+msgid "clear search"
+msgstr "tühjenda otsing"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:39
+#, elixir-autogen, elixir-format
+msgid "e.g., Product Updates, Travel Photos, Recipes"
+msgstr "nt Tooteuudised, Reisifotod, Retseptid"
+
+#: lib/phoenix_kit_posts/web/posts.ex:312
+#, elixir-autogen, elixir-format
+msgid "Posts refreshed"
+msgstr "Postitused värskendatud"

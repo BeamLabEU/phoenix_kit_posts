@@ -192,6 +192,7 @@ msgstr "Постов на странице"
 msgid "Posts Settings"
 msgstr "Настройки постов"
 
+#: lib/phoenix_kit_posts/web/groups.ex:185
 #: lib/phoenix_kit_posts/web/settings.html.heex:175
 #, elixir-autogen, elixir-format
 msgid "Public"
@@ -217,6 +218,7 @@ msgstr "Сбросить ВСЕ настройки постов к значен�
 msgid "Save Settings"
 msgstr "Сохранить настройки"
 
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:154
 #: lib/phoenix_kit_posts/web/settings.html.heex:344
 #, elixir-autogen, elixir-format
 msgid "Saving..."
@@ -242,42 +244,43 @@ msgstr "Показывать число просмотров"
 msgid "Unlisted"
 msgstr "Скрытый"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:319
 #: lib/phoenix_kit_posts/web/posts.html.heex:322
+#: lib/phoenix_kit_posts/web/posts.html.heex:325
 #, elixir-autogen, elixir-format
 msgid "Delete post"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:284
 #: lib/phoenix_kit_posts/web/posts.html.heex:287
+#: lib/phoenix_kit_posts/web/posts.html.heex:290
 #, elixir-autogen, elixir-format
 msgid "Edit post"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:306
-#: lib/phoenix_kit_posts/web/posts.html.heex:310
+#: lib/phoenix_kit_posts/web/posts.html.heex:309
+#: lib/phoenix_kit_posts/web/posts.html.heex:313
 #, elixir-autogen, elixir-format
 msgid "Move to draft"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:294
-#: lib/phoenix_kit_posts/web/posts.html.heex:298
+#: lib/phoenix_kit_posts/web/posts.html.heex:297
+#: lib/phoenix_kit_posts/web/posts.html.heex:301
 #, elixir-autogen, elixir-format
 msgid "Publish post"
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/edit.ex:552
+#: lib/phoenix_kit_posts/web/edit.ex:566
 #, elixir-autogen, elixir-format
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:274
 #: lib/phoenix_kit_posts/web/posts.html.heex:277
+#: lib/phoenix_kit_posts/web/posts.html.heex:280
 #, elixir-autogen, elixir-format
 msgid "View post"
 msgstr ""
 
 #: lib/phoenix_kit_posts/web/group_edit.html.heex:6
+#: lib/phoenix_kit_posts/web/groups.html.heex:138
 #, elixir-autogen, elixir-format
 msgid "Edit group"
 msgstr "Редактировать группу"
@@ -288,7 +291,7 @@ msgid "Group"
 msgstr "Группа"
 
 #: lib/phoenix_kit_posts/web/group_edit.ex:77
-#: lib/phoenix_kit_posts/web/groups.ex:42
+#: lib/phoenix_kit_posts/web/groups.ex:46
 #, elixir-autogen, elixir-format
 msgid "Groups"
 msgstr "Группы"
@@ -313,7 +316,7 @@ msgstr "Пост"
 #: lib/phoenix_kit_posts/web/details.ex:50
 #: lib/phoenix_kit_posts/web/edit.ex:51
 #: lib/phoenix_kit_posts/web/group_edit.ex:46
-#: lib/phoenix_kit_posts/web/groups.ex:43
+#: lib/phoenix_kit_posts/web/groups.ex:47
 #: lib/phoenix_kit_posts/web/posts.ex:67
 #: lib/phoenix_kit_posts/web/settings.ex:85
 #, elixir-autogen, elixir-format
@@ -326,8 +329,9 @@ msgid "Settings"
 msgstr "Настройки"
 
 #: lib/phoenix_kit_posts/web/details.ex:217
-#: lib/phoenix_kit_posts/web/edit.html.heex:279
-#: lib/phoenix_kit_posts/web/posts.ex:332
+#: lib/phoenix_kit_posts/web/edit.html.heex:280
+#: lib/phoenix_kit_posts/web/groups.ex:181
+#: lib/phoenix_kit_posts/web/posts.ex:352
 #, elixir-autogen, elixir-format
 msgid "Another user"
 msgstr "Другой пользователь"
@@ -339,7 +343,7 @@ msgid "You don't have permission to change the Posts settings"
 msgstr "У вас нет прав на изменение настроек модуля постов"
 
 #: lib/phoenix_kit_posts/web/details.ex:179
-#: lib/phoenix_kit_posts/web/posts.ex:319
+#: lib/phoenix_kit_posts/web/posts.ex:339
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change this post"
 msgstr "У вас нет прав на изменение этого поста"
@@ -349,12 +353,12 @@ msgstr "У вас нет прав на изменение этого поста"
 msgid "You don't have permission to see this post"
 msgstr "У вас нет прав на просмотр этого поста"
 
-#: lib/phoenix_kit_posts/web/posts.ex:281
+#: lib/phoenix_kit_posts/web/posts.ex:299
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to add posts to this group"
 msgstr "У вас нет прав на добавление постов в эту группу"
 
-#: lib/phoenix_kit_posts/web/edit.ex:410
+#: lib/phoenix_kit_posts/web/edit.ex:424
 #, elixir-autogen, elixir-format
 msgid "No post with this title yet. Ctrl/Cmd-click to start one."
 msgstr ""
@@ -370,3 +374,321 @@ msgstr "Изменить %{name}"
 #, elixir-autogen, elixir-format
 msgid "Untitled"
 msgstr "Без названия"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:171
+#, elixir-autogen, elixir-format
+msgid "%{count} post"
+msgid_plural "%{count} posts"
+msgstr[0] "%{count} пост"
+msgstr[1] "%{count} поста"
+msgstr[2] "%{count} постов"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:24
+#, elixir-autogen, elixir-format
+msgid "+ New Group"
+msgstr "+ Новая группа"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:44
+#, elixir-autogen, elixir-format
+msgid "A descriptive name for this collection"
+msgstr "Понятное название этой коллекции"
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:121
+#, elixir-autogen, elixir-format
+msgid "All Tags"
+msgstr "Все теги"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:17
+#, elixir-autogen, elixir-format
+msgid "All groups"
+msgstr "Все группы"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:147
+#, elixir-autogen, elixir-format
+msgid "Are you sure you want to delete this group? Posts will not be deleted."
+msgstr "Удалить эту группу? Посты не будут удалены."
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:148
+#, elixir-autogen, elixir-format
+msgid "Cancel"
+msgstr "Отмена"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:121
+#, elixir-autogen, elixir-format
+msgid "Control who can see this group and its posts"
+msgstr "Определяет, кто видит эту группу и её посты"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:92
+#, elixir-autogen, elixir-format
+msgid "Create First Group"
+msgstr "Создать первую группу"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:157
+#, elixir-autogen, elixir-format
+msgid "Create Group"
+msgstr "Создать группу"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:15
+#, elixir-autogen, elixir-format
+msgid "Create a new collection to organize your posts"
+msgstr "Создайте новую коллекцию, чтобы упорядочить свои посты"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:86
+#, elixir-autogen, elixir-format
+msgid "Create your first group to start organizing posts"
+msgstr "Создайте первую группу, чтобы упорядочить посты"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:185
+#, elixir-autogen, elixir-format
+msgid "Created %{date}"
+msgstr "Создана %{date}"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:133
+#, elixir-autogen, elixir-format
+msgid "Created on %{date}"
+msgstr "Создана %{date}"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:152
+#, elixir-autogen, elixir-format
+msgid "Delete group"
+msgstr "Удалить группу"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:52
+#, elixir-autogen, elixir-format
+msgid "Description"
+msgstr "Описание"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:13
+#, elixir-autogen, elixir-format
+msgid "Edit your group details and settings"
+msgstr "Измените данные и настройки группы"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:131
+#, elixir-autogen, elixir-format
+msgid "Editing Existing Group"
+msgstr "Редактирование существующей группы"
+
+#: lib/phoenix_kit_posts/web/group_edit.ex:212
+#, elixir-autogen, elixir-format
+msgid "Failed to create group"
+msgstr "Не удалось создать группу"
+
+#: lib/phoenix_kit_posts/web/groups.ex:123
+#, elixir-autogen, elixir-format
+msgid "Failed to delete group"
+msgstr "Не удалось удалить группу"
+
+#: lib/phoenix_kit_posts/web/group_edit.ex:229
+#, elixir-autogen, elixir-format
+msgid "Failed to update group"
+msgstr "Не удалось обновить группу"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:34
+#, elixir-autogen, elixir-format
+msgid "Group Name *"
+msgstr "Название группы *"
+
+#: lib/phoenix_kit_posts/web/group_edit.ex:206
+#, elixir-autogen, elixir-format
+msgid "Group created successfully"
+msgstr "Группа создана"
+
+#: lib/phoenix_kit_posts/web/groups.ex:119
+#, elixir-autogen, elixir-format
+msgid "Group deleted successfully"
+msgstr "Группа удалена"
+
+#: lib/phoenix_kit_posts/web/group_edit.ex:119
+#: lib/phoenix_kit_posts/web/groups.ex:110
+#, elixir-autogen, elixir-format
+msgid "Group not found"
+msgstr "Группа не найдена"
+
+#: lib/phoenix_kit_posts/web/group_edit.ex:223
+#, elixir-autogen, elixir-format
+msgid "Group updated successfully"
+msgstr "Группа обновлена"
+
+#: lib/phoenix_kit_posts/web/group_edit.ex:58
+#: lib/phoenix_kit_posts/web/groups.ex:63
+#, elixir-autogen, elixir-format
+msgid "Groups feature is not enabled"
+msgstr "Группы не включены"
+
+#: lib/phoenix_kit_posts/web/groups.ex:138
+#, elixir-autogen, elixir-format
+msgid "Groups refreshed"
+msgstr "Группы обновлены"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:61
+#, elixir-autogen, elixir-format
+msgid "Help yourself remember what this group is for"
+msgstr "Поможет вспомнить, для чего эта группа"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:99
+#, elixir-autogen, elixir-format
+msgid "Invalid:"
+msgstr "Неверно:"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:68
+#, elixir-autogen, elixir-format
+msgid "Loading groups..."
+msgstr "Загрузка групп..."
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:10
+#, elixir-autogen, elixir-format
+msgid "My groups"
+msgstr "Мои группы"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:76
+#, elixir-autogen, elixir-format
+msgid "No groups found"
+msgstr "Группы не найдены"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:84
+#, elixir-autogen, elixir-format
+msgid "No groups yet"
+msgstr "Групп пока нет"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:89
+#, elixir-autogen, elixir-format
+msgid "Only lowercase letters, numbers, and hyphens. Must be unique among your groups."
+msgstr "Только строчные буквы, цифры и дефисы. Должен быть уникальным среди ваших групп."
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:56
+#, elixir-autogen, elixir-format
+msgid "Optional description of what this group contains..."
+msgstr "Необязательное описание содержимого группы..."
+
+#: lib/phoenix_kit_posts/web/groups.ex:50
+#, elixir-autogen, elixir-format
+msgid "Organize your posts into collections"
+msgstr "Упорядочивайте посты по коллекциям"
+
+#: lib/phoenix_kit_posts/web/groups.ex:186
+#, elixir-autogen, elixir-format
+msgid "Private"
+msgstr "Приватная"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:116
+#, elixir-autogen, elixir-format
+msgid "Private - Only visible to you"
+msgstr "Приватная — видна только вам"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:115
+#, elixir-autogen, elixir-format
+msgid "Public - Visible to everyone"
+msgstr "Публичная — видна всем"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:57
+#, elixir-autogen, elixir-format
+msgid "Refresh"
+msgstr "Обновить"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:33
+#, elixir-autogen, elixir-format
+msgid "Search Groups"
+msgstr "Поиск групп"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:40
+#, elixir-autogen, elixir-format
+msgid "Search by name or description..."
+msgstr "Поиск по названию или описанию..."
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:87
+#, elixir-autogen, elixir-format
+msgid "Slug Format:"
+msgstr "Формат слага:"
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:117
+#, elixir-autogen, elixir-format
+msgid "Tag"
+msgstr "Тег"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:78
+#, elixir-autogen, elixir-format
+msgid "Try adjusting your search or"
+msgstr "Измените запрос или"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:69
+#, elixir-autogen, elixir-format
+msgid "URL Slug *"
+msgstr "Слаг URL *"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:79
+#, elixir-autogen, elixir-format
+msgid "URL-friendly identifier. Leave empty to auto-generate from name."
+msgstr "Идентификатор для URL. Оставьте пустым, чтобы создать из названия."
+
+#: lib/phoenix_kit_posts/web/groups.ex:179
+#: lib/phoenix_kit_posts/web/groups.ex:187
+#, elixir-autogen, elixir-format
+msgid "Unknown"
+msgstr "Неизвестно"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:157
+#, elixir-autogen, elixir-format
+msgid "Update Group"
+msgstr "Обновить группу"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:95
+#, elixir-autogen, elixir-format
+msgid "Valid:"
+msgstr "Верно:"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:194
+#, elixir-autogen, elixir-format
+msgid "View Posts"
+msgstr "Посмотреть посты"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:129
+#, elixir-autogen, elixir-format
+msgid "View group"
+msgstr "Посмотреть группу"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:110
+#, elixir-autogen, elixir-format
+msgid "Visibility"
+msgstr "Видимость"
+
+#: lib/phoenix_kit_posts/web/groups.ex:127
+#, elixir-autogen, elixir-format
+msgid "You don't have permission to delete this group"
+msgstr "У вас нет прав на удаление этой группы"
+
+#: lib/phoenix_kit_posts/web/group_edit.ex:146
+#: lib/phoenix_kit_posts/web/group_edit.ex:183
+#, elixir-autogen, elixir-format
+msgid "You don't have permission to edit this group"
+msgstr "У вас нет прав на изменение этой группы"
+
+#: lib/phoenix_kit_posts/web/edit.ex:97
+#: lib/phoenix_kit_posts/web/edit.ex:176
+#, elixir-autogen, elixir-format
+msgid "You don't have permission to edit this post"
+msgstr "У вас нет прав на изменение этого поста"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:74
+#, elixir-autogen, elixir-format
+msgid "auto-generated-from-name"
+msgstr "sozdaetsya-iz-nazvaniya"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:118
+#, elixir-autogen, elixir-format
+msgid "by %{owner}"
+msgstr "владелец: %{owner}"
+
+#: lib/phoenix_kit_posts/web/groups.html.heex:80
+#, elixir-autogen, elixir-format
+msgid "clear search"
+msgstr "очистите поиск"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:39
+#, elixir-autogen, elixir-format
+msgid "e.g., Product Updates, Travel Photos, Recipes"
+msgstr "например: Новости продукта, Фото из поездок, Рецепты"
+
+#: lib/phoenix_kit_posts/web/posts.ex:312
+#, elixir-autogen, elixir-format
+msgid "Posts refreshed"
+msgstr "Записи обновлены"

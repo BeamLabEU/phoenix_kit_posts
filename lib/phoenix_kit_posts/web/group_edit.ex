@@ -55,7 +55,7 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
     else
       {:ok,
        socket
-       |> put_flash(:error, "Groups feature is not enabled")
+       |> put_flash(:error, gettext("Groups feature is not enabled"))
        |> push_navigate(to: Routes.path("/admin/posts"))}
     end
   end
@@ -116,7 +116,7 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
     case PhoenixKitPosts.get_group(group_uuid) do
       nil ->
         socket
-        |> put_flash(:error, "Group not found")
+        |> put_flash(:error, gettext("Group not found"))
         |> push_navigate(to: Routes.path("/admin/posts/groups"))
 
       group ->
@@ -143,7 +143,7 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
       |> assign(:current_user, current_user)
     else
       socket
-      |> put_flash(:error, "You don't have permission to edit this group")
+      |> put_flash(:error, gettext("You don't have permission to edit this group"))
       |> push_navigate(to: Routes.path("/admin/posts/groups"))
     end
   end
@@ -180,7 +180,8 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
     group = socket.assigns.group
 
     if Map.get(group, :user_uuid) != socket.assigns.current_user.uuid do
-      {:noreply, put_flash(socket, :error, "You don't have permission to edit this group")}
+      {:noreply,
+       put_flash(socket, :error, gettext("You don't have permission to edit this group"))}
     else
       save_group(
         socket,
@@ -203,13 +204,13 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
       {:ok, _group} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Group created successfully")
+         |> put_flash(:info, gettext("Group created successfully"))
          |> push_navigate(to: Routes.path("/admin/posts/groups"))}
 
       {:error, _changeset} ->
         {:noreply,
          socket
-         |> put_flash(:error, "Failed to create group")
+         |> put_flash(:error, gettext("Failed to create group"))
          |> assign(:form, Component.to_form(group_params, as: :post_group))}
     end
   end
@@ -220,13 +221,13 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
       {:ok, _group} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Group updated successfully")
+         |> put_flash(:info, gettext("Group updated successfully"))
          |> push_navigate(to: Routes.path("/admin/posts/groups"))}
 
       {:error, _changeset} ->
         {:noreply,
          socket
-         |> put_flash(:error, "Failed to update group")
+         |> put_flash(:error, gettext("Failed to update group"))
          |> assign(:form, Component.to_form(group_params, as: :post_group))}
     end
   end

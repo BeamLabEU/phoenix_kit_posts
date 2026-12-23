@@ -257,10 +257,16 @@ Repo-local aliases:
   viewer's own boards and public ones (`Access.group_list_opts/1`,
   `list_groups/1`'s `:visible_to`; `Web.Posts.drop_unknown_group_filter/1`
   drops any other `?group=` value back to all posts, so the filter never
-  reveals what a hidden board holds), while the Groups page (`Web.Groups`)
-  lists only the viewer's own boards (`list_user_groups/2`) and its edit
-  and delete check ownership by `user_uuid` equality — no `posts.manage_all`
-  override, unlike posts. Posts go only into the viewer's own boards unless
+  reveals what a hidden board holds). The Groups page (`Web.Groups`) shows
+  the viewer's own boards by default (`list_user_groups/2`) and, with
+  `?show=all`, the same set as that filter; a board's post count covers
+  only the posts the viewer may see (`count_posts_by_group/2` with
+  `Access.list_opts/1`). Its edit and delete check ownership by `user_uuid`
+  equality — no `posts.manage_all` override, unlike posts — and the page
+  offers them only on the viewer's own boards. The list's Tag filter
+  (`?tag=`) works the same way: it offers only the tags on posts the viewer
+  may see (`list_tags/1`), and `Web.Posts.drop_unknown_tag_filter/1` drops
+  any other value. Posts go only into the viewer's own boards unless
   they hold `posts.manage_all` (`Access.can_add_to_group?/2`, checked in
   `bulk_add_to_group`).
   The form never sets the owner: `Web.Edit` and `Web.GroupEdit` drop
@@ -371,7 +377,7 @@ test/support/                             # Test.Repo, DataCase (fixtures + asse
 Key context areas in `PhoenixKitPosts`: CRUD (`create_post/2` requires an
 existing user, `update_post/2`, `delete_post/2`, `get_post/2`, `get_post!/2`,
 `get_post_by_slug/2`, `resolve_wiki_targets/2`, `list_posts/1` with `:user_uuid` / `:status` / `:type` /
-`:group_uuid` / `:search` / `:page` + `:per_page` / `:preload`, `count_posts/1`,
+`:group_uuid` / `:tag_uuid` / `:search` / `:page` + `:per_page` / `:preload`, `count_posts/1`,
 `list_public_posts/1`); publishing (`publish_post/2`, `schedule_post/4`,
 `unschedule_post/1`, `draft_post/1`, `process_scheduled_posts/0`); counter
 caches (`increment_*`/`decrement_*` for like, dislike, comment; `view`);

@@ -94,7 +94,7 @@ defmodule PhoenixKitPosts.Web.Edit do
         else
           {:noreply,
            socket
-           |> put_flash(:error, "You don't have permission to edit this post")
+           |> put_flash(:error, gettext("You don't have permission to edit this post"))
            |> push_navigate(to: Routes.path("/admin/posts"))}
         end
     end
@@ -173,7 +173,8 @@ defmodule PhoenixKitPosts.Web.Edit do
            socket.assigns[:phoenix_kit_current_scope],
            socket.assigns.post
          ) do
-      {:noreply, put_flash(socket, :error, "You don't have permission to edit this post")}
+      {:noreply,
+       put_flash(socket, :error, gettext("You don't have permission to edit this post"))}
     else
       save_post(socket, post_uuid, post_params, tags)
     end
