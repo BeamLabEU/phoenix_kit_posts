@@ -13,7 +13,7 @@ defmodule PhoenixKitPosts.Web.Dates do
 
   alias PhoenixKit.Utils.Date, as: UtilsDate
 
-  @doc "\"Jan 05, 2026\" (`et`: \"05. Jaan 2026\"); `\"\"` for `nil`."
+  @doc ~s|"Jan 05, 2026" (`et`: "05. Jaan 2026"); `""` for `nil`.|
   @spec short_date(DateTime.t() | NaiveDateTime.t() | Date.t() | nil) :: String.t()
   def short_date(nil), do: ""
 
@@ -27,7 +27,7 @@ defmodule PhoenixKitPosts.Web.Dates do
     )
   end
 
-  @doc "\"Jan 05, 2026 at 14:30\" in the site time zone; `\"\"` for `nil`."
+  @doc ~s|"Jan 05, 2026 at 14:30" in the site time zone; `""` for `nil`.|
   @spec short_datetime(DateTime.t() | NaiveDateTime.t() | nil) :: String.t()
   def short_datetime(value), do: UtilsDate.format_short_datetime(value)
 end
