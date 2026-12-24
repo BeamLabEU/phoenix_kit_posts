@@ -6,7 +6,10 @@ defmodule PhoenixKitPosts.Access do
     * **Act** (edit, delete, publish, unpublish, change status, add to a
       group): the post's author, or a holder of `posts.manage_all`.
     * **Edit or delete a group**: its owner, or a holder of
-      `posts.manage_all` — the same rule as a post.
+      `posts.manage_all` — the same rule as a post. Managing implies seeing,
+      as for posts: a `manage_all` holder opens anyone's group, a private one
+      included, by its edit URL, while the listings widen only with
+      `posts.view_all`.
     * **See**: the author, anyone while the post is published (`public` or
       `unlisted`), or a holder of `posts.view_all` or `posts.manage_all`.
       The admin list shows other people's unpublished posts only with
