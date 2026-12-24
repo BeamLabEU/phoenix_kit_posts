@@ -45,6 +45,7 @@ defmodule PhoenixKitPosts.Web.Posts do
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitPosts.Access
+  alias PhoenixKitPosts.Web.Dates
   alias PhoenixKitWeb.Actor
 
   @max_per_page 100

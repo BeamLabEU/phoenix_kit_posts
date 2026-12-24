@@ -32,6 +32,7 @@ defmodule PhoenixKitPosts.Web.Edit do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKit.Utils.Slug
   alias PhoenixKitPosts.Access
+  alias PhoenixKitPosts.Web.Dates
   alias PhoenixKitPosts.Post
   alias PhoenixKitPosts.Web.ScheduleInput
 

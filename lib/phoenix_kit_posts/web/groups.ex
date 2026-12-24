@@ -37,6 +37,7 @@ defmodule PhoenixKitPosts.Web.Groups do
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitPosts.Access
+  alias PhoenixKitPosts.Web.Dates
   alias PhoenixKitWeb.Actor
 
   @impl true

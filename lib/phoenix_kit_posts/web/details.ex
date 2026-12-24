@@ -37,6 +37,7 @@ defmodule PhoenixKitPosts.Web.Details do
   alias PhoenixKit.Utils.HtmlSanitizer
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitPosts.Access
+  alias PhoenixKitPosts.Web.Dates
   alias PhoenixKitWeb.Actor
 
   @post_preloads [:user, [media: :file], :tags, :groups, :mentions]

@@ -182,7 +182,7 @@
 
                 <%!-- Dates --%>
                 <div class="text-xs text-base-content/60">
-                  {gettext("Created %{date}", date: Calendar.strftime(group.inserted_at, "%b %d, %Y"))}
+                  {gettext("Created %{date}", date: Dates.short_date(group.inserted_at))}
                 </div>
 
                 <%!-- Actions --%>

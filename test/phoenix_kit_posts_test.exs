@@ -162,8 +162,10 @@ defmodule PhoenixKitPostsTest do
       # resolved per call site at expansion time). Get it wrong and the
       # msgid lands in core's catalogue instead of this package's — no
       # compile error, no runtime signal, just raw English in et/ru.
+      # A qualified `Gettext.gettext(Backend, ...)` names its backend and is
+      # not a macro call, so it needs no rebinding (`Web.Dates` calls core's).
       for path <- Path.wildcard("lib/**/*.{ex,heex}"),
-          String.contains?(File.read!(path), "gettext(") do
+          Regex.match?(~r/(?<!Gettext\.)gettext\(/, File.read!(path)) do
         # A colocated template compiles into its module, so the rebinding
         # lives in the .ex next to it.
         module_path = String.replace_suffix(path, ".html.heex", ".ex")

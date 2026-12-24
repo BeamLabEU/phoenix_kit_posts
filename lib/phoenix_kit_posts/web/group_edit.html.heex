@@ -131,7 +131,7 @@
                   <p class="font-semibold">{gettext("Editing Existing Group")}</p>
                   <p class="text-xs mt-1">
                     {gettext("Created on %{date}",
-                      date: Calendar.strftime(@group.inserted_at, "%B %d, %Y")
+                      date: Dates.short_date(@group.inserted_at)
                     )}
                   </p>
                 </div>

@@ -131,6 +131,9 @@ Repo-local aliases:
   (`mix gettext.extract && mix gettext.merge priv/gettext`); `en` is
   intentionally all-empty (fallback to the msgid). No catalog-data strings
   need `*_noop` anchors today.
+- Dates on the pages go through `PhoenixKitPosts.Web.Dates` (core's
+  translated month names and `"%{month} %{day}, %{year}"` entry, site time
+  zone), never `Calendar.strftime/2`, whose month names are always English.
 - JS hooks: one bundle, `priv/static/assets/phoenix_kit_posts.js`, assigning
   `window.PhoenixKitPostsHooks` and declared by `js_sources/0` (`@impl` is
   fine — the core floor declares the callback). It holds
@@ -678,10 +681,6 @@ same table.
 
 ## TODOs
 
-- Dates on the admin pages are `Calendar.strftime/2` with English month
-  names (`"%b %d, %Y"` and the like, in `Web.Posts`, `Web.Details`,
-  `Web.Edit`, `Web.Groups`, `Web.GroupEdit`), so they read English in `et`
-  and `ru`. Trigger: moving them to a locale-aware core date formatter.
 - Drop or repurpose the legacy comment schemas (`PostComment`, `CommentLike`,
   `CommentDislike`) and `PostView`. Trigger: a core migration that retires
   the tables; until then leave the schemas so `Post` still compiles.
