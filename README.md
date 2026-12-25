@@ -97,7 +97,7 @@ Settings are managed through the PhoenixKit Settings API and can be configured v
 | `posts_require_approval` | boolean | `false` | Require admin approval |
 | `posts_max_media` | integer | `10` | Max media attachments per post |
 | `posts_max_title_length` | integer | `255` | Max title character length |
-| `posts_max_subtitle_length` | integer | `500` | Max subtitle character length |
+| `posts_max_subtitle_length` | integer | `255` | Max subtitle character length |
 | `posts_max_content_length` | integer | `50000` | Max content character length |
 | `posts_max_mentions` | integer | `10` | Max mentions per post |
 | `posts_max_tags` | integer | `20` | Max tags per post |

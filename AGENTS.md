@@ -165,7 +165,41 @@ Repo-local aliases:
   Core's log never raises, so logging can never fail the post operation. Metadata carries the title and nothing else
   about the user.
 - Soft delete: none. `delete_post/2` is a hard delete; the FK cascades remove
-  media, likes, assignments and mentions.
+  media, likes, assignments and mentions. In the same transaction it cancels
+  the post's pending `ScheduledJobs` rows and lowers `usage_count` /
+  `post_count` of the tags and groups the post was in (the cascade does not).
+  `ScheduledPostHandler` answers `:ok` for a post that is gone.
+- Counters move only with a row. `add_tags_to_post/2` raises `usage_count`
+  only when `insert_all(..., on_conflict: :nothing)` inserted the assignment
+  (the join schema has no key of its own to come back nil). Likes and
+  dislikes have no `(post_uuid, user_uuid)` index yet (Phase 1), so
+  `like_post/2` / `dislike_post/2` lock the post row, refuse a reaction that
+  is already there (`{:error, :already_liked}` / `:already_disliked`), and
+  removal deletes every row of the pair and lowers the counter by the number
+  deleted. Never `get_by` on the pair: it raises on a duplicate.
+- Hashtags (`parse_hashtags/1`) start the text or follow whitespace and hold
+  letters of any script, digits and underscores, so a URL fragment and a
+  `[[Page#Heading]]` wiki link are not tags.
+- Publishing from any page goes through `publish_post/2`: the list's buttons,
+  the details page's status buttons and the editor's Status select (which
+  saves the other fields first; a new post is created as a draft and then
+  published or scheduled). A scheduled post is unscheduled first. A new post
+  that cannot be scheduled stays a draft and the editor says so in a warning
+  flash on the post's edit page.
+- The editor's Groups card is reconciled at save (`Web.Edit.sync_groups/3`):
+  only the groups the form offered are added or removed, each re-checked
+  with `Access.can_add_to_group?/2`; no `group_ids` in the params means no
+  card, so nothing changes.
+- With `posts_seo_auto_slug` on, `Web.Edit` drops `slug` from the params and
+  `Post.changeset/2` decides (unique from the title for a new post, unchanged
+  for an existing one). The LiveViews never slugify. A title or group name
+  with nothing to slug is a changeset error on `slug`.
+- A refused save names its reason in the flash (`Web.FormErrors.with_reason/2`:
+  the changeset's first error, field label and message translated).
+- `Web.Settings` refuses a numeric setting that is not a whole number in the
+  range its input advertises (`@integer_ranges`) and then writes nothing;
+  the list and the editor read numeric settings with
+  `Settings.get_integer_setting/2`, never `String.to_integer/1`.
 - Statuses are strings: `draft` (default), `public`, `unlisted`, `scheduled`.
   Types: `post`, `snippet`, `repost` (a repost carries `repost_url`).
 - Publishing is a single-statement compare-and-swap. `publish_post/2` updates
@@ -456,7 +490,7 @@ key needs its own entry in `@sub_key_backfills`.
 | `posts_require_approval` | boolean | false | Require admin approval |
 | `posts_max_media` | integer | 10 | Max media attachments per post |
 | `posts_max_title_length` | integer | 255 | Max title character length |
-| `posts_max_subtitle_length` | integer | 500 | Max subtitle character length (clamped to the `varchar(255)` column by `Web.Edit`) |
+| `posts_max_subtitle_length` | integer | 255 | Max subtitle character length (clamped to the `varchar(255)` column by `Web.Edit`) |
 | `posts_max_content_length` | integer | 50000 | Max content character length |
 | `posts_max_mentions` | integer | 10 | Max mentions per post |
 | `posts_max_tags` | integer | 20 | Max tags per post |

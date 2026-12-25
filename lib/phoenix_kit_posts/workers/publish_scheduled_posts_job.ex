@@ -1,29 +1,27 @@
 defmodule PhoenixKitPosts.Workers.PublishScheduledPostsJob do
   @moduledoc """
-  Oban cron job for publishing scheduled posts.
+  Oban worker that publishes the scheduled posts that are due.
 
-  This job runs every minute to check for posts that are scheduled
-  to be published and updates their status from "scheduled" to "published".
+  It calls `PhoenixKitPosts.process_scheduled_posts/0`, which moves every
+  post with `status: "scheduled"` and `scheduled_at <= now` to `"public"`.
 
   ## Configuration
 
-  Add to your Oban cron configuration:
-
-      config :phoenix_kit, Oban,
-        plugins: [
-          {Oban.Plugins.Cron,
-           crontab: [
-             {"* * * * *", PhoenixKitPosts.Workers.PublishScheduledPostsJob}
-           ]}
-        ]
+  A host does not need to schedule this worker. Core's
+  `PhoenixKit.ScheduledJobs.Workers.ProcessScheduledJobsWorker`, which
+  `mix phoenix_kit.install` / `mix phoenix_kit.update` put in the Oban
+  crontab, runs each post's own publish job and then the same
+  `process_scheduled_posts/0` sweep as a catch-up. Core's installer treats a
+  crontab entry for this worker as a duplicate of that sweep. The worker is
+  kept for a host that wants to run the sweep itself, for example with
+  `Oban.insert/1`.
 
   ## Behavior
 
-  - Runs every minute via Oban.Plugins.Cron
-  - Processes all posts with status="scheduled" and publish_at <= now
-  - Updates post status to "published"
-  - Logs successful and failed publishing attempts
-  - Retries up to 3 times on failure (Oban default)
+  - Processes all posts with `status: "scheduled"` and `scheduled_at <= now`
+  - Sets their status to `"public"` and `published_at`
+  - Logs how many posts it published
+  - Retries up to 3 times on failure (`max_attempts: 3`)
   """
   use Oban.Worker, queue: :posts, max_attempts: 3
 
@@ -32,7 +30,7 @@ defmodule PhoenixKitPosts.Workers.PublishScheduledPostsJob do
   @doc """
   Process scheduled posts that are ready to be published.
 
-  This is called automatically by Oban's cron plugin every minute.
+  Runs whenever the job is executed; see the module doc for what schedules it.
   """
   @impl Oban.Worker
   def perform(%Oban.Job{args: _args}) do
