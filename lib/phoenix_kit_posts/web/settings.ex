@@ -46,7 +46,7 @@ defmodule PhoenixKitPosts.Web.Settings do
     # Content Limits
     "posts_max_media" => "10",
     "posts_max_title_length" => "255",
-    "posts_max_subtitle_length" => "500",
+    "posts_max_subtitle_length" => "255",
     "posts_max_content_length" => "50000",
     "posts_max_mentions" => "10",
     "posts_max_tags" => "20",
@@ -63,6 +63,20 @@ defmodule PhoenixKitPosts.Web.Settings do
     "posts_show_view_count" => "true",
     # Moderation
     "posts_require_approval" => "false"
+  }
+
+  # The numeric keys with the range their inputs advertise. The posts list
+  # and the editor read these as integers, so anything else is refused here
+  # rather than stored: `type="number"` alone lets "1e2" through, and the
+  # params are client-supplied anyway.
+  @integer_ranges %{
+    "posts_max_media" => 0..50,
+    "posts_max_title_length" => 10..500,
+    "posts_max_subtitle_length" => 10..1000,
+    "posts_max_content_length" => 100..100_000,
+    "posts_max_mentions" => 0..50,
+    "posts_max_tags" => 0..100,
+    "posts_per_page" => 5..100
   }
 
   def mount(_params, _session, socket) do
@@ -126,23 +140,27 @@ defmodule PhoenixKitPosts.Web.Settings do
           %{}
       end
 
-    # Update all settings
-    results =
-      Enum.map(settings, fn {key, value} ->
-        Settings.update_setting(key, to_string(value))
-      end)
+    settings = Map.new(settings, fn {key, value} -> {key, to_string(value)} end)
 
-    # Check if all updates succeeded
     socket =
-      if Enum.all?(results, fn
-           {:ok, _} -> true
-           _ -> false
-         end) do
-        socket
-        |> put_flash(:info, gettext("Settings saved successfully"))
-        |> load_settings()
-      else
-        put_flash(socket, :error, gettext("Failed to save some settings"))
+      case Enum.find(settings, fn {key, value} -> not valid_value?(key, value) end) do
+        nil ->
+          store_settings(socket, settings)
+
+        # Nothing is written when one value is refused: half a form saved
+        # under "not saved" would be the worse answer.
+        {key, _value} ->
+          range = Map.fetch!(@integer_ranges, key)
+
+          put_flash(
+            socket,
+            :error,
+            gettext("Settings not saved: %{setting} must be a whole number from %{min} to %{max}",
+              setting: key,
+              min: range.first,
+              max: range.last
+            )
+          )
       end
 
     {:noreply, assign(socket, :saving, false)}
@@ -159,6 +177,31 @@ defmodule PhoenixKitPosts.Web.Settings do
      |> load_settings()}
   end
 
+  defp store_settings(socket, settings) do
+    results = Enum.map(settings, fn {key, value} -> Settings.update_setting(key, value) end)
+
+    if Enum.all?(results, &match?({:ok, _}, &1)) do
+      socket
+      |> put_flash(:info, gettext("Settings saved successfully"))
+      |> load_settings()
+    else
+      put_flash(socket, :error, gettext("Failed to save some settings"))
+    end
+  end
+
+  defp valid_value?(key, value) do
+    case Map.fetch(@integer_ranges, key) do
+      {:ok, range} ->
+        case Integer.parse(value) do
+          {int, ""} -> int in range
+          _ -> false
+        end
+
+      :error ->
+        true
+    end
+  end
+
   defp load_settings(socket) do
     socket
     # Content Limits
@@ -166,7 +209,7 @@ defmodule PhoenixKitPosts.Web.Settings do
     |> assign(:posts_max_title_length, Settings.get_setting("posts_max_title_length", "255"))
     |> assign(
       :posts_max_subtitle_length,
-      Settings.get_setting("posts_max_subtitle_length", "500")
+      Settings.get_setting("posts_max_subtitle_length", "255")
     )
     |> assign(
       :posts_max_content_length,

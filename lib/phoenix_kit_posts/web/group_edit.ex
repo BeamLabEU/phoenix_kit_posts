@@ -35,9 +35,9 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
 
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
-  alias PhoenixKit.Utils.Slug
   alias PhoenixKitPosts.Access
   alias PhoenixKitPosts.Web.Dates
+  alias PhoenixKitPosts.Web.FormErrors
   alias PhoenixKitWeb.Actor
 
   # What the form offers; a save passes on nothing else.
@@ -164,8 +164,10 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
 
   @impl true
   def handle_event("validate", %{"post_group" => group_params}, socket) do
-    # Auto-generate slug from name if slug is empty
-    group_params = maybe_generate_slug(group_params)
+    # No slug is made here. This runs on every keystroke in the name, and a
+    # slug filled in from the first one ("t" for "Travel Photos") was then
+    # non-empty and never made again. An empty slug is filled in at save, by
+    # `PostGroup.changeset/2`, from the whole name.
     form = Component.to_form(group_params, as: :post_group)
 
     {:noreply, assign(socket, :form, form)}
@@ -173,9 +175,6 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
 
   @impl true
   def handle_event("save", %{"post_group" => group_params}, socket) do
-    # Auto-generate slug from name if slug is empty
-    group_params = maybe_generate_slug(group_params)
-
     # The schema stores visibility as a boolean. The form's own "visibility"
     # stays in the params: the changeset does not cast it, and a refused save
     # re-renders the form from them — without it the select falls back to its
@@ -225,10 +224,10 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
          |> put_flash(:info, gettext("Group created successfully"))
          |> push_navigate(to: Routes.path("/admin/posts/groups"))}
 
-      {:error, _changeset} ->
+      {:error, reason} ->
         {:noreply,
          socket
-         |> put_flash(:error, gettext("Failed to create group"))
+         |> put_flash(:error, FormErrors.with_reason(gettext("Failed to create group"), reason))
          |> assign(:form, Component.to_form(group_params, as: :post_group))}
     end
   end
@@ -242,28 +241,11 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
          |> put_flash(:info, gettext("Group updated successfully"))
          |> push_navigate(to: Routes.path("/admin/posts/groups"))}
 
-      {:error, _changeset} ->
+      {:error, reason} ->
         {:noreply,
          socket
-         |> put_flash(:error, gettext("Failed to update group"))
+         |> put_flash(:error, FormErrors.with_reason(gettext("Failed to update group"), reason))
          |> assign(:form, Component.to_form(group_params, as: :post_group))}
-    end
-  end
-
-  defp maybe_generate_slug(group_params) do
-    slug = Map.get(group_params, "slug", "")
-    name = Map.get(group_params, "name", "")
-
-    if (slug == "" or is_nil(slug)) and name != "" do
-      # Generate slug from name
-      # Core's rule, not a local copy. The pipeline this replaced deleted every
-      # non-ASCII character, so a Cyrillic title produced an EMPTY slug — which
-      # the form then treated as "no slug yet" on every subsequent save.
-      generated_slug = Slug.slugify(name, transliterate: true)
-
-      Map.put(group_params, "slug", generated_slug)
-    else
-      group_params
     end
   end
 end

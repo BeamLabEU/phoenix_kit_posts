@@ -30,11 +30,12 @@ defmodule PhoenixKitPosts.Web.Edit do
   alias PhoenixKit.Modules.Storage.URLSigner
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
-  alias PhoenixKit.Utils.Slug
   alias PhoenixKitPosts.Access
   alias PhoenixKitPosts.Post
   alias PhoenixKitPosts.Web.Dates
+  alias PhoenixKitPosts.Web.FormErrors
   alias PhoenixKitPosts.Web.ScheduleInput
+  alias PhoenixKitWeb.Actor
 
   # The modes Leaf's `:mode` attr accepts, and the one Leaf itself defaults
   # to. Anything outside this list must never reach Leaf — its internal
@@ -145,7 +146,7 @@ defmodule PhoenixKitPosts.Web.Edit do
   @impl true
   def handle_event("validate", %{"post" => post_params}, socket) do
     form = Component.to_form(post_params, as: :post)
-    {:noreply, assign(socket, :form, form)}
+    {:noreply, socket |> assign(:form, form) |> track_selected_groups(post_params)}
   end
 
   @impl true
@@ -159,8 +160,10 @@ defmodule PhoenixKitPosts.Web.Edit do
     # Parse tags from content if auto-tagging is enabled
     tags = PhoenixKitPosts.parse_hashtags(content)
 
-    # Generate slug if auto-slug is enabled and slug is empty
-    post_params = maybe_generate_slug(post_params)
+    # Group membership is not a field of the post; `save_post/5` reconciles it.
+    {group_ids, post_params} = Map.pop(post_params, "group_ids")
+
+    post_params = drop_auto_slug(post_params)
 
     # Get post_uuid - handle both struct and map cases
     post_uuid = Map.get(socket.assigns.post, :uuid)
@@ -177,7 +180,7 @@ defmodule PhoenixKitPosts.Web.Edit do
       {:noreply,
        put_flash(socket, :error, gettext("You don't have permission to edit this post"))}
     else
-      save_post(socket, post_uuid, post_params, tags)
+      save_post(socket, post_uuid, post_params, tags, group_ids)
     end
   end
 
@@ -192,7 +195,7 @@ defmodule PhoenixKitPosts.Web.Edit do
 
     if tag_name != "" do
       current_tags = socket.assigns.selected_tags
-      max_tags = String.to_integer(Settings.get_setting("posts_max_tags", "20"))
+      max_tags = int_setting("posts_max_tags", 20)
 
       if length(current_tags) < max_tags and tag_name not in current_tags do
         {:noreply, assign(socket, :selected_tags, [tag_name | current_tags])}
@@ -445,15 +448,16 @@ defmodule PhoenixKitPosts.Web.Edit do
     URLSigner.signed_url(file_uuid, "original")
   end
 
-  defp save_post(socket, nil, post_params, tags) do
+  defp save_post(socket, nil, post_params, tags, group_ids) do
     # Convert scheduled_at from user's local time to UTC
     post_params = convert_scheduled_at_to_utc(post_params, socket.assigns.current_user)
     new_status = post_params["status"]
 
-    # Creating new post
-    # First create with draft status if scheduling, then schedule separately
+    # A post that is to be scheduled or public is created as a draft and then
+    # taken there by `schedule_post/2` / `publish_post/2`: those are what
+    # create the publish job, set `published_at` and log `post.published`.
     create_params =
-      if new_status == "scheduled" do
+      if new_status in ["scheduled", "public"] do
         Map.put(post_params, "status", "draft")
       else
         post_params
@@ -462,21 +466,14 @@ defmodule PhoenixKitPosts.Web.Edit do
     try do
       case PhoenixKitPosts.create_post(socket.assigns.current_user.uuid, create_params) do
         {:ok, post} ->
-          # If scheduling, create the scheduled job
-          post =
-            if new_status == "scheduled" and post_params["scheduled_at"] do
-              case PhoenixKitPosts.schedule_post(post, post_params["scheduled_at"]) do
-                {:ok, scheduled_post} -> scheduled_post
-                {:error, _reason} -> post
-              end
-            else
-              post
-            end
+          {post, problem} = finish_new_post(socket, post, new_status, post_params)
 
           # Handle tags
           if tags != [] do
             PhoenixKitPosts.add_tags_to_post(post, tags)
           end
+
+          sync_groups(socket, post, group_ids)
 
           # Handle pending images (set during new post creation)
           pending_ids = socket.assigns[:pending_image_uuids] || []
@@ -487,15 +484,15 @@ defmodule PhoenixKitPosts.Web.Edit do
             PhoenixKitPosts.attach_media(post.uuid, file_uuid, position: position)
           end)
 
-          {:noreply,
-           socket
-           |> put_flash(:info, gettext("Post created successfully"))
-           |> push_navigate(to: Routes.path("/admin/posts/#{post.uuid}"))}
+          {:noreply, after_create(socket, post, problem)}
 
-        {:error, _changeset} ->
+        {:error, reason} ->
           {:noreply,
            socket
-           |> put_flash(:error, gettext("Failed to create post"))
+           |> put_flash(
+             :error,
+             FormErrors.with_reason(gettext("Failed to create post"), reason)
+           )
            |> assign(:form, Component.to_form(post_params, as: :post))}
       end
     rescue
@@ -506,7 +503,7 @@ defmodule PhoenixKitPosts.Web.Edit do
     end
   end
 
-  defp save_post(socket, _post_uuid, post_params, tags) do
+  defp save_post(socket, _post_uuid, post_params, tags, group_ids) do
     # Convert scheduled_at from user's local time to UTC
     post_params = convert_scheduled_at_to_utc(post_params, socket.assigns.current_user)
     post = socket.assigns.post
@@ -516,7 +513,7 @@ defmodule PhoenixKitPosts.Web.Edit do
     result =
       cond do
         # Scheduling a post (new status is "scheduled" with a datetime)
-        new_status == "scheduled" and post_params["scheduled_at"] ->
+        new_status == "scheduled" and match?(%DateTime{}, post_params["scheduled_at"]) ->
           scheduled_at = post_params["scheduled_at"]
 
           # Pass all other params to schedule_post (it will set status and scheduled_at)
@@ -527,15 +524,22 @@ defmodule PhoenixKitPosts.Web.Edit do
 
           PhoenixKitPosts.schedule_post(post, scheduled_at, other_params)
 
+        # Publishing: the other fields are saved first, then `publish_post/2`
+        # makes the transition, so `published_at` is set and `post.published`
+        # is logged as from the list page. A scheduled post is unscheduled
+        # first, which cancels its pending job.
+        new_status == "public" and old_status != "public" ->
+          with {:ok, post} <- leave_schedule(post, old_status),
+               {:ok, updated} <-
+                 PhoenixKitPosts.update_post(post, Map.delete(post_params, "status")) do
+            PhoenixKitPosts.publish_post(updated, Actor.opts(socket))
+          end
+
         # Unscheduling a post (was scheduled, now something else)
         old_status == "scheduled" and new_status != "scheduled" ->
-          case PhoenixKitPosts.unschedule_post(post) do
-            {:ok, unscheduled_post} ->
-              # Apply the new status/other changes
-              PhoenixKitPosts.update_post(unscheduled_post, post_params)
-
-            error ->
-              error
+          with {:ok, unscheduled_post} <- PhoenixKitPosts.unschedule_post(post) do
+            # Apply the new status/other changes
+            PhoenixKitPosts.update_post(unscheduled_post, post_params)
           end
 
         # Regular update (not involving scheduling)
@@ -550,15 +554,17 @@ defmodule PhoenixKitPosts.Web.Edit do
           PhoenixKitPosts.add_tags_to_post(saved_post, tags)
         end
 
+        sync_groups(socket, saved_post, group_ids)
+
         {:noreply,
          socket
          |> put_flash(:info, gettext("Post updated successfully"))
          |> push_navigate(to: Routes.path("/admin/posts/#{saved_post.uuid}"))}
 
-      {:error, _error} ->
+      {:error, reason} ->
         {:noreply,
          socket
-         |> put_flash(:error, gettext("Failed to update post"))
+         |> put_flash(:error, FormErrors.with_reason(gettext("Failed to update post"), reason))
          |> assign(:form, Component.to_form(post_params, as: :post))}
     end
   rescue
@@ -567,6 +573,105 @@ defmodule PhoenixKitPosts.Web.Edit do
       Logger.error("Post save failed: #{Exception.message(e)}")
       {:noreply, put_flash(socket, :error, gettext("Something went wrong. Please try again."))}
   end
+
+  defp leave_schedule(post, "scheduled"), do: PhoenixKitPosts.unschedule_post(post)
+  defp leave_schedule(post, _old_status), do: {:ok, post}
+
+  # Takes a freshly created draft to the status the form asked for. Returns
+  # the post and, when it could not get there, what to tell the author: the
+  # post exists as a draft, and saying "created successfully" over a post
+  # that will never publish is the one wrong answer.
+  defp finish_new_post(socket, post, "public", _post_params) do
+    case PhoenixKitPosts.publish_post(post, Actor.opts(socket)) do
+      {:ok, published} ->
+        {published, nil}
+
+      {:error, _reason} ->
+        {post, gettext("The post was saved as a draft: it could not be published.")}
+    end
+  end
+
+  defp finish_new_post(_socket, post, "scheduled", post_params) do
+    case post_params["scheduled_at"] do
+      %DateTime{} = scheduled_at ->
+        case PhoenixKitPosts.schedule_post(post, scheduled_at) do
+          {:ok, scheduled_post} ->
+            {scheduled_post, nil}
+
+          {:error, reason} ->
+            {post,
+             FormErrors.with_reason(
+               gettext("The post was saved as a draft: it could not be scheduled"),
+               reason
+             )}
+        end
+
+      _ ->
+        {post, gettext("The post was saved as a draft: it has no valid publish time.")}
+    end
+  end
+
+  defp finish_new_post(_socket, post, _status, _post_params), do: {post, nil}
+
+  defp after_create(socket, post, nil) do
+    socket
+    |> put_flash(:info, gettext("Post created successfully"))
+    |> push_navigate(to: Routes.path("/admin/posts/#{post.uuid}"))
+  end
+
+  # Back to the form, on the post that now exists, so the status can be set again.
+  defp after_create(socket, post, problem) do
+    socket
+    |> put_flash(:warning, problem)
+    |> push_navigate(to: Routes.path("/admin/posts/#{post.uuid}/edit"))
+  end
+
+  # The Groups card's checkboxes. `nil` means the card was not on the form
+  # (groups switched off, or a save that did not come from it), so nothing
+  # changes; the card's hidden empty value makes "all unticked" a list.
+  #
+  # Only the groups the form offered are touched, each re-checked against
+  # `Access.can_add_to_group?/2`: the ids are client-supplied, and a group
+  # the post is in but this editor was not shown stays as it is.
+  defp sync_groups(_socket, _post, nil), do: :ok
+
+  defp sync_groups(socket, post, group_ids) when is_list(group_ids) do
+    scope = socket.assigns[:phoenix_kit_current_scope]
+
+    offered =
+      (socket.assigns[:user_groups] || [])
+      |> Enum.filter(&Access.can_add_to_group?(scope, &1))
+      |> Enum.map(& &1.uuid)
+
+    current =
+      case PhoenixKitPosts.get_post(post.uuid, preload: [:groups]) do
+        %{groups: groups} when is_list(groups) -> Enum.map(groups, & &1.uuid)
+        _ -> []
+      end
+
+    for uuid <- offered do
+      wanted? = uuid in group_ids
+      member? = uuid in current
+
+      cond do
+        wanted? and not member? -> PhoenixKitPosts.add_post_to_group(post.uuid, uuid)
+        member? and not wanted? -> PhoenixKitPosts.remove_post_from_group(post.uuid, uuid)
+        true -> :ok
+      end
+    end
+
+    :ok
+  end
+
+  defp sync_groups(_socket, _post, _group_ids), do: :ok
+
+  # A re-render puts every checkbox back to what the server last said, so the
+  # ticks made so far are kept as the form changes.
+  defp track_selected_groups(socket, %{"group_ids" => ids}) when is_list(ids) do
+    assign(socket, :selected_groups, Enum.filter(ids, &(is_binary(&1) and &1 != "")))
+  end
+
+  defp track_selected_groups(socket, _post_params), do: socket
 
   defp load_form_data(socket) do
     # Load user's groups for selection
@@ -589,7 +694,7 @@ defmodule PhoenixKitPosts.Web.Edit do
       end
 
     # Load settings
-    max_media = String.to_integer(Settings.get_setting("posts_max_media", "10"))
+    max_media = int_setting("posts_max_media", 10)
 
     # Clamped to the real column width: the counter and the `maxlength` these
     # feed are what invite the user to type, and `Post.changeset/2` refuses
@@ -597,20 +702,14 @@ defmodule PhoenixKitPosts.Web.Edit do
     # operator mistake the form should absorb, not advertise.
     widths = Post.column_widths()
 
-    max_title_length =
-      Settings.get_setting("posts_max_title_length", "255")
-      |> String.to_integer()
-      |> min(widths.title)
+    max_title_length = "posts_max_title_length" |> int_setting(255) |> min(widths.title)
 
     max_subtitle_length =
-      Settings.get_setting("posts_max_subtitle_length", "500")
-      |> String.to_integer()
-      |> min(widths.sub_title)
+      "posts_max_subtitle_length" |> int_setting(255) |> min(widths.sub_title)
 
-    max_content_length =
-      String.to_integer(Settings.get_setting("posts_max_content_length", "50000"))
+    max_content_length = int_setting("posts_max_content_length", 50_000)
 
-    max_tags = String.to_integer(Settings.get_setting("posts_max_tags", "20"))
+    max_tags = int_setting("posts_max_tags", 20)
     default_status = Settings.get_setting("posts_default_status", "draft")
     allow_scheduling = Settings.get_boolean_setting("posts_allow_scheduling", true)
     allow_groups = Settings.get_boolean_setting("posts_allow_groups", true)
@@ -671,19 +770,23 @@ defmodule PhoenixKitPosts.Web.Edit do
     assign(socket, :post_images, post_images)
   end
 
-  defp maybe_generate_slug(post_params) do
-    seo_auto_slug = Settings.get_setting("posts_seo_auto_slug", "true") == "true"
-    slug = Map.get(post_params, "slug", "")
-    title = Map.get(post_params, "title", "")
+  # A numeric setting, read leniently: a stored value that is not a number
+  # reads as the default and a negative one as zero, instead of raising in
+  # `mount` for every editor.
+  defp int_setting(key, default) do
+    key |> Settings.get_integer_setting(default) |> max(0)
+  end
 
-    if seo_auto_slug and (slug == "" or is_nil(slug)) and title != "" do
-      # Generate slug from title
-      # Core's rule, not a local copy. The pipeline this replaced deleted every
-      # non-ASCII character, so a Cyrillic title produced an EMPTY slug — which
-      # the form then treated as "no slug yet" on every subsequent save.
-      generated_slug = Slug.slugify(title, transliterate: true)
-
-      Map.put(post_params, "slug", generated_slug)
+  # With auto-slug on, the slug is `Post.changeset/2`'s to say: it makes a
+  # unique one from the title for a post that has none and leaves an existing
+  # one alone. The form's slug input is disabled then, so a slug in the
+  # params did not come from it. Filling it in here from the title (as this
+  # used to) counted as an explicit slug, which skipped the uniqueness
+  # suffix, so a second post with the same title was refused, and moved a
+  # live URL on every retitle.
+  defp drop_auto_slug(post_params) do
+    if Settings.get_boolean_setting("posts_seo_auto_slug", true) do
+      Map.delete(post_params, "slug")
     else
       post_params
     end

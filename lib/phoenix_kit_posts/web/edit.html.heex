@@ -156,6 +156,9 @@
 
                 <%= if length(@user_groups) > 0 do %>
                   <div class="fieldset">
+                    <%!-- Sent even with every box unticked, so a save can tell
+                    "in no group" from a form that has no Groups card. --%>
+                    <input type="hidden" name="post[group_ids][]" value="" />
                     <div class="space-y-2">
                       <%= for group <- @user_groups do %>
                         <label class="label cursor-pointer justify-start gap-3">
@@ -353,12 +356,17 @@
                   </label>
                   <.select
                     field={@form[:status]}
-                    options={[
-                      {gettext("Draft"), "draft"},
-                      {gettext("Public"), "public"},
-                      {gettext("Unlisted"), "unlisted"},
-                      {gettext("Scheduled"), "scheduled"}
-                    ]}
+                    options={
+                      [
+                        {gettext("Draft"), "draft"},
+                        {gettext("Public"), "public"},
+                        {gettext("Unlisted"), "unlisted"}
+                      ] ++
+                        if(@allow_scheduling or @form[:status].value == "scheduled",
+                          do: [{gettext("Scheduled"), "scheduled"}],
+                          else: []
+                        )
+                    }
                   />
                   <label class="label">
                     <span class="fieldset-label text-base-content/70">

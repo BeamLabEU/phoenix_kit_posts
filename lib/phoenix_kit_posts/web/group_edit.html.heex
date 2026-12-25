@@ -70,13 +70,12 @@
             <%!-- Slug --%>
             <div class="fieldset">
               <label class="label">
-                <span class="fieldset-legend font-medium">{gettext("URL Slug *")}</span>
+                <span class="fieldset-legend font-medium">{gettext("URL Slug")}</span>
               </label>
               <.input
                 field={@form[:slug]}
                 type="text"
                 placeholder={gettext("auto-generated-from-name")}
-                required
               />
               <label class="label">
                 <span class="fieldset-label text-base-content/70">

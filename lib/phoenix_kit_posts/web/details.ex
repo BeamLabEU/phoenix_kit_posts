@@ -41,6 +41,8 @@ defmodule PhoenixKitPosts.Web.Details do
   alias PhoenixKitWeb.Actor
 
   @post_preloads [:user, [media: :file], :tags, :groups, :mentions]
+  # What a status change can write.
+  @status_fields [:status, :published_at, :scheduled_at, :time_zone, :updated_at]
 
   @impl true
   def mount(_params, _session, socket) do
@@ -195,11 +197,13 @@ defmodule PhoenixKitPosts.Web.Details do
   end
 
   defp do_change_status(socket, status) do
-    case PhoenixKitPosts.update_post(socket.assigns.post, %{status: status}) do
+    case change_status(socket, socket.assigns.post, status) do
       {:ok, updated_post} ->
         {:noreply,
          socket
-         |> assign(:post, updated_post)
+         # The status functions return the bare row; the page reads the
+         # author, media, tags and groups off the one it already holds.
+         |> assign(:post, Map.merge(socket.assigns.post, Map.take(updated_post, @status_fields)))
          |> put_flash(
            :info,
            gettext("Post status updated to %{status}", status: format_status(status))
@@ -209,6 +213,27 @@ defmodule PhoenixKitPosts.Web.Details do
         {:noreply, socket |> put_flash(:error, gettext("Failed to update post status"))}
     end
   end
+
+  # Publishing goes through `publish_post/2`, as on the list page: it sets
+  # `published_at`, logs `post.published` and wins or loses the transition in
+  # one statement. A scheduled post is unscheduled first, which cancels its
+  # pending job and clears `scheduled_at`.
+  defp change_status(_socket, %{status: status} = post, status), do: {:ok, post}
+
+  defp change_status(socket, post, "public") do
+    with {:ok, post} <- leave_schedule(post) do
+      PhoenixKitPosts.publish_post(post, Actor.opts(socket))
+    end
+  end
+
+  defp change_status(_socket, post, status) do
+    with {:ok, post} <- leave_schedule(post) do
+      PhoenixKitPosts.update_post(post, %{status: status})
+    end
+  end
+
+  defp leave_schedule(%{status: "scheduled"} = post), do: PhoenixKitPosts.unschedule_post(post)
+  defp leave_schedule(post), do: {:ok, post}
 
   ## --- Private Helper Functions ---
 

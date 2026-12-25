@@ -241,9 +241,11 @@ defmodule PhoenixKitPosts.Web.Posts do
           {:error, _} ->
             acc
 
+          # `publish_post/2` answers {:ok, _} for a post that was public
+          # already, so only one that was not public before the call counts.
           {:ok, post} ->
             case PhoenixKitPosts.publish_post(post, actor_opts) do
-              {:ok, _} -> acc + 1
+              {:ok, %{status: "public"}} when post.status != "public" -> acc + 1
               _ -> acc
             end
         end
@@ -380,9 +382,12 @@ defmodule PhoenixKitPosts.Web.Posts do
   end
 
   defp assign_pagination_defaults(socket) do
+    # Read leniently: a stored value that is not a number must not take the
+    # page down for everyone, and zero or less is not a page size.
     per_page =
-      Settings.get_setting_cached("posts_per_page", "20")
-      |> String.to_integer()
+      "posts_per_page"
+      |> Settings.get_integer_setting(20)
+      |> max(1)
       |> min(@max_per_page)
 
     socket
