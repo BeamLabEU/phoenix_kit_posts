@@ -33,11 +33,6 @@ defmodule PhoenixKitPosts do
       # Like a post
       {:ok, like} = PhoenixKitPosts.like_post(post.uuid, user_uuid)
 
-      # Add a comment
-      {:ok, comment} = PhoenixKitPosts.create_comment(post.uuid, user_uuid, %{
-        content: "Great post!"
-      })
-
       # Create a group
       {:ok, group} = PhoenixKitPosts.create_group(user_uuid, %{
         name: "Travel Photos",
@@ -447,13 +442,38 @@ defmodule PhoenixKitPosts do
       {:error, %Ecto.Changeset{}}
   """
   def delete_post(%Post{} = post, opts \\ []) do
-    result = repo().delete(post)
+    # The FK cascade removes the post's tag and group assignments without
+    # telling the counters that count them, and nothing else would cancel a
+    # pending publish job, which would then fail on a post that is gone.
+    result =
+      repo().transaction(fn ->
+        ScheduledJobs.cancel_jobs_for_resource("post", post.uuid)
+        release_assignment_counters(post.uuid)
+
+        case repo().delete(post) do
+          {:ok, deleted} -> deleted
+          {:error, changeset} -> repo().rollback(changeset)
+        end
+      end)
 
     with {:ok, deleted} <- result do
       log_post_activity("post.deleted", deleted.uuid, deleted.title, actor_opts(post, opts))
     end
 
     result
+  end
+
+  defp release_assignment_counters(post_uuid) do
+    tag_uuids = from(a in PostTagAssignment, where: a.post_uuid == ^post_uuid, select: a.tag_uuid)
+
+    from(t in PostTag, where: t.uuid in subquery(tag_uuids) and t.usage_count > 0)
+    |> repo().update_all(inc: [usage_count: -1])
+
+    group_uuids =
+      from(a in PostGroupAssignment, where: a.post_uuid == ^post_uuid, select: a.group_uuid)
+
+    from(g in PostGroup, where: g.uuid in subquery(group_uuids) and g.post_count > 0)
+    |> repo().update_all(inc: [post_count: -1])
   end
 
   @doc """
@@ -1107,17 +1127,21 @@ defmodule PhoenixKitPosts do
     end
   end
 
+  # The (post_uuid, user_uuid) unique index the like and dislike changesets
+  # name does not exist yet (a V2 item of this module's chain), so the
+  # one-per-user rule is kept here: a reaction that is already there is
+  # refused before the insert, and removal deletes every row of the pair and
+  # lowers the counter by what was deleted, so a duplicate left by two
+  # simultaneous clicks can still be removed. The post row is locked first,
+  # which queues those two clicks behind each other.
   defp do_like_post(post_uuid, user_uuid) do
     repo().transaction(fn ->
-      # Remove existing dislike if present (mutual exclusion)
-      case repo().get_by(PostDislike, post_uuid: post_uuid, user_uuid: user_uuid) do
-        nil ->
-          :ok
+      lock_post(post_uuid)
 
-        dislike ->
-          {:ok, _} = repo().delete(dislike)
-          decrement_dislike_count(%Post{uuid: post_uuid})
-      end
+      # Remove existing dislike if present (mutual exclusion)
+      remove_reactions(PostDislike, :dislike_count, post_uuid, user_uuid)
+
+      if reaction_exists?(PostLike, post_uuid, user_uuid), do: repo().rollback(:already_liked)
 
       case %PostLike{}
            |> PostLike.changeset(%{
@@ -1151,16 +1175,54 @@ defmodule PhoenixKitPosts do
 
   defp do_unlike_post(post_uuid, user_uuid) do
     repo().transaction(fn ->
-      case repo().get_by(PostLike, post_uuid: post_uuid, user_uuid: user_uuid) do
-        nil ->
-          repo().rollback(:not_found)
+      lock_post(post_uuid)
 
-        like ->
-          {:ok, _} = repo().delete(like)
-          decrement_like_count(%Post{uuid: post_uuid})
-          like
+      case remove_reactions(PostLike, :like_count, post_uuid, user_uuid) do
+        [] -> repo().rollback(:not_found)
+        [like | _] -> like
       end
     end)
+  end
+
+  defp lock_post(post_uuid) do
+    repo().one(from(p in Post, where: p.uuid == ^post_uuid, select: p.uuid, lock: "FOR UPDATE"))
+  end
+
+  defp reaction_exists?(schema, post_uuid, user_uuid) do
+    repo().exists?(
+      from(r in schema, where: r.post_uuid == ^post_uuid and r.user_uuid == ^user_uuid)
+    )
+  end
+
+  # Deletes every row of the pair and lowers the post's counter by the number
+  # deleted, never below zero. Returns the deleted rows.
+  defp remove_reactions(schema, counter, post_uuid, user_uuid) do
+    {count, removed} =
+      from(r in schema,
+        where: r.post_uuid == ^post_uuid and r.user_uuid == ^user_uuid,
+        select: r
+      )
+      |> repo().delete_all()
+
+    if count > 0, do: lower_counter(counter, post_uuid, count)
+
+    removed
+  end
+
+  defp lower_counter(:like_count, post_uuid, by) do
+    from(p in Post,
+      where: p.uuid == ^post_uuid,
+      update: [set: [like_count: fragment("GREATEST(? - ?, 0)", p.like_count, ^by)]]
+    )
+    |> repo().update_all([])
+  end
+
+  defp lower_counter(:dislike_count, post_uuid, by) do
+    from(p in Post,
+      where: p.uuid == ^post_uuid,
+      update: [set: [dislike_count: fragment("GREATEST(? - ?, 0)", p.dislike_count, ^by)]]
+    )
+    |> repo().update_all([])
   end
 
   @doc """
@@ -1204,15 +1266,13 @@ defmodule PhoenixKitPosts do
 
   defp do_dislike_post(post_uuid, user_uuid) do
     repo().transaction(fn ->
-      # Remove existing like if present (mutual exclusion)
-      case repo().get_by(PostLike, post_uuid: post_uuid, user_uuid: user_uuid) do
-        nil ->
-          :ok
+      lock_post(post_uuid)
 
-        like ->
-          {:ok, _} = repo().delete(like)
-          decrement_like_count(%Post{uuid: post_uuid})
-      end
+      # Remove existing like if present (mutual exclusion)
+      remove_reactions(PostLike, :like_count, post_uuid, user_uuid)
+
+      if reaction_exists?(PostDislike, post_uuid, user_uuid),
+        do: repo().rollback(:already_disliked)
 
       case %PostDislike{}
            |> PostDislike.changeset(%{
@@ -1243,14 +1303,11 @@ defmodule PhoenixKitPosts do
 
   defp do_undislike_post(post_uuid, user_uuid) do
     repo().transaction(fn ->
-      case repo().get_by(PostDislike, post_uuid: post_uuid, user_uuid: user_uuid) do
-        nil ->
-          repo().rollback(:not_found)
+      lock_post(post_uuid)
 
-        dislike ->
-          {:ok, _} = repo().delete(dislike)
-          decrement_dislike_count(%Post{uuid: post_uuid})
-          dislike
+      case remove_reactions(PostDislike, :dislike_count, post_uuid, user_uuid) do
+        [] -> repo().rollback(:not_found)
+        [dislike | _] -> dislike
       end
     end)
   end
@@ -1330,11 +1387,19 @@ defmodule PhoenixKitPosts do
   """
   def find_or_create_tag(name) when is_binary(name) do
     changeset = PostTag.changeset(%PostTag{}, %{name: name})
-    slug = Ecto.Changeset.get_field(changeset, :slug)
 
-    case repo().get_by(PostTag, slug: slug) do
-      nil -> repo().insert(changeset)
-      tag -> {:ok, tag}
+    # A name with nothing to make a slug from ("!!!", "___") leaves the slug
+    # nil, and `get_by/2` raises on a nil value: the changeset already says
+    # why the name is refused, so it is returned before the lookup.
+    case Ecto.Changeset.get_field(changeset, :slug) do
+      slug when is_binary(slug) and slug != "" ->
+        case repo().get_by(PostTag, slug: slug) do
+          nil -> repo().insert(changeset)
+          tag -> {:ok, tag}
+        end
+
+      _ ->
+        {:error, %{changeset | action: :insert}}
     end
   end
 
@@ -1342,9 +1407,12 @@ defmodule PhoenixKitPosts do
   Parses hashtags from text.
 
   Extracts all hashtags (#word) from text and returns list of tag names.
+  A hashtag starts the text or follows whitespace, so the `#fragment` of a
+  URL and the `#Heading` of a `[[Page#Heading]]` wiki link are not tags, and
+  it may hold letters of any script, digits and underscores.
   """
   def parse_hashtags(text) when is_binary(text) do
-    ~r/#(\w+)/
+    ~r/(?:^|\s)#([\p{L}\p{N}_]+)/u
     |> Regex.scan(text, capture: :all_but_first)
     |> List.flatten()
     |> Enum.uniq()
@@ -1367,16 +1435,19 @@ defmodule PhoenixKitPosts do
         end)
         |> Enum.reject(&is_nil/1)
 
-      Enum.each(tags, fn tag ->
-        case %PostTagAssignment{}
-             |> PostTagAssignment.changeset(%{post_uuid: post_uuid, tag_uuid: tag.uuid})
-             |> repo().insert(on_conflict: :nothing) do
-          {:ok, %{uuid: nil}} ->
-            # on_conflict: :nothing returns a struct with nil PK — assignment already existed
-            :ok
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-          {:ok, _assignment} ->
-            # New assignment — increment tag usage
+      # Two names can find the same tag ("Elixir" and "elixir" share a slug).
+      tags
+      |> Enum.uniq_by(& &1.uuid)
+      |> Enum.each(fn tag ->
+        row = %{post_uuid: post_uuid, tag_uuid: tag.uuid, inserted_at: now, updated_at: now}
+
+        # The count of inserted rows is the only thing that tells a new
+        # assignment from one that was already there: the schema has no
+        # primary key of its own to come back nil on a conflict.
+        case repo().insert_all(PostTagAssignment, [row], on_conflict: :nothing) do
+          {1, _} ->
             from(t in PostTag, where: t.uuid == ^tag.uuid)
             |> repo().update_all(inc: [usage_count: 1])
 
