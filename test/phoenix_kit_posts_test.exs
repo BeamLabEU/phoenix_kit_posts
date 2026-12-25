@@ -184,26 +184,37 @@ defmodule PhoenixKitPostsTest do
       # catalogue check can see it. Text nodes and the user-facing
       # attributes must go through gettext; `<code>` examples (slug formats)
       # are not prose and are left alone.
-      attrs =
-        ~w(title placeholder data-confirm aria_label aria-label data-tip phx-disable-with alt data-bulk-text-template)
-        |> Enum.join("|")
-
-      for path <- Path.wildcard("lib/**/*.html.heex") do
-        source =
-          path
-          |> File.read!()
-          |> String.replace(~r/<%!--.*?--%>/s, "")
-          |> String.replace(~r/<%.*?%>/s, "")
-          |> String.replace(~r/<code\b[^>]*>[^<]*<\/code>/, "")
-
-        for [_, text] <- Regex.scan(~r/>([^<>{}]*[A-Za-z]{2,}[^<>{}]*)</, source) do
-          flunk("#{path} has bare text #{inspect(String.trim(text))}; wrap it in gettext")
-        end
-
-        for [attr | _] <- Regex.scan(~r/\b(?:#{attrs})="[^"]*[A-Za-z][^"]*"/, source) do
-          flunk("#{path} has a literal #{attr}; pass it through gettext")
-        end
+      for {path, source} <- template_sources(), problem <- bare_text(source) do
+        flunk("#{path} has #{problem}; pass it through gettext")
       end
+    end
+
+    test "the bare-text guard sees text beside an interpolation, labels and ~H" do
+      # The guard is only worth its name if it fails on these; each is a shape
+      # an earlier version of it let through.
+      assert bare_text(~S|<p>Showing {@total_count} posts in {group.name}</p>|) != []
+      assert bare_text(~S|<span class={@class}>by {owner}</span>|) != []
+      assert bare_text(~S|<.input field={@form[:name]} label="Group name" />|) != []
+      assert bare_text(~S|<p>Plain words</p>|) != []
+      assert bare_text(~S|<button title="Remove">{gettext("x")}</button>|) != []
+
+      assert bare_text(~S|<p class={@class}>{gettext("Showing %{count} posts", count: @n)}</p>|) ==
+               []
+
+      assert bare_text(~S|<.input field={@form[:name]} type="text" placeholder={gettext("x")} />|) ==
+               []
+
+      assert bare_text(
+               ~S|<p>✓ {gettext("Valid:")} <code>my-collection</code>, <code>a</code></p>|
+             ) ==
+               []
+
+      assert bare_text(~S|<a href={@url}>/posts/{@post.slug}</a>|) == []
+
+      # The `~H` templates in the modules are read too, not only `.html.heex`.
+      paths = Enum.map(template_sources(), &elem(&1, 0))
+      assert "lib/phoenix_kit_posts/web/settings.ex" in paths
+      assert "lib/phoenix_kit_posts/web/posts.html.heex" in paths
     end
 
     test "every et and ru message is translated" do
@@ -248,13 +259,42 @@ defmodule PhoenixKitPostsTest do
         |> Regex.scan(pot)
         |> MapSet.new(fn [_, msgid] -> msgid end)
 
-      for path <- Path.wildcard("lib/**/*.{ex,heex}"),
-          [_, msgid] <- Regex.scan(~r/\bgettext\("((?:[^"\\]|\\.)*)"/, File.read!(path)) do
-        assert MapSet.member?(known, msgid),
-               "#{path} uses gettext(#{inspect(msgid)}) but it is not in " <>
-                 "priv/gettext/default.pot — run `mix gettext.extract && " <>
-                 "mix gettext.merge priv/gettext`"
+      plurals =
+        ~r/^msgid_plural "(.*)"$/m
+        |> Regex.scan(pot)
+        |> MapSet.new(fn [_, msgid] -> msgid end)
+
+      hint =
+        "is not in priv/gettext/default.pot — run `mix gettext.extract && " <>
+          "mix gettext.merge priv/gettext`"
+
+      # `gettext(` and `ngettext(`, with the string on the same line or the
+      # next (the formatter breaks a long call after the parenthesis).
+      string = ~S|"((?:[^"\\]\|\\.)*)"|
+
+      for path <- Path.wildcard("lib/**/*.{ex,heex}") do
+        source = File.read!(path)
+
+        for [_, msgid] <- Regex.scan(~r/\bn?gettext\(\s*#{string}/, source) do
+          assert MapSet.member?(known, msgid),
+                 "#{path} uses gettext(#{inspect(msgid)}) but it #{hint}"
+        end
+
+        for [_, _, plural] <- Regex.scan(~r/\bngettext\(\s*#{string},\s*#{string}/, source) do
+          assert MapSet.member?(plurals, plural),
+                 "#{path} uses ngettext(…, #{inspect(plural)}) but the plural #{hint}"
+        end
       end
+    end
+
+    test "the code-versus-catalogue check reads ngettext and multi-line calls" do
+      # Both shapes are in the module; if the scan above stopped seeing them,
+      # their msgids would go unchecked again.
+      source = File.read!("lib/phoenix_kit_posts/web/posts.ex")
+      assert Regex.match?(~r/\bngettext\(\s*"/, source)
+
+      templates = Enum.map_join(Path.wildcard("lib/**/*.heex"), &File.read!/1)
+      assert Regex.match?(~r/\bgettext\(\n\s*"/, templates)
     end
   end
 
@@ -329,4 +369,72 @@ defmodule PhoenixKitPostsTest do
       assert Map.has_key?(config, :enabled)
     end
   end
+
+  # Every template of the module: the `.html.heex` files and the `~H` blocks
+  # written in the modules themselves.
+  defp template_sources do
+    heex = for path <- Path.wildcard("lib/**/*.html.heex"), do: {path, File.read!(path)}
+
+    inline =
+      for path <- Path.wildcard("lib/**/*.ex"),
+          [_, block] <- Regex.scan(~r/~H"""(.*?)"""/s, File.read!(path)),
+          do: {path, block}
+
+    heex ++ inline
+  end
+
+  @literal_attrs ~w(title placeholder data-confirm aria_label aria-label data-tip phx-disable-with alt data-bulk-text-template label)
+                 |> Enum.join("|")
+
+  # The bare English a HEEx source carries: text nodes and literal
+  # user-facing attributes. Comments, EEx tags and `<code>` examples go
+  # first; then each `{…}` expression is taken out, so that words standing
+  # next to an interpolation (`<p>Showing {@n} posts</p>`) are still a text
+  # node the scan can see.
+  defp bare_text(source) do
+    source =
+      source
+      |> String.replace(~r/<%!--.*?--%>/s, "")
+      |> String.replace(~r/<%.*?%>/s, "")
+      |> String.replace(~r/<code\b[^>]*>[^<]*<\/code>/, "")
+      |> drop_expressions()
+
+    text =
+      for [_, text] <- Regex.scan(~r/>([^<>]*[A-Za-z]{2,}[^<>]*)(?=<)/, source),
+          # A URL path shown as is (`/posts/{@post.slug}`) is not prose.
+          not Regex.match?(~r|^\s*/[\w/-]*\s*$|, text),
+          do: "bare text #{inspect(String.trim(text))}"
+
+    attrs =
+      for [attr | _] <-
+            Regex.scan(~r/(?<![\w-])(?:#{@literal_attrs})="[^"]*[A-Za-z][^"]*"/, source),
+          do: "a literal #{attr}"
+
+    text ++ attrs
+  end
+
+  # Replaces every balanced top-level `{…}`: an attribute value (`class={…}`)
+  # becomes `""`, an interpolation in a text node becomes an empty tag, which
+  # keeps the words on either side of it apart as text nodes of their own.
+  defp drop_expressions(source), do: drop_expressions(source, 0, nil, [])
+
+  defp drop_expressions(<<>>, _depth, _prev, acc),
+    do: acc |> Enum.reverse() |> IO.iodata_to_binary()
+
+  defp drop_expressions(<<"{", rest::binary>>, 0, prev, acc) do
+    marker = if prev == ?=, do: ~S|""|, else: "<x/>"
+    drop_expressions(rest, 1, ?{, [marker | acc])
+  end
+
+  defp drop_expressions(<<"{", rest::binary>>, depth, _prev, acc),
+    do: drop_expressions(rest, depth + 1, ?{, acc)
+
+  defp drop_expressions(<<"}", rest::binary>>, depth, _prev, acc) when depth > 0,
+    do: drop_expressions(rest, depth - 1, ?}, acc)
+
+  defp drop_expressions(<<char::utf8, rest::binary>>, 0, _prev, acc),
+    do: drop_expressions(rest, 0, char, [<<char::utf8>> | acc])
+
+  defp drop_expressions(<<char::utf8, rest::binary>>, depth, _prev, acc),
+    do: drop_expressions(rest, depth, char, acc)
 end

@@ -155,9 +155,9 @@ Repo-local aliases:
   entries with `module: "posts"`, `mode: "auto"`, `resource_type: "post"`,
   `resource_uuid`, and metadata `%{"actor_role" => "user", "title" => title}`.
   Actions are `post.created`, `post.published`, `post.deleted`, `post.liked` (updates are
-  not logged), plus `group.deleted` (`delete_group/2`, `resource_type:
-  "post_group"`, metadata `name`; actor rule as for a post's delete, the
-  group's owner being the fallback). The actor is the creator for `created`; for `published` and
+  not logged), plus `group.updated` and `group.deleted` (`update_group/3`,
+  `delete_group/2`; `resource_type: "post_group"`, metadata `name`; actor
+  rule as for a post's delete, the group's owner being the fallback). The actor is the creator for `created`; for `published` and
   `deleted` it is the `:actor_uuid` option when the caller passes one (the
   admin LiveViews pass `PhoenixKitWeb.Actor.opts/1`), else the post's author;
   that helper's `:acting_user_uuid` / `:impersonated_by_uuid` are passed on to
@@ -274,8 +274,9 @@ Repo-local aliases:
   any other value. Posts go only into the viewer's own boards unless
   they hold `posts.manage_all` (`Access.can_add_to_group?/2`, checked in
   `bulk_add_to_group`).
-  The form never sets the owner: `Web.Edit` and `Web.GroupEdit` drop
-  `user_uuid` from the params, which both changesets cast.
+  The form never sets the owner: `Web.Edit` drops `user_uuid` from the
+  params, and `Web.GroupEdit` passes on only its own fields (the group
+  changeset also casts `post_count`, `position` and `cover_image_uuid`).
   Every write `handle_event` re-checks — hidden buttons are not the guard —
   and checks use `Scope.can?/2`, never role names or raw key membership.
 - `Web.Settings` needs `posts.settings` at mount and on `save` /
@@ -553,13 +554,15 @@ There is deliberately no automated uninstall path; see README.md
   defect classes that produce no compile error and no runtime signal: every
   file calling `gettext/1` has the rebinding in its module (templates checked
   against their companion `.ex`); every `gettext("…")` literal in `lib/` is a
-  msgid in `default.pot` (the code-vs-catalogue diff — an empty-msgstr count
+  msgid in `default.pot`, `ngettext` and calls broken over two lines
+  included, and every `ngettext` plural a `msgid_plural` (the code-vs-catalogue diff — an empty-msgstr count
   cannot see a msgid that went to the wrong backend); `js_sources/0` points at
   a bundle that really is in `priv/` under a `PhoenixKitPosts*` global; and
   every `phx-hook="PhoenixKitPosts…"` in a template names a hook the bundle
   defines. All four fail when broken — verified by breaking them.
-  Beside them, two catalogue guards: no `.html.heex` carries bare English
-  text or a literal `title`/`placeholder`/`data-confirm`/… attribute (`<code>`
+  Beside them, two catalogue guards: no template (`.html.heex` or a `~H`
+  block) carries bare English text, beside an interpolation or alone, or a
+  literal `title`/`placeholder`/`label`/`data-confirm`/… attribute (`<code>`
   examples excepted), and every `et`/`ru` message is translated, none fuzzy.
 - `test/integration/migrations_shape_identity_test.exs` is the only check that
   runs the module chain against a real database rather than against core's
