@@ -10,7 +10,11 @@
       </h1>
       <p class="text-sm text-base-content/60 mt-0.5">
         <%= if @group.uuid do %>
-          {gettext("Edit your group details and settings")}
+          <%= if @own_group do %>
+            {gettext("Edit your group details and settings")}
+          <% else %>
+            {gettext("Edit this group's details and settings")}
+          <% end %>
         <% else %>
           {gettext("Create a new collection to organize your posts")}
         <% end %>
@@ -86,9 +90,15 @@
                 <div class="text-sm">
                   <p class="font-semibold mb-1">{gettext("Slug Format:")}</p>
                   <p class="text-xs">
-                    {gettext(
-                      "Only lowercase letters, numbers, and hyphens. Must be unique among your groups."
-                    )}
+                    <%= if @own_group do %>
+                      {gettext(
+                        "Only lowercase letters, numbers, and hyphens. Must be unique among your groups."
+                      )}
+                    <% else %>
+                      {gettext(
+                        "Only lowercase letters, numbers, and hyphens. Must be unique among the owner's groups."
+                      )}
+                    <% end %>
                   </p>
                   <div class="mt-2 space-y-1">
                     <p class="text-xs text-success">
@@ -113,7 +123,10 @@
                 field={@form[:visibility]}
                 options={[
                   {gettext("Public - Visible to everyone"), "public"},
-                  {gettext("Private - Only visible to you"), "private"}
+                  {if(@own_group,
+                     do: gettext("Private - Only visible to you"),
+                     else: gettext("Private - Only visible to its owner")
+                   ), "private"}
                 ]}
               />
               <label class="label">

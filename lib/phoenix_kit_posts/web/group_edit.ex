@@ -38,6 +38,10 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
   alias PhoenixKit.Utils.Slug
   alias PhoenixKitPosts.Access
   alias PhoenixKitPosts.Web.Dates
+  alias PhoenixKitWeb.Actor
+
+  # What the form offers; a save passes on nothing else.
+  @form_fields ~w(name slug description visibility)
 
   @impl true
   def mount(_params, _session, socket) do
@@ -54,6 +58,7 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
         |> assign(:project_title, Settings.get_project_title())
         |> assign(:current_user, socket.assigns[:phoenix_kit_current_user])
         |> assign(:group, nil)
+        |> assign(:own_group, true)
         |> assign(:form, nil)
 
       {:ok, socket}
@@ -113,6 +118,7 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
     |> assign(:page_crumbs, [groups_crumb()])
     |> assign(:project_title, project_title)
     |> assign(:group, %{uuid: nil, user_uuid: current_user.uuid})
+    |> assign(:own_group, true)
     |> assign(:form, form)
     |> assign(:current_user, current_user)
   end
@@ -144,6 +150,9 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
       |> assign_edit_titles(group)
       |> assign(:project_title, project_title)
       |> assign(:group, group)
+      # A `posts.manage_all` holder may be on someone else's group, where the
+      # form's "you" and "your groups" would name the wrong person.
+      |> assign(:own_group, group.user_uuid == current_user.uuid)
       |> assign(:form, form)
       |> assign(:current_user, current_user)
     else
@@ -172,12 +181,14 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
     # re-renders the form from them — without it the select falls back to its
     # first option, so a group meant to be private would be saved public.
     #
-    # The owner is the server's to say, never the form's: `PostGroup.changeset/2`
-    # casts `user_uuid`, so a crafted save could hand the group to another user.
+    # Only the form's own fields go on: `PostGroup.changeset/2` also casts
+    # `user_uuid`, `post_count`, `position` and `cover_image_uuid`, so a
+    # crafted save could hand the group to another user or rewrite its
+    # counter, its place in the owner's list or its cover.
     group_params =
       group_params
+      |> Map.take(@form_fields)
       |> Map.put("is_public", Map.get(group_params, "visibility") == "public")
-      |> Map.delete("user_uuid")
 
     # Re-checked here and not only when the form loaded: every write event
     # re-checks. The owner or a `posts.manage_all` holder, the same rule the
@@ -224,7 +235,7 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
 
   defp save_group(socket, _group_uuid, group_params) do
     # Updating existing group
-    case PhoenixKitPosts.update_group(socket.assigns.group, group_params) do
+    case PhoenixKitPosts.update_group(socket.assigns.group, group_params, Actor.opts(socket)) do
       {:ok, _group} ->
         {:noreply,
          socket

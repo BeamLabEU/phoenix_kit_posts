@@ -1462,12 +1462,34 @@ defmodule PhoenixKitPosts do
   end
 
   @doc """
-  Updates a group.
+  Updates a group and logs `group.updated`.
+
+  The actor is the `:actor_uuid` option when the caller passes one (the
+  admin LiveViews pass `PhoenixKitWeb.Actor.opts/1`), else the group's owner,
+  so a `posts.manage_all` holder renaming someone else's board, or turning it
+  public, is named in the feed.
   """
-  def update_group(%PostGroup{} = group, attrs) do
-    group
-    |> PostGroup.changeset(attrs)
-    |> repo().update()
+  def update_group(%PostGroup{} = group, attrs, opts \\ []) do
+    result =
+      group
+      |> PostGroup.changeset(attrs)
+      |> repo().update()
+
+    with {:ok, updated} <- result do
+      PhoenixKit.Activity.log(
+        "posts",
+        "group.updated",
+        actor_opts(group, opts) ++
+          [
+            mode: "auto",
+            resource_type: "post_group",
+            resource_uuid: updated.uuid,
+            metadata: %{"actor_role" => "user", "name" => updated.name}
+          ]
+      )
+    end
+
+    result
   end
 
   @doc """
