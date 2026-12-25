@@ -119,6 +119,43 @@ defmodule PhoenixKitPosts.Integration.PostListFiltersTest do
       assert assigns.total_count == 1
     end
 
+    test "Refresh drops a tag filter whose tag is no longer on any post", ctx do
+      tagged = post_fixture(ctx.author, status: "public")
+      other = post_fixture(ctx.author, status: "public")
+      {:ok, [tag]} = PhoenixKitPosts.add_tags_to_post(tagged, ["spring"])
+
+      assigns = load(ctx.author, %{"tag" => tag.uuid})
+      assert uuids(assigns) == [tagged.uuid]
+
+      # Deleted elsewhere while this page is open.
+      {:ok, _} = PhoenixKitPosts.delete_post(tagged)
+
+      {:noreply, s} =
+        Web.Posts.handle_event("refresh", %{}, %Phoenix.LiveView.Socket{assigns: assigns})
+
+      # The select no longer has the tag, so the list is not filtered by it.
+      assert s.assigns.tags == []
+      assert s.assigns.filter_tag == "all"
+      assert uuids(s.assigns) == [other.uuid]
+    end
+
+    test "Refresh drops a group filter whose group is gone", ctx do
+      inside = post_fixture(ctx.author)
+      outside = post_fixture(ctx.author)
+      {:ok, 1} = PhoenixKitPosts.add_posts_to_group([inside.uuid], ctx.group.uuid)
+
+      assigns = load(ctx.author, %{"group" => ctx.group.uuid})
+      assert uuids(assigns) == [inside.uuid]
+
+      {:ok, _} = PhoenixKitPosts.delete_group(ctx.group)
+
+      {:noreply, s} =
+        Web.Posts.handle_event("refresh", %{}, %Phoenix.LiveView.Socket{assigns: assigns})
+
+      assert s.assigns.filter_group == "all"
+      assert uuids(s.assigns) == Enum.sort([inside.uuid, outside.uuid])
+    end
+
     test "the select offers the tags on posts the viewer may see", ctx do
       published = post_fixture(ctx.author, status: "public")
       draft = post_fixture(ctx.author, status: "draft")

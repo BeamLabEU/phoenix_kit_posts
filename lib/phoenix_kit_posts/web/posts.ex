@@ -306,10 +306,15 @@ defmodule PhoenixKitPosts.Web.Posts do
     {:noreply,
      socket
      |> assign(:loading, true)
+     # The order `handle_params/3` uses: a filter whose group or tag is gone
+     # from the reloaded lists is dropped before the posts are read, or the
+     # select would say "all" over a list still filtered by it.
+     |> load_groups()
+     |> drop_unknown_group_filter()
+     |> load_tags()
+     |> drop_unknown_tag_filter()
      |> load_posts()
      |> load_stats()
-     |> load_groups()
-     |> load_tags()
      |> put_flash(:info, gettext("Posts refreshed"))}
   end
 
