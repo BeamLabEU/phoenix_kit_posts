@@ -26,7 +26,7 @@ defmodule PhoenixKitPosts.Integration.GroupsPageTest do
 
     {:ok, _} = Settings.update_setting("posts_enabled", "true")
 
-    owner = user_fixture()
+    owner = user_fixture(%{username: "boardowner#{System.unique_integer([:positive])}"})
     viewer = user_fixture()
 
     {:ok, own} = PhoenixKitPosts.create_group(viewer.uuid, %{name: "Viewer board"})
@@ -126,8 +126,25 @@ defmodule PhoenixKitPosts.Integration.GroupsPageTest do
     assert html =~ ~r/phx-click="edit_group"\s+phx-value-id="#{ctx.public.uuid}"/
     assert html =~ ~r/phx-click="delete_group"\s+phx-value-id="#{ctx.public.uuid}"/
     # Someone else's group says whose it is (no view_all: username, never email).
-    assert html =~ "by #{Map.get(ctx.owner, :username) || "Another user"}"
-    refute html =~ "by #{ctx.owner.email}"
+    assert html =~ "by #{ctx.owner.username}"
+    refute html =~ ctx.owner.email
+  end
+
+  test "the owner label is the email for a posts.view_all holder", ctx do
+    html = ctx.viewer |> load(["posts", "posts.view_all"], %{}) |> render()
+
+    assert html =~ "by #{ctx.owner.email}"
+    refute html =~ "by #{ctx.owner.username}"
+  end
+
+  test "an owner without a username is \"Another user\", never their email", ctx do
+    nameless = user_fixture()
+    {:ok, _} = PhoenixKitPosts.create_group(nameless.uuid, %{name: "Nameless", is_public: true})
+
+    html = ctx.viewer |> load(["posts"], %{}) |> render()
+
+    assert html =~ "by Another user"
+    refute html =~ nameless.email
   end
 
   test "a group's post count leaves out posts the viewer may not see", ctx do
