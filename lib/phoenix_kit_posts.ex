@@ -1699,7 +1699,7 @@ defmodule PhoenixKitPosts do
   Lists user's groups.
 
   Options: `:search` (text in the name or the description; blank means no
-  search) and `:preload`.
+  search), `:limit` (a positive integer; no limit when absent) and `:preload`.
   """
   def list_user_groups(user_uuid, opts \\ [])
 
@@ -1712,6 +1712,7 @@ defmodule PhoenixKitPosts do
 
     from(g in PostGroup, where: g.user_uuid == ^user_uuid, order_by: [asc: g.position])
     |> maybe_search_groups(Keyword.get(opts, :search))
+    |> maybe_limit(Keyword.get(opts, :limit))
     |> repo().all()
     |> repo().preload(preloads)
   end
@@ -1719,15 +1720,16 @@ defmodule PhoenixKitPosts do
   @doc """
   Lists groups ordered by name: every group, or with `visible_to: user_uuid`
   only that user's own groups and public ones (`is_public`). A nil uuid keeps
-  public groups only. Also takes `:search` (as `list_user_groups/2`) and
-  `:preload`.
+  public groups only. Also takes `:search` (as `list_user_groups/2`),
+  `:limit` (a positive integer; no limit when absent) and `:preload`.
   """
   def list_groups(opts \\ []) do
     preloads = Keyword.get(opts, :preload, [])
 
-    from(g in PostGroup, order_by: [asc: g.name])
+    from(g in PostGroup, order_by: [asc: g.name, asc: g.uuid])
     |> maybe_groups_visible_to(Keyword.get(opts, :visible_to, :all))
     |> maybe_search_groups(Keyword.get(opts, :search))
+    |> maybe_limit(Keyword.get(opts, :limit))
     |> repo().all()
     |> repo().preload(preloads)
   end
@@ -2046,6 +2048,9 @@ defmodule PhoenixKitPosts do
         )
     end
   end
+
+  defp maybe_limit(query, limit) when is_integer(limit) and limit > 0, do: limit(query, ^limit)
+  defp maybe_limit(query, _limit), do: query
 
   # Forms send string keys, code calls with atoms, and `cast/3` raises on a map
   # that mixes the two — so the keys become strings before the owner joins them.

@@ -144,12 +144,19 @@ defmodule PhoenixKitPosts.Web.Groups do
 
   ## --- Private Helper Functions ---
 
+  # At most this many groups are listed; past it the page says so and asks
+  # for a search, instead of loading every group on each keystroke.
+  @groups_cap 200
+
   defp load_groups(socket) do
     scope = socket.assigns[:phoenix_kit_current_scope]
     user_uuid = socket.assigns.current_user.uuid
 
     search =
       if socket.assigns.search_query != "", do: [search: socket.assigns.search_query], else: []
+
+    # One past the cap, to know whether the list was cut.
+    search = search ++ [limit: @groups_cap + 1]
 
     groups =
       case socket.assigns[:show] do
@@ -164,6 +171,8 @@ defmodule PhoenixKitPosts.Web.Groups do
           PhoenixKitPosts.list_user_groups(user_uuid, search ++ [preload: [:user]])
       end
 
+    {groups, rest} = Enum.split(groups, @groups_cap)
+
     # The posts each group holds that this viewer may see, so the count
     # matches what "View Posts" lists and says nothing of hidden drafts.
     post_counts =
@@ -171,6 +180,8 @@ defmodule PhoenixKitPosts.Web.Groups do
 
     socket
     |> assign(:groups, groups)
+    |> assign(:groups_cut, rest != [])
+    |> assign(:groups_cap, @groups_cap)
     |> assign(:post_counts, post_counts)
     |> assign(:loading, false)
   end

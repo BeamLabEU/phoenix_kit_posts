@@ -192,4 +192,51 @@ defmodule PhoenixKitPosts.Integration.GroupsPageTest do
     assert PhoenixKitPosts.get_group(ctx.public.uuid)
     assert_activity_count("group.deleted", ctx.public.uuid, 0)
   end
+
+  describe "a long list" do
+    test "is cut at 200 and the page says so; a search narrows it", ctx do
+      for n <- 1..199 do
+        {:ok, _} =
+          PhoenixKitPosts.create_group(ctx.viewer.uuid, %{
+            name: "Bulk #{String.pad_leading(Integer.to_string(n), 3, "0")}"
+          })
+      end
+
+      # 199 + own + the owner's public one = 201 visible.
+      socket = load(ctx.viewer, ["posts"], %{"show" => "all"})
+      assert length(socket.assigns.groups) == 200
+      assert socket.assigns.groups_cut
+      assert render(socket) =~ "Showing the first 200 groups"
+
+      {:noreply, s} =
+        Web.Groups.handle_event("search", %{"search" => %{"query" => "Bulk 19"}}, socket)
+
+      assert names(s) == [
+               "Bulk 190",
+               "Bulk 191",
+               "Bulk 192",
+               "Bulk 193",
+               "Bulk 194",
+               "Bulk 195",
+               "Bulk 196",
+               "Bulk 197",
+               "Bulk 198",
+               "Bulk 199"
+             ]
+
+      refute s.assigns.groups_cut
+      refute render(s) =~ "Showing the first"
+    end
+
+    test "a short list is not marked as cut", ctx do
+      socket = load(ctx.viewer, ["posts"], %{})
+      refute socket.assigns.groups_cut
+      refute render(socket) =~ "Showing the first"
+    end
+  end
+
+  test "the search input waits for a pause in typing", ctx do
+    assert ctx.viewer |> load(["posts"], %{}) |> render() =~
+             ~r/name="search\[query\]"[^>]*phx-debounce="300"/s
+  end
 end

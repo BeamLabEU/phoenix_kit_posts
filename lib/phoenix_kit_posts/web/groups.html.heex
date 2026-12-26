@@ -37,6 +37,7 @@
               type="text"
               name="search[query]"
               value={@search_query}
+              phx-debounce="300"
               placeholder={gettext("Search by name or description...")}
               class="input w-full"
             />
@@ -59,6 +60,17 @@
         </div>
       </.form>
     </div>
+
+    <%= if assigns[:groups_cut] do %>
+      <div class="alert alert-info mb-6">
+        <.icon name="hero-information-circle" class="w-5 h-5" />
+        <span>
+          {gettext("Showing the first %{count} groups. Search to find the others.",
+            count: @groups_cap
+          )}
+        </span>
+      </div>
+    <% end %>
 
     <%!-- Groups Grid --%>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
