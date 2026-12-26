@@ -188,6 +188,53 @@ defmodule PhoenixKitPosts.Integration.PostListFiltersTest do
       assert assigns.filter_tag == "all"
       assert post.uuid in uuids(assigns)
     end
+
+    test "the tag list is read once, not on every filter or page change", ctx do
+      first = post_fixture(ctx.author, status: "public")
+      {:ok, _} = PhoenixKitPosts.add_tags_to_post(first, ["early"])
+
+      assigns = load(ctx.author, %{})
+      assert Enum.map(assigns.tags, & &1.name) == ["early"]
+
+      later = post_fixture(ctx.author, status: "public")
+      {:ok, _} = PhoenixKitPosts.add_tags_to_post(later, ["late"])
+
+      {:noreply, s} =
+        Web.Posts.handle_params(
+          %{"page" => "1"},
+          "/admin/posts",
+          %Phoenix.LiveView.Socket{assigns: assigns}
+        )
+
+      assert Enum.map(s.assigns.tags, & &1.name) == ["early"]
+
+      # Refresh reads it again.
+      {:noreply, s} = Web.Posts.handle_event("refresh", %{}, s)
+      assert Enum.map(s.assigns.tags, & &1.name) == ["early", "late"]
+    end
+
+    test "offers at most 200 tags, the most used, and keeps a filter outside them", ctx do
+      post = post_fixture(ctx.author, status: "public")
+      names = for n <- 1..200, do: "t#{String.pad_leading(Integer.to_string(n), 3, "0")}"
+      {:ok, _} = PhoenixKitPosts.add_tags_to_post(post, names)
+
+      # Used once, like the others, and last by name: outside the cap.
+      rare_post = post_fixture(ctx.author, status: "public")
+      {:ok, [rare]} = PhoenixKitPosts.add_tags_to_post(rare_post, ["zz_rare"])
+      # Used twice: inside the cap.
+      {:ok, [popular]} = PhoenixKitPosts.add_tags_to_post(rare_post, ["t200"])
+
+      assigns = load(ctx.author, %{})
+      assert length(assigns.tags) == 200
+      refute Enum.any?(assigns.tags, &(&1.uuid == rare.uuid))
+      assert Enum.any?(assigns.tags, &(&1.uuid == popular.uuid))
+      assert Enum.map(assigns.tags, & &1.name) == Enum.sort(Enum.map(assigns.tags, & &1.name))
+
+      filtered = load(ctx.author, %{"tag" => rare.uuid})
+      assert filtered.filter_tag == rare.uuid
+      assert Enum.any?(filtered.tags, &(&1.uuid == rare.uuid))
+      assert uuids(filtered) == [rare_post.uuid]
+    end
   end
 
   describe "the search box" do

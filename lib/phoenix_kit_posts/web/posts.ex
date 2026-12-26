@@ -76,6 +76,7 @@ defmodule PhoenixKitPosts.Web.Posts do
         |> assign(:bulk_uuids, [])
         |> assign(:groups, [])
         |> assign(:tags, [])
+        |> assign(:tags_loaded, false)
         |> assign(:target_groups, [])
         |> assign_filter_defaults()
         |> assign_pagination_defaults()
@@ -96,7 +97,8 @@ defmodule PhoenixKitPosts.Web.Posts do
       |> apply_params(params)
       |> load_groups()
       |> drop_unknown_group_filter()
-      |> load_tags()
+      |> load_tags_once()
+      |> include_filter_tag()
       |> drop_unknown_tag_filter()
       |> load_posts()
       |> load_stats()
@@ -314,6 +316,7 @@ defmodule PhoenixKitPosts.Web.Posts do
      |> load_groups()
      |> drop_unknown_group_filter()
      |> load_tags()
+     |> include_filter_tag()
      |> drop_unknown_tag_filter()
      |> load_posts()
      |> load_stats()
@@ -441,10 +444,39 @@ defmodule PhoenixKitPosts.Web.Posts do
       else: assign(socket, :filter_tag, "all")
   end
 
-  # The tags carried by posts this viewer may see (`Access.list_opts/1`).
+  # The Tag filter's options: the @tag_options_cap most used tags carried by
+  # posts this viewer may see (`Access.list_opts/1`). Read once per mount
+  # (and on Refresh), not on every filter or page change.
+  @tag_options_cap 200
+
+  defp load_tags_once(%{assigns: %{tags_loaded: true}} = socket), do: socket
+  defp load_tags_once(socket), do: load_tags(socket)
+
   defp load_tags(socket) do
     scope = socket.assigns[:phoenix_kit_current_scope]
-    assign(socket, :tags, PhoenixKitPosts.list_tags(Access.list_opts(scope)))
+
+    socket
+    |> assign(
+      :tags,
+      PhoenixKitPosts.list_tags(Access.list_opts(scope) ++ [limit: @tag_options_cap])
+    )
+    |> assign(:tags_loaded, true)
+  end
+
+  # A `?tag=` outside the capped list still filters, and still shows as
+  # selected, when this viewer may see a post carrying it.
+  defp include_filter_tag(%{assigns: %{filter_tag: "all"}} = socket), do: socket
+
+  defp include_filter_tag(socket) do
+    %{filter_tag: filter_tag, tags: tags} = socket.assigns
+
+    if Enum.any?(tags, &(&1.uuid == filter_tag)) do
+      socket
+    else
+      scope = socket.assigns[:phoenix_kit_current_scope]
+      extra = PhoenixKitPosts.list_tags(Access.list_opts(scope) ++ [uuids: [filter_tag]])
+      assign(socket, :tags, Enum.sort_by(tags ++ extra, & &1.name))
+    end
   end
 
   defp load_posts(socket) do

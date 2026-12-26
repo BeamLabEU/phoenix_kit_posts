@@ -1493,6 +1493,10 @@ defmodule PhoenixKitPosts do
   Lists the tags carried by at least one post, ordered by name. With
   `visible_to:` (as in `list_posts/1`) only posts that viewer may see
   count, so a tag used only on someone else's draft is not listed.
+
+  `limit:` keeps the most used tags (by `usage_count`), still returned by
+  name; `uuids:` restricts the list to those tags (values that are not a
+  uuid are ignored).
   """
   def list_tags(opts \\ []) do
     tagged =
@@ -1503,9 +1507,22 @@ defmodule PhoenixKitPosts do
       )
       |> maybe_filter_visible_to(Keyword.get(opts, :visible_to, :all))
 
-    from(t in PostTag, where: t.uuid in subquery(tagged), order_by: [asc: t.name])
+    from(t in PostTag,
+      where: t.uuid in subquery(tagged),
+      order_by: [desc: t.usage_count, asc: t.name]
+    )
+    |> maybe_only_tags(Keyword.get(opts, :uuids))
+    |> maybe_limit(Keyword.get(opts, :limit))
     |> repo().all()
+    |> Enum.sort_by(& &1.name)
   end
+
+  defp maybe_only_tags(query, uuids) when is_list(uuids) do
+    valid = for uuid <- uuids, {:ok, cast} <- [Ecto.UUID.cast(uuid)], do: cast
+    where(query, [t], t.uuid in ^valid)
+  end
+
+  defp maybe_only_tags(query, _uuids), do: query
 
   # ============================================================================
   # Group Operations
