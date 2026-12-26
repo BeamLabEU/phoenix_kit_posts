@@ -484,16 +484,13 @@ key needs its own entry in `@sub_key_backfills`.
 | `posts_likes_enabled` | boolean | true | Enable/disable like system |
 | `posts_allow_scheduling` | boolean | true | Allow scheduled publishing |
 | `posts_allow_groups` | boolean | true | Allow post groups/boards |
-| `posts_allow_reposts` | boolean | true | Allow reposting |
 | `posts_seo_auto_slug` | boolean | true | Auto-generate URL slugs |
 | `posts_show_view_count` | boolean | true | Show view counts publicly |
-| `posts_require_approval` | boolean | false | Require admin approval |
 | `posts_max_media` | integer | 10 | Max media attachments per post |
 | `posts_max_title_length` | integer | 255 | Max title character length |
 | `posts_max_subtitle_length` | integer | 255 | Max subtitle character length (clamped to the `varchar(255)` column by `Web.Edit`) |
-| `posts_max_content_length` | integer | 50000 | Max content character length |
-| `posts_max_mentions` | integer | 10 | Max mentions per post |
-| `posts_max_tags` | integer | 20 | Max tags per post |
+| `posts_max_content_length` | integer | 50000 | Max content character length; the editor refuses a longer save |
+| `posts_max_tags` | integer | 20 | Max tags per post; the editor keeps the first N hashtags at save |
 
 Settings are read and written through `PhoenixKit.Settings` (`*_with_module`
 writers tag them with module `"posts"`).

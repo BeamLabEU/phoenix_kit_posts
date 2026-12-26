@@ -46,11 +46,11 @@
               value={@posts_max_title_length}
               class="input w-full focus:input-primary"
               min="10"
-              max="500"
+              max="255"
             />
             <div class="label">
               <span class="fieldset-label text-xs text-base-content/50">
-                {gettext("Maximum characters for post title (10-500)")}
+                {gettext("Maximum characters for post title (10-255)")}
               </span>
             </div>
           </div>
@@ -68,11 +68,11 @@
               value={@posts_max_subtitle_length}
               class="input w-full focus:input-primary"
               min="10"
-              max="1000"
+              max="255"
             />
             <div class="label">
               <span class="fieldset-label text-xs text-base-content/50">
-                {gettext("Maximum characters for post subtitle/tagline (10-1000)")}
+                {gettext("Maximum characters for post subtitle/tagline (10-255)")}
               </span>
             </div>
           </div>
@@ -93,26 +93,6 @@
             <div class="label">
               <span class="fieldset-label text-xs text-base-content/50">
                 {gettext("Maximum characters for post content (100-100000)")}
-              </span>
-            </div>
-          </div>
-
-          <%!-- Max Mentions --%>
-          <div class="fieldset w-full">
-            <label class="label">
-              <span class="fieldset-legend text-base font-medium">{gettext("Max Mentions")}</span>
-            </label>
-            <input
-              name="settings[posts_max_mentions]"
-              type="number"
-              value={@posts_max_mentions}
-              class="input w-full focus:input-primary"
-              min="0"
-              max="50"
-            />
-            <div class="label">
-              <span class="fieldset-label text-xs text-base-content/50">
-                {gettext("Maximum user mentions per post (0-50)")}
               </span>
             </div>
           </div>
@@ -250,26 +230,6 @@
             </div>
           </div>
 
-          <%!-- Allow Reposts --%>
-          <div class="fieldset w-full">
-            <label class="label cursor-pointer justify-start gap-4">
-              <input type="hidden" name="settings[posts_allow_reposts]" value="false" />
-              <input
-                type="checkbox"
-                name="settings[posts_allow_reposts]"
-                value="true"
-                class="toggle toggle-primary"
-                checked={@posts_allow_reposts == "true"}
-              />
-              <span class="fieldset-legend font-medium">{gettext("Allow Reposts")}</span>
-            </label>
-            <div class="label pt-0">
-              <span class="fieldset-label text-xs text-base-content/50">
-                {gettext("Enable sharing/reposting of other users' posts")}
-              </span>
-            </div>
-          </div>
-
           <%!-- SEO Auto Slug --%>
           <div class="fieldset w-full">
             <label class="label cursor-pointer justify-start gap-4">
@@ -308,28 +268,6 @@
                 {gettext("Display view counter on posts")}
               </span>
             </div>
-          </div>
-        </div>
-
-        <.settings_section_header icon="hero-shield-check" title={gettext("Moderation")} />
-
-        <%!-- Require Approval --%>
-        <div class="fieldset w-full">
-          <label class="label cursor-pointer justify-start gap-4">
-            <input type="hidden" name="settings[posts_require_approval]" value="false" />
-            <input
-              type="checkbox"
-              name="settings[posts_require_approval]"
-              value="true"
-              class="toggle toggle-warning"
-              checked={@posts_require_approval == "true"}
-            />
-            <span class="fieldset-legend font-medium">{gettext("Require Post Approval")}</span>
-          </label>
-          <div class="label pt-0">
-            <span class="fieldset-label text-xs text-base-content/50">
-              {gettext("All new posts must be approved by an admin before going public")}
-            </span>
           </div>
         </div>
 

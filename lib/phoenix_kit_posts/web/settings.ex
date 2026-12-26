@@ -5,10 +5,12 @@ defmodule PhoenixKitPosts.Web.Settings do
   This module provides a comprehensive interface for managing all aspects
   of the PhoenixKit posts system, including:
 
-  - **Content Limits**: Configure max media, title length, subtitle, content, mentions, tags
+  - **Content Limits**: Configure max media, title length, subtitle, content, tags
   - **Module Configuration**: Enable/disable module, set pagination, default status
-  - **Feature Toggles**: Control comments, likes, scheduling, groups, reposts, SEO
-  - **Moderation**: Configure post approval and comment moderation
+  - **Feature Toggles**: Control likes, scheduling, groups, SEO
+
+  Reposts, post approval and a mention limit are not offered: nothing in the
+  module implements them, so a control for them would change nothing.
 
   ## Route
 
@@ -48,7 +50,6 @@ defmodule PhoenixKitPosts.Web.Settings do
     "posts_max_title_length" => "255",
     "posts_max_subtitle_length" => "255",
     "posts_max_content_length" => "50000",
-    "posts_max_mentions" => "10",
     "posts_max_tags" => "20",
     # Module Configuration
     "posts_enabled" => "true",
@@ -58,11 +59,8 @@ defmodule PhoenixKitPosts.Web.Settings do
     "posts_likes_enabled" => "true",
     "posts_allow_scheduling" => "true",
     "posts_allow_groups" => "true",
-    "posts_allow_reposts" => "true",
     "posts_seo_auto_slug" => "true",
-    "posts_show_view_count" => "true",
-    # Moderation
-    "posts_require_approval" => "false"
+    "posts_show_view_count" => "true"
   }
 
   # The numeric keys with the range their inputs advertise. The posts list
@@ -71,10 +69,9 @@ defmodule PhoenixKitPosts.Web.Settings do
   # params are client-supplied anyway.
   @integer_ranges %{
     "posts_max_media" => 0..50,
-    "posts_max_title_length" => 10..500,
-    "posts_max_subtitle_length" => 10..1000,
+    "posts_max_title_length" => 10..255,
+    "posts_max_subtitle_length" => 10..255,
     "posts_max_content_length" => 100..100_000,
-    "posts_max_mentions" => 0..50,
     "posts_max_tags" => 0..100,
     "posts_per_page" => 5..100
   }
@@ -202,20 +199,26 @@ defmodule PhoenixKitPosts.Web.Settings do
     end
   end
 
+  # Title and subtitle are `varchar(255)`: a value stored above that (the
+  # page once allowed 500/1000) shows as 255, which is what the editor
+  # applies, so saving the form unchanged is not refused.
+  defp column_capped(key) do
+    case Integer.parse(Settings.get_setting(key, "255") || "") do
+      {int, ""} -> int |> min(255) |> Integer.to_string()
+      _ -> "255"
+    end
+  end
+
   defp load_settings(socket) do
     socket
     # Content Limits
     |> assign(:posts_max_media, Settings.get_setting("posts_max_media", "10"))
-    |> assign(:posts_max_title_length, Settings.get_setting("posts_max_title_length", "255"))
-    |> assign(
-      :posts_max_subtitle_length,
-      Settings.get_setting("posts_max_subtitle_length", "255")
-    )
+    |> assign(:posts_max_title_length, column_capped("posts_max_title_length"))
+    |> assign(:posts_max_subtitle_length, column_capped("posts_max_subtitle_length"))
     |> assign(
       :posts_max_content_length,
       Settings.get_setting("posts_max_content_length", "50000")
     )
-    |> assign(:posts_max_mentions, Settings.get_setting("posts_max_mentions", "10"))
     |> assign(:posts_max_tags, Settings.get_setting("posts_max_tags", "20"))
     # Module Configuration
     |> assign(:posts_enabled, Settings.get_setting("posts_enabled", "true"))
@@ -228,11 +231,8 @@ defmodule PhoenixKitPosts.Web.Settings do
       Settings.get_setting("posts_allow_scheduling", "true")
     )
     |> assign(:posts_allow_groups, Settings.get_setting("posts_allow_groups", "true"))
-    |> assign(:posts_allow_reposts, Settings.get_setting("posts_allow_reposts", "true"))
     |> assign(:posts_seo_auto_slug, Settings.get_setting("posts_seo_auto_slug", "true"))
     |> assign(:posts_show_view_count, Settings.get_setting("posts_show_view_count", "true"))
-    # Moderation
-    |> assign(:posts_require_approval, Settings.get_setting("posts_require_approval", "false"))
   end
 
   @doc """
