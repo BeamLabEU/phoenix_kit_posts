@@ -23,7 +23,15 @@ defmodule PhoenixKitPosts.Integration.GroupSearchTest do
 
   defp socket(user) do
     %Phoenix.LiveView.Socket{
-      assigns: %{__changed__: %{}, flash: %{}, current_user: user, search_query: "", groups: []}
+      assigns: %{
+        __changed__: %{},
+        flash: %{},
+        current_user: user,
+        search_query: "",
+        groups: [],
+        show: "mine",
+        phoenix_kit_current_scope: nil
+      }
     }
   end
 

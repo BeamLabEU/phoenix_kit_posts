@@ -1,8 +1,15 @@
-# Intentionally empty.
+# Dialyzer warnings to ignore (matched by dialyxir).
 #
-# The `PhoenixKit.Settings.get_editor_mode/0` :call_to_missing entry that used
-# to live here was dropped when the phoenix_kit floor moved to ~> 1.7.214, the
-# release that exports the function — exactly what `list_unused_filters: true`
-# in mix.exs exists to force. Keep this file (and that flag) so any future
-# entry covering a not-yet-released core API is policed the same way.
-[]
+# Gettext 1.0 + Expo 1.1 generate a `Gettext.Plural.plural/2` call against Expo's
+# *opaque* `PluralForms` struct inside the generated backend (`use Gettext.Backend`)
+# once the catalogues hold a plural (`ngettext`) entry, which Dialyzer reports as
+# `call_without_opaque` at `gettext.ex:1`. It is a known upstream false positive in
+# code we don't author, scoped to the backend module and that one warning type,
+# the same skip as the other `phoenix_kit_*` packages with their own backend.
+#
+# Any other entry covering a not-yet-released core API is removed the moment the
+# floor moves to the release that adds it; `list_unused_filters: true` in mix.exs
+# flags an entry that no longer matches.
+[
+  {"lib/phoenix_kit_posts/gettext.ex", :call_without_opaque}
+]

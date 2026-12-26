@@ -33,11 +33,6 @@ defmodule PhoenixKitPosts do
       # Like a post
       {:ok, like} = PhoenixKitPosts.like_post(post.uuid, user_uuid)
 
-      # Add a comment
-      {:ok, comment} = PhoenixKitPosts.create_comment(post.uuid, user_uuid, %{
-        content: "Great post!"
-      })
-
       # Create a group
       {:ok, group} = PhoenixKitPosts.create_group(user_uuid, %{
         name: "Travel Photos",
@@ -187,7 +182,8 @@ defmodule PhoenixKitPosts do
         %{
           key: "manage_all",
           label: "Manage everyone's posts",
-          description: "Edit, delete, publish and unpublish posts written by other users"
+          description:
+            "Edit, delete, publish and unpublish posts written by other users, and edit or delete their groups"
         },
         %{
           key: "view_all",
@@ -446,13 +442,38 @@ defmodule PhoenixKitPosts do
       {:error, %Ecto.Changeset{}}
   """
   def delete_post(%Post{} = post, opts \\ []) do
-    result = repo().delete(post)
+    # The FK cascade removes the post's tag and group assignments without
+    # telling the counters that count them, and nothing else would cancel a
+    # pending publish job, which would then fail on a post that is gone.
+    result =
+      repo().transaction(fn ->
+        ScheduledJobs.cancel_jobs_for_resource("post", post.uuid)
+        release_assignment_counters(post.uuid)
+
+        case repo().delete(post) do
+          {:ok, deleted} -> deleted
+          {:error, changeset} -> repo().rollback(changeset)
+        end
+      end)
 
     with {:ok, deleted} <- result do
       log_post_activity("post.deleted", deleted.uuid, deleted.title, actor_opts(post, opts))
     end
 
     result
+  end
+
+  defp release_assignment_counters(post_uuid) do
+    tag_uuids = from(a in PostTagAssignment, where: a.post_uuid == ^post_uuid, select: a.tag_uuid)
+
+    from(t in PostTag, where: t.uuid in subquery(tag_uuids) and t.usage_count > 0)
+    |> repo().update_all(inc: [usage_count: -1])
+
+    group_uuids =
+      from(a in PostGroupAssignment, where: a.post_uuid == ^post_uuid, select: a.group_uuid)
+
+    from(g in PostGroup, where: g.uuid in subquery(group_uuids) and g.post_count > 0)
+    |> repo().update_all(inc: [post_count: -1])
   end
 
   @doc """
@@ -644,6 +665,7 @@ defmodule PhoenixKitPosts do
     - `:status` - Filter by status (draft/public/unlisted/scheduled)
     - `:type` - Filter by type (post/snippet/repost)
     - `:group_uuid` - Only posts in this group (board)
+    - `:tag_uuid` - Only posts carrying this tag
     - `:search` - Search in title and content
     - `:page` - Page number (default: 1)
     - `:per_page` - Items per page (default: 20)
@@ -675,6 +697,7 @@ defmodule PhoenixKitPosts do
     |> maybe_filter_by_status(status)
     |> maybe_filter_by_type(type)
     |> maybe_filter_by_group(Keyword.get(opts, :group_uuid))
+    |> maybe_filter_by_tag(Keyword.get(opts, :tag_uuid))
     |> maybe_search(search)
     |> order_by([p], desc: p.inserted_at)
     |> maybe_paginate(page, per_page)
@@ -686,7 +709,7 @@ defmodule PhoenixKitPosts do
   Counts posts matching the given filter options.
 
   Accepts the same filter options as `list_posts/1` (`:user_uuid`, `:visible_to`, `:status`,
-  `:type`, `:group_uuid`, `:search`)
+  `:type`, `:group_uuid`, `:tag_uuid`, `:search`)
   but ignores pagination options.
   """
   def count_posts(opts \\ []) do
@@ -701,6 +724,7 @@ defmodule PhoenixKitPosts do
     |> maybe_filter_by_status(status)
     |> maybe_filter_by_type(type)
     |> maybe_filter_by_group(Keyword.get(opts, :group_uuid))
+    |> maybe_filter_by_tag(Keyword.get(opts, :tag_uuid))
     |> maybe_search(search)
     |> repo().aggregate(:count)
   rescue
@@ -1103,17 +1127,21 @@ defmodule PhoenixKitPosts do
     end
   end
 
+  # The (post_uuid, user_uuid) unique index the like and dislike changesets
+  # name does not exist yet (a V2 item of this module's chain), so the
+  # one-per-user rule is kept here: a reaction that is already there is
+  # refused before the insert, and removal deletes every row of the pair and
+  # lowers the counter by what was deleted, so a duplicate left by two
+  # simultaneous clicks can still be removed. The post row is locked first,
+  # which queues those two clicks behind each other.
   defp do_like_post(post_uuid, user_uuid) do
     repo().transaction(fn ->
-      # Remove existing dislike if present (mutual exclusion)
-      case repo().get_by(PostDislike, post_uuid: post_uuid, user_uuid: user_uuid) do
-        nil ->
-          :ok
+      lock_post(post_uuid)
 
-        dislike ->
-          {:ok, _} = repo().delete(dislike)
-          decrement_dislike_count(%Post{uuid: post_uuid})
-      end
+      # Remove existing dislike if present (mutual exclusion)
+      remove_reactions(PostDislike, :dislike_count, post_uuid, user_uuid)
+
+      if reaction_exists?(PostLike, post_uuid, user_uuid), do: repo().rollback(:already_liked)
 
       case %PostLike{}
            |> PostLike.changeset(%{
@@ -1147,16 +1175,54 @@ defmodule PhoenixKitPosts do
 
   defp do_unlike_post(post_uuid, user_uuid) do
     repo().transaction(fn ->
-      case repo().get_by(PostLike, post_uuid: post_uuid, user_uuid: user_uuid) do
-        nil ->
-          repo().rollback(:not_found)
+      lock_post(post_uuid)
 
-        like ->
-          {:ok, _} = repo().delete(like)
-          decrement_like_count(%Post{uuid: post_uuid})
-          like
+      case remove_reactions(PostLike, :like_count, post_uuid, user_uuid) do
+        [] -> repo().rollback(:not_found)
+        [like | _] -> like
       end
     end)
+  end
+
+  defp lock_post(post_uuid) do
+    repo().one(from(p in Post, where: p.uuid == ^post_uuid, select: p.uuid, lock: "FOR UPDATE"))
+  end
+
+  defp reaction_exists?(schema, post_uuid, user_uuid) do
+    repo().exists?(
+      from(r in schema, where: r.post_uuid == ^post_uuid and r.user_uuid == ^user_uuid)
+    )
+  end
+
+  # Deletes every row of the pair and lowers the post's counter by the number
+  # deleted, never below zero. Returns the deleted rows.
+  defp remove_reactions(schema, counter, post_uuid, user_uuid) do
+    {count, removed} =
+      from(r in schema,
+        where: r.post_uuid == ^post_uuid and r.user_uuid == ^user_uuid,
+        select: r
+      )
+      |> repo().delete_all()
+
+    if count > 0, do: lower_counter(counter, post_uuid, count)
+
+    removed
+  end
+
+  defp lower_counter(:like_count, post_uuid, by) do
+    from(p in Post,
+      where: p.uuid == ^post_uuid,
+      update: [set: [like_count: fragment("GREATEST(? - ?, 0)", p.like_count, ^by)]]
+    )
+    |> repo().update_all([])
+  end
+
+  defp lower_counter(:dislike_count, post_uuid, by) do
+    from(p in Post,
+      where: p.uuid == ^post_uuid,
+      update: [set: [dislike_count: fragment("GREATEST(? - ?, 0)", p.dislike_count, ^by)]]
+    )
+    |> repo().update_all([])
   end
 
   @doc """
@@ -1200,15 +1266,13 @@ defmodule PhoenixKitPosts do
 
   defp do_dislike_post(post_uuid, user_uuid) do
     repo().transaction(fn ->
-      # Remove existing like if present (mutual exclusion)
-      case repo().get_by(PostLike, post_uuid: post_uuid, user_uuid: user_uuid) do
-        nil ->
-          :ok
+      lock_post(post_uuid)
 
-        like ->
-          {:ok, _} = repo().delete(like)
-          decrement_like_count(%Post{uuid: post_uuid})
-      end
+      # Remove existing like if present (mutual exclusion)
+      remove_reactions(PostLike, :like_count, post_uuid, user_uuid)
+
+      if reaction_exists?(PostDislike, post_uuid, user_uuid),
+        do: repo().rollback(:already_disliked)
 
       case %PostDislike{}
            |> PostDislike.changeset(%{
@@ -1239,14 +1303,11 @@ defmodule PhoenixKitPosts do
 
   defp do_undislike_post(post_uuid, user_uuid) do
     repo().transaction(fn ->
-      case repo().get_by(PostDislike, post_uuid: post_uuid, user_uuid: user_uuid) do
-        nil ->
-          repo().rollback(:not_found)
+      lock_post(post_uuid)
 
-        dislike ->
-          {:ok, _} = repo().delete(dislike)
-          decrement_dislike_count(%Post{uuid: post_uuid})
-          dislike
+      case remove_reactions(PostDislike, :dislike_count, post_uuid, user_uuid) do
+        [] -> repo().rollback(:not_found)
+        [dislike | _] -> dislike
       end
     end)
   end
@@ -1326,11 +1387,19 @@ defmodule PhoenixKitPosts do
   """
   def find_or_create_tag(name) when is_binary(name) do
     changeset = PostTag.changeset(%PostTag{}, %{name: name})
-    slug = Ecto.Changeset.get_field(changeset, :slug)
 
-    case repo().get_by(PostTag, slug: slug) do
-      nil -> repo().insert(changeset)
-      tag -> {:ok, tag}
+    # A name with nothing to make a slug from ("!!!", "___") leaves the slug
+    # nil, and `get_by/2` raises on a nil value: the changeset already says
+    # why the name is refused, so it is returned before the lookup.
+    case Ecto.Changeset.get_field(changeset, :slug) do
+      slug when is_binary(slug) and slug != "" ->
+        case repo().get_by(PostTag, slug: slug) do
+          nil -> repo().insert(changeset)
+          tag -> {:ok, tag}
+        end
+
+      _ ->
+        {:error, %{changeset | action: :insert}}
     end
   end
 
@@ -1338,9 +1407,12 @@ defmodule PhoenixKitPosts do
   Parses hashtags from text.
 
   Extracts all hashtags (#word) from text and returns list of tag names.
+  A hashtag starts the text or follows whitespace, so the `#fragment` of a
+  URL and the `#Heading` of a `[[Page#Heading]]` wiki link are not tags, and
+  it may hold letters of any script, digits and underscores.
   """
   def parse_hashtags(text) when is_binary(text) do
-    ~r/#(\w+)/
+    ~r/(?:^|\s)#([\p{L}\p{N}_]+)/u
     |> Regex.scan(text, capture: :all_but_first)
     |> List.flatten()
     |> Enum.uniq()
@@ -1363,16 +1435,19 @@ defmodule PhoenixKitPosts do
         end)
         |> Enum.reject(&is_nil/1)
 
-      Enum.each(tags, fn tag ->
-        case %PostTagAssignment{}
-             |> PostTagAssignment.changeset(%{post_uuid: post_uuid, tag_uuid: tag.uuid})
-             |> repo().insert(on_conflict: :nothing) do
-          {:ok, %{uuid: nil}} ->
-            # on_conflict: :nothing returns a struct with nil PK — assignment already existed
-            :ok
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-          {:ok, _assignment} ->
-            # New assignment — increment tag usage
+      # Two names can find the same tag ("Elixir" and "elixir" share a slug).
+      tags
+      |> Enum.uniq_by(& &1.uuid)
+      |> Enum.each(fn tag ->
+        row = %{post_uuid: post_uuid, tag_uuid: tag.uuid, inserted_at: now, updated_at: now}
+
+        # The count of inserted rows is the only thing that tells a new
+        # assignment from one that was already there: the schema has no
+        # primary key of its own to come back nil on a conflict.
+        case repo().insert_all(PostTagAssignment, [row], on_conflict: :nothing) do
+          {1, _} ->
             from(t in PostTag, where: t.uuid == ^tag.uuid)
             |> repo().update_all(inc: [usage_count: 1])
 
@@ -1380,6 +1455,51 @@ defmodule PhoenixKitPosts do
             :ok
         end
       end)
+
+      tags
+    end)
+  end
+
+  @doc """
+  The tag names of `names` that make a tag, one per tag: two names sharing
+  a slug ("Elixir", "elixir") are one tag, the first spelling kept. Names
+  with nothing to make a slug from ("!!!") are dropped. Order is kept.
+  """
+  def normalize_tag_names(names) when is_list(names) do
+    names
+    |> Enum.filter(&is_binary/1)
+    |> Enum.map(&String.trim/1)
+    |> Enum.map(fn name -> {tag_slug(name), name} end)
+    |> Enum.filter(fn {slug, _name} -> is_binary(slug) and slug != "" end)
+    |> Enum.uniq_by(fn {slug, _name} -> slug end)
+    |> Enum.map(fn {_slug, name} -> name end)
+  end
+
+  defp tag_slug(name) do
+    %PostTag{}
+    |> PostTag.changeset(%{name: name})
+    |> Ecto.Changeset.get_field(:slug)
+  end
+
+  @doc """
+  Makes `tag_names` the post's whole tag set: tags missing from the post are
+  added (created when new), tags the post carries that are not in the set
+  are removed, and usage counters follow both. An empty list removes every
+  tag. Names are normalized first (`normalize_tag_names/1`).
+
+  Returns `{:ok, tags}` with the post's tags afterwards.
+  """
+  def set_post_tags(%Post{uuid: post_uuid} = post, tag_names) when is_list(tag_names) do
+    names = normalize_tag_names(tag_names)
+
+    repo().transaction(fn ->
+      {:ok, tags} = add_tags_to_post(post, names)
+      keep = MapSet.new(tags, & &1.uuid)
+
+      from(ta in PostTagAssignment, where: ta.post_uuid == ^post_uuid, select: ta.tag_uuid)
+      |> repo().all()
+      |> Enum.reject(&MapSet.member?(keep, &1))
+      |> Enum.each(&remove_tag_from_post(post_uuid, &1))
 
       tags
     end)
@@ -1414,6 +1534,41 @@ defmodule PhoenixKitPosts do
     |> repo().all()
   end
 
+  @doc """
+  Lists the tags carried by at least one post, ordered by name. With
+  `visible_to:` (as in `list_posts/1`) only posts that viewer may see
+  count, so a tag used only on someone else's draft is not listed.
+
+  `limit:` keeps the most used tags (by `usage_count`), still returned by
+  name; `uuids:` restricts the list to those tags (values that are not a
+  uuid are ignored).
+  """
+  def list_tags(opts \\ []) do
+    tagged =
+      from(p in Post,
+        join: ta in PostTagAssignment,
+        on: ta.post_uuid == p.uuid,
+        select: ta.tag_uuid
+      )
+      |> maybe_filter_visible_to(Keyword.get(opts, :visible_to, :all))
+
+    from(t in PostTag,
+      where: t.uuid in subquery(tagged),
+      order_by: [desc: t.usage_count, asc: t.name]
+    )
+    |> maybe_only_tags(Keyword.get(opts, :uuids))
+    |> maybe_limit(Keyword.get(opts, :limit))
+    |> repo().all()
+    |> Enum.sort_by(& &1.name)
+  end
+
+  defp maybe_only_tags(query, uuids) when is_list(uuids) do
+    valid = for uuid <- uuids, {:ok, cast} <- [Ecto.UUID.cast(uuid)], do: cast
+    where(query, [t], t.uuid in ^valid)
+  end
+
+  defp maybe_only_tags(query, _uuids), do: query
+
   # ============================================================================
   # Group Operations
   # ============================================================================
@@ -1440,19 +1595,62 @@ defmodule PhoenixKitPosts do
   end
 
   @doc """
-  Updates a group.
+  Updates a group and logs `group.updated`.
+
+  The actor is the `:actor_uuid` option when the caller passes one (the
+  admin LiveViews pass `PhoenixKitWeb.Actor.opts/1`), else the group's owner,
+  so a `posts.manage_all` holder renaming someone else's board, or turning it
+  public, is named in the feed.
   """
-  def update_group(%PostGroup{} = group, attrs) do
-    group
-    |> PostGroup.changeset(attrs)
-    |> repo().update()
+  def update_group(%PostGroup{} = group, attrs, opts \\ []) do
+    result =
+      group
+      |> PostGroup.changeset(attrs)
+      |> repo().update()
+
+    with {:ok, updated} <- result do
+      PhoenixKit.Activity.log(
+        "posts",
+        "group.updated",
+        actor_opts(group, opts) ++
+          [
+            mode: "auto",
+            resource_type: "post_group",
+            resource_uuid: updated.uuid,
+            metadata: %{"actor_role" => "user", "name" => updated.name}
+          ]
+      )
+    end
+
+    result
   end
 
   @doc """
-  Deletes a group.
+  Deletes a group and logs `group.deleted`. The posts in it are not deleted.
+
+  The actor is the `:actor_uuid` option when the caller passes one (the
+  admin LiveViews pass `PhoenixKitWeb.Actor.opts/1`), else the group's owner,
+  so a `posts.manage_all` holder deleting someone else's board is named in
+  the feed.
   """
-  def delete_group(%PostGroup{} = group) do
-    repo().delete(group)
+  def delete_group(%PostGroup{} = group, opts \\ []) do
+    result = repo().delete(group)
+
+    with {:ok, deleted} <- result do
+      PhoenixKit.Activity.log(
+        "posts",
+        "group.deleted",
+        actor_opts(group, opts) ++
+          [
+            mode: "auto",
+            resource_type: "post_group",
+            resource_uuid: deleted.uuid,
+            metadata: %{"actor_role" => "user", "name" => deleted.name}
+          ]
+      )
+    end
+
+    result
   end
 
   @doc """
@@ -1563,7 +1761,7 @@ defmodule PhoenixKitPosts do
   Lists user's groups.
 
   Options: `:search` (text in the name or the description; blank means no
-  search) and `:preload`.
+  search), `:limit` (a positive integer; no limit when absent) and `:preload`.
   """
   def list_user_groups(user_uuid, opts \\ [])
 
@@ -1576,6 +1774,7 @@ defmodule PhoenixKitPosts do
 
     from(g in PostGroup, where: g.user_uuid == ^user_uuid, order_by: [asc: g.position])
     |> maybe_search_groups(Keyword.get(opts, :search))
+    |> maybe_limit(Keyword.get(opts, :limit))
     |> repo().all()
     |> repo().preload(preloads)
   end
@@ -1583,15 +1782,36 @@ defmodule PhoenixKitPosts do
   @doc """
   Lists groups ordered by name: every group, or with `visible_to: user_uuid`
   only that user's own groups and public ones (`is_public`). A nil uuid keeps
-  public groups only.
+  public groups only. Also takes `:search` (as `list_user_groups/2`),
+  `:limit` (a positive integer; no limit when absent) and `:preload`.
   """
   def list_groups(opts \\ []) do
     preloads = Keyword.get(opts, :preload, [])
 
-    from(g in PostGroup, order_by: [asc: g.name])
+    from(g in PostGroup, order_by: [asc: g.name, asc: g.uuid])
     |> maybe_groups_visible_to(Keyword.get(opts, :visible_to, :all))
+    |> maybe_search_groups(Keyword.get(opts, :search))
+    |> maybe_limit(Keyword.get(opts, :limit))
     |> repo().all()
     |> repo().preload(preloads)
+  end
+
+  @doc """
+  Counts the posts in each of `group_uuids`, as `%{group_uuid => count}`
+  (a group with none is absent). With `visible_to:` (as in `list_posts/1`)
+  only the posts that viewer may see are counted.
+  """
+  def count_posts_by_group(group_uuids, opts \\ []) when is_list(group_uuids) do
+    from(p in Post,
+      join: ga in PostGroupAssignment,
+      on: ga.post_uuid == p.uuid,
+      where: ga.group_uuid in ^group_uuids,
+      group_by: ga.group_uuid,
+      select: {ga.group_uuid, count(p.uuid)}
+    )
+    |> maybe_filter_visible_to(Keyword.get(opts, :visible_to, :all))
+    |> repo().all()
+    |> Map.new()
   end
 
   @doc """
@@ -1851,6 +2071,16 @@ defmodule PhoenixKitPosts do
     where(query, [p], p.uuid in subquery(in_group))
   end
 
+  defp maybe_filter_by_tag(query, nil), do: query
+
+  # A subquery, as for the group filter.
+  defp maybe_filter_by_tag(query, tag_uuid) do
+    tagged =
+      from(ta in PostTagAssignment, where: ta.tag_uuid == ^tag_uuid, select: ta.post_uuid)
+
+    where(query, [p], p.uuid in subquery(tagged))
+  end
+
   defp maybe_search(query, nil), do: query
 
   defp maybe_search(query, search_term) do
@@ -1880,6 +2110,9 @@ defmodule PhoenixKitPosts do
         )
     end
   end
+
+  defp maybe_limit(query, limit) when is_integer(limit) and limit > 0, do: limit(query, ^limit)
+  defp maybe_limit(query, _limit), do: query
 
   # Forms send string keys, code calls with atoms, and `cast/3` raises on a map
   # that mixes the two — so the keys become strings before the owner joins them.
@@ -1920,12 +2153,13 @@ defmodule PhoenixKitPosts do
     :ok
   end
 
-  # Actor for owner-context actions (publish/delete): an explicit `:actor_uuid`
-  # from the caller, else the post's author. `PhoenixKitWeb.Actor.opts/1` also
+  # Actor for owner-context actions (publish/delete, a post or a group): an
+  # explicit `:actor_uuid` from the caller, else the post's author or the
+  # group's owner. `PhoenixKitWeb.Actor.opts/1` also
   # says who is really behind the session — acting for an organization, or signed
   # in as this user — and those travel with it, or the feed would put an
   # administrator's delete in the name of the user they signed in as.
-  defp actor_opts(%Post{user_uuid: owner}, opts) do
+  defp actor_opts(%{user_uuid: owner}, opts) do
     opts
     |> Keyword.take([:actor_uuid, :acting_user_uuid, :impersonated_by_uuid])
     |> Keyword.put_new(:actor_uuid, owner)

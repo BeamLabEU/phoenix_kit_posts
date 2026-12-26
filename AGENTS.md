@@ -131,6 +131,9 @@ Repo-local aliases:
   (`mix gettext.extract && mix gettext.merge priv/gettext`); `en` is
   intentionally all-empty (fallback to the msgid). No catalog-data strings
   need `*_noop` anchors today.
+- Dates on the pages go through `PhoenixKitPosts.Web.Dates` (core's
+  translated month names and `"%{month} %{day}, %{year}"` entry, site time
+  zone), never `Calendar.strftime/2`, whose month names are always English.
 - JS hooks: one bundle, `priv/static/assets/phoenix_kit_posts.js`, assigning
   `window.PhoenixKitPostsHooks` and declared by `js_sources/0` (`@impl` is
   fine — the core floor declares the callback). It holds
@@ -152,7 +155,9 @@ Repo-local aliases:
   entries with `module: "posts"`, `mode: "auto"`, `resource_type: "post"`,
   `resource_uuid`, and metadata `%{"actor_role" => "user", "title" => title}`.
   Actions are `post.created`, `post.published`, `post.deleted`, `post.liked` (updates are
-  not logged). The actor is the creator for `created`; for `published` and
+  not logged), plus `group.updated` and `group.deleted` (`update_group/3`,
+  `delete_group/2`; `resource_type: "post_group"`, metadata `name`; actor
+  rule as for a post's delete, the group's owner being the fallback). The actor is the creator for `created`; for `published` and
   `deleted` it is the `:actor_uuid` option when the caller passes one (the
   admin LiveViews pass `PhoenixKitWeb.Actor.opts/1`), else the post's author;
   that helper's `:acting_user_uuid` / `:impersonated_by_uuid` are passed on to
@@ -160,7 +165,41 @@ Repo-local aliases:
   Core's log never raises, so logging can never fail the post operation. Metadata carries the title and nothing else
   about the user.
 - Soft delete: none. `delete_post/2` is a hard delete; the FK cascades remove
-  media, likes, assignments and mentions.
+  media, likes, assignments and mentions. In the same transaction it cancels
+  the post's pending `ScheduledJobs` rows and lowers `usage_count` /
+  `post_count` of the tags and groups the post was in (the cascade does not).
+  `ScheduledPostHandler` answers `:ok` for a post that is gone.
+- Counters move only with a row. `add_tags_to_post/2` raises `usage_count`
+  only when `insert_all(..., on_conflict: :nothing)` inserted the assignment
+  (the join schema has no key of its own to come back nil). Likes and
+  dislikes have no `(post_uuid, user_uuid)` index yet (Phase 1), so
+  `like_post/2` / `dislike_post/2` lock the post row, refuse a reaction that
+  is already there (`{:error, :already_liked}` / `:already_disliked`), and
+  removal deletes every row of the pair and lowers the counter by the number
+  deleted. Never `get_by` on the pair: it raises on a duplicate.
+- Hashtags (`parse_hashtags/1`) start the text or follow whitespace and hold
+  letters of any script, digits and underscores, so a URL fragment and a
+  `[[Page#Heading]]` wiki link are not tags.
+- Publishing from any page goes through `publish_post/2`: the list's buttons,
+  the details page's status buttons and the editor's Status select (which
+  saves the other fields first; a new post is created as a draft and then
+  published or scheduled). A scheduled post is unscheduled first. A new post
+  that cannot be scheduled stays a draft and the editor says so in a warning
+  flash on the post's edit page.
+- The editor's Groups card is reconciled at save (`Web.Edit.sync_groups/3`):
+  only the groups the form offered are added or removed, each re-checked
+  with `Access.can_add_to_group?/2`; no `group_ids` in the params means no
+  card, so nothing changes.
+- With `posts_seo_auto_slug` on, `Web.Edit` drops `slug` from the params and
+  `Post.changeset/2` decides (unique from the title for a new post, unchanged
+  for an existing one). The LiveViews never slugify. A title or group name
+  with nothing to slug is a changeset error on `slug`.
+- A refused save names its reason in the flash (`Web.FormErrors.with_reason/2`:
+  the changeset's first error, field label and message translated).
+- `Web.Settings` refuses a numeric setting that is not a whole number in the
+  range its input advertises (`@integer_ranges`) and then writes nothing;
+  the list and the editor read numeric settings with
+  `Settings.get_integer_setting/2`, never `String.to_integer/1`.
 - Statuses are strings: `draft` (default), `public`, `unlisted`, `scheduled`.
   Types: `post`, `snippet`, `repost` (a repost carries `repost_url`).
 - Publishing is a single-statement compare-and-swap. `publish_post/2` updates
@@ -252,19 +291,26 @@ Repo-local aliases:
   `public`/`unlisted`) needs `posts.view_all` (or `manage_all`); an author's
   email shows only to the author or a `posts.view_all` holder; the admin
   list filters with `Access.list_opts/1` (`list_posts/1`'s `:visible_to`).
-  Groups (boards) follow the same split, with one deliberately narrower
-  rule: the posts list's Group dropdown and `?group=` filter see the
-  viewer's own boards and public ones (`Access.group_list_opts/1`,
+  Groups (boards) follow the same split: the posts list's Group dropdown
+  and `?group=` filter see the viewer's own boards and public ones (`Access.group_list_opts/1`,
   `list_groups/1`'s `:visible_to`; `Web.Posts.drop_unknown_group_filter/1`
   drops any other `?group=` value back to all posts, so the filter never
-  reveals what a hidden board holds), while the Groups page (`Web.Groups`)
-  lists only the viewer's own boards (`list_user_groups/2`) and its edit
-  and delete check ownership by `user_uuid` equality — no `posts.manage_all`
-  override, unlike posts. Posts go only into the viewer's own boards unless
+  reveals what a hidden board holds). The Groups page (`Web.Groups`) opens
+  on that same set (`?show=all`, the default) and lists only the viewer's
+  own boards with `?show=mine` (`list_user_groups/2`); a board's post count
+  covers only the posts the viewer may see (`count_posts_by_group/2` with
+  `Access.list_opts/1`). Editing or deleting a board needs its ownership or
+  `posts.manage_all`, as for a post (`Access.can_manage_group?/2`: the
+  page's buttons, `Web.Groups`' `delete_group` and `Web.GroupEdit`'s load
+  and save); editing never changes the owner. The list's Tag filter
+  (`?tag=`) works the same way: it offers only the tags on posts the viewer
+  may see (`list_tags/1`), and `Web.Posts.drop_unknown_tag_filter/1` drops
+  any other value. Posts go only into the viewer's own boards unless
   they hold `posts.manage_all` (`Access.can_add_to_group?/2`, checked in
   `bulk_add_to_group`).
-  The form never sets the owner: `Web.Edit` and `Web.GroupEdit` drop
-  `user_uuid` from the params, which both changesets cast.
+  The form never sets the owner: `Web.Edit` drops `user_uuid` from the
+  params, and `Web.GroupEdit` passes on only its own fields (the group
+  changeset also casts `post_count`, `position` and `cover_image_uuid`).
   Every write `handle_event` re-checks — hidden buttons are not the guard —
   and checks use `Scope.can?/2`, never role names or raw key membership.
 - `Web.Settings` needs `posts.settings` at mount and on `save` /
@@ -286,9 +332,12 @@ Repo-local aliases:
 - `css_sources/0` returns `[:phoenix_kit_posts]` (an atom list, the OTP app
   name), so the host's Tailwind picks up this module's templates. Without it
   classes unique to these templates are purged.
-- Dialyzer runs with `list_unused_filters: true`; `.dialyzer_ignore.exs` is
-  intentionally empty. An entry covering a not-yet-released core API is
-  removed the moment the floor moves to the release that adds it.
+- Dialyzer runs with `list_unused_filters: true`; `.dialyzer_ignore.exs`
+  holds one entry, the Gettext/Expo `call_without_opaque` false positive at
+  `gettext.ex:1` that every backend with a plural entry gets (the same skip
+  as the other `phoenix_kit_*` packages). Any other entry covering a
+  not-yet-released core API is removed the moment the floor moves to the
+  release that adds it.
 
 ### Landmines
 
@@ -371,7 +420,7 @@ test/support/                             # Test.Repo, DataCase (fixtures + asse
 Key context areas in `PhoenixKitPosts`: CRUD (`create_post/2` requires an
 existing user, `update_post/2`, `delete_post/2`, `get_post/2`, `get_post!/2`,
 `get_post_by_slug/2`, `resolve_wiki_targets/2`, `list_posts/1` with `:user_uuid` / `:status` / `:type` /
-`:group_uuid` / `:search` / `:page` + `:per_page` / `:preload`, `count_posts/1`,
+`:group_uuid` / `:tag_uuid` / `:search` / `:page` + `:per_page` / `:preload`, `count_posts/1`,
 `list_public_posts/1`); publishing (`publish_post/2`, `schedule_post/4`,
 `unschedule_post/1`, `draft_post/1`, `process_scheduled_posts/0`); counter
 caches (`increment_*`/`decrement_*` for like, dislike, comment; `view`);
@@ -412,7 +461,7 @@ Sub-permissions, enforced in the module by `PhoenixKitPosts.Access`:
 
 | Key | Allows |
 |-----|--------|
-| `posts.manage_all` | Edit, delete, publish and unpublish other users' posts |
+| `posts.manage_all` | Edit, delete, publish and unpublish other users' posts; edit and delete their groups |
 | `posts.view_all` | See other users' drafts/unpublished posts and every author's email |
 | `posts.settings` | Open and save the settings page |
 
@@ -435,16 +484,13 @@ key needs its own entry in `@sub_key_backfills`.
 | `posts_likes_enabled` | boolean | true | Enable/disable like system |
 | `posts_allow_scheduling` | boolean | true | Allow scheduled publishing |
 | `posts_allow_groups` | boolean | true | Allow post groups/boards |
-| `posts_allow_reposts` | boolean | true | Allow reposting |
 | `posts_seo_auto_slug` | boolean | true | Auto-generate URL slugs |
 | `posts_show_view_count` | boolean | true | Show view counts publicly |
-| `posts_require_approval` | boolean | false | Require admin approval |
 | `posts_max_media` | integer | 10 | Max media attachments per post |
 | `posts_max_title_length` | integer | 255 | Max title character length |
-| `posts_max_subtitle_length` | integer | 500 | Max subtitle character length (clamped to the `varchar(255)` column by `Web.Edit`) |
-| `posts_max_content_length` | integer | 50000 | Max content character length |
-| `posts_max_mentions` | integer | 10 | Max mentions per post |
-| `posts_max_tags` | integer | 20 | Max tags per post |
+| `posts_max_subtitle_length` | integer | 255 | Max subtitle character length (clamped to the `varchar(255)` column by `Web.Edit`) |
+| `posts_max_content_length` | integer | 50000 | Max content character length; the editor refuses a longer save |
+| `posts_max_tags` | integer | 20 | Max tags per post; the editor keeps the first N hashtags at save |
 
 Settings are read and written through `PhoenixKit.Settings` (`*_with_module`
 writers tag them with module `"posts"`).
@@ -539,11 +585,16 @@ There is deliberately no automated uninstall path; see README.md
   defect classes that produce no compile error and no runtime signal: every
   file calling `gettext/1` has the rebinding in its module (templates checked
   against their companion `.ex`); every `gettext("…")` literal in `lib/` is a
-  msgid in `default.pot` (the code-vs-catalogue diff — an empty-msgstr count
+  msgid in `default.pot`, `ngettext` and calls broken over two lines
+  included, and every `ngettext` plural a `msgid_plural` (the code-vs-catalogue diff — an empty-msgstr count
   cannot see a msgid that went to the wrong backend); `js_sources/0` points at
   a bundle that really is in `priv/` under a `PhoenixKitPosts*` global; and
   every `phx-hook="PhoenixKitPosts…"` in a template names a hook the bundle
   defines. All four fail when broken — verified by breaking them.
+  Beside them, two catalogue guards: no template (`.html.heex` or a `~H`
+  block) carries bare English text, beside an interpolation or alone, or a
+  literal `title`/`placeholder`/`label`/`data-confirm`/… attribute (`<code>`
+  examples excepted), and every `et`/`ru` message is translated, none fuzzy.
 - `test/integration/migrations_shape_identity_test.exs` is the only check that
   runs the module chain against a real database rather than against core's
   `ExpectedSchema` manifest: it builds core's whole chain into one schema and
@@ -664,14 +715,6 @@ same table.
 
 ## TODOs
 
-- Translate the `et`/`ru` msgstrs for the six msgids the 2026-09-08 extract
-  added (the `Web.Posts` row actions and `Web.Edit`'s generic save error).
-  They are empty on purpose — English beats an invented translation — so
-  those strings still render English. Trigger: a translator pass.
-- Most user-facing copy in `Web.Posts`, `Web.Edit`, `Web.Details`,
-  `Web.Groups` and `Web.GroupEdit` is still bare literals, not `gettext/1`
-  calls; the backends are now bound correctly, but only 6 strings outside
-  `Web.Settings` are extractable. Trigger: an i18n pass on the admin pages.
 - Drop or repurpose the legacy comment schemas (`PostComment`, `CommentLike`,
   `CommentDislike`) and `PostView`. Trigger: a core migration that retires
   the tables; until then leave the schemas so `Post` still compiles.

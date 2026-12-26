@@ -231,6 +231,10 @@ defmodule PhoenixKitPosts.Post do
     |> validate_time_zone()
     |> validate_scheduled_at()
     |> maybe_generate_slug()
+    # A title with nothing to make a slug from ("???", an emoji) leaves the
+    # slug nil; the column is NOT NULL, so that is a form error here rather
+    # than a raised 23502 at insert.
+    |> validate_required([:slug])
     |> unique_constraint(:slug)
     |> foreign_key_constraint(:user_uuid)
   end

@@ -24,7 +24,8 @@ defmodule PhoenixKitPosts.ScheduledPostHandler do
 
   ## Error Cases
 
-  - Post not found: Returns `{:error, :not_found}`
+  - Post not found: Returns `:ok` (the post was deleted; a retry cannot
+    bring it back, and `delete_post/2` cancels the job in the first place)
   - Post already published: Still calls publish_post (idempotent)
   - Database error: Returns `{:error, changeset}`
   """
@@ -45,8 +46,10 @@ defmodule PhoenixKitPosts.ScheduledPostHandler do
 
     case PhoenixKitPosts.get_post(post_uuid) do
       nil ->
-        Logger.warning("ScheduledPostHandler: Post #{inspect(post_uuid)} not found")
-        {:error, :not_found}
+        # Nothing to publish and nothing a retry could change: an error here
+        # would only be retried up to the job's attempt limit and end failed.
+        Logger.warning("ScheduledPostHandler: Post #{inspect(post_uuid)} not found, skipping")
+        :ok
 
       post ->
         Logger.debug(

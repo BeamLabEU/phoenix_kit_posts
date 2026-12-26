@@ -12,6 +12,9 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
   - **Slug Management**: Auto-generate or manually set URL-friendly slugs
   - **Visibility Control**: Public or private group settings
   - **Validation**: Ensure slug uniqueness within user's groups
+  - **Access**: an existing group is edited by its owner or a holder of
+    `posts.manage_all` (`Access.can_manage_group?/2`), checked when the form
+    loads and again on every save. Editing never changes the owner.
 
   ## Route
 
@@ -32,7 +35,13 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
 
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
-  alias PhoenixKit.Utils.Slug
+  alias PhoenixKitPosts.Access
+  alias PhoenixKitPosts.Web.Dates
+  alias PhoenixKitPosts.Web.FormErrors
+  alias PhoenixKitWeb.Actor
+
+  # What the form offers; a save passes on nothing else.
+  @form_fields ~w(name slug description visibility)
 
   @impl true
   def mount(_params, _session, socket) do
@@ -49,13 +58,14 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
         |> assign(:project_title, Settings.get_project_title())
         |> assign(:current_user, socket.assigns[:phoenix_kit_current_user])
         |> assign(:group, nil)
+        |> assign(:own_group, true)
         |> assign(:form, nil)
 
       {:ok, socket}
     else
       {:ok,
        socket
-       |> put_flash(:error, "Groups feature is not enabled")
+       |> put_flash(:error, gettext("Groups feature is not enabled"))
        |> push_navigate(to: Routes.path("/admin/posts"))}
     end
   end
@@ -108,6 +118,7 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
     |> assign(:page_crumbs, [groups_crumb()])
     |> assign(:project_title, project_title)
     |> assign(:group, %{uuid: nil, user_uuid: current_user.uuid})
+    |> assign(:own_group, true)
     |> assign(:form, form)
     |> assign(:current_user, current_user)
   end
@@ -116,7 +127,7 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
     case PhoenixKitPosts.get_group(group_uuid) do
       nil ->
         socket
-        |> put_flash(:error, "Group not found")
+        |> put_flash(:error, gettext("Group not found"))
         |> push_navigate(to: Routes.path("/admin/posts/groups"))
 
       group ->
@@ -125,7 +136,7 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
   end
 
   defp load_existing_group(socket, group, current_user, project_title) do
-    if group.user_uuid == current_user.uuid do
+    if Access.can_manage_group?(socket.assigns[:phoenix_kit_current_scope], group) do
       form_data = %{
         "name" => group.name || "",
         "description" => group.description || "",
@@ -139,19 +150,24 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
       |> assign_edit_titles(group)
       |> assign(:project_title, project_title)
       |> assign(:group, group)
+      # A `posts.manage_all` holder may be on someone else's group, where the
+      # form's "you" and "your groups" would name the wrong person.
+      |> assign(:own_group, group.user_uuid == current_user.uuid)
       |> assign(:form, form)
       |> assign(:current_user, current_user)
     else
       socket
-      |> put_flash(:error, "You don't have permission to edit this group")
+      |> put_flash(:error, gettext("You don't have permission to edit this group"))
       |> push_navigate(to: Routes.path("/admin/posts/groups"))
     end
   end
 
   @impl true
   def handle_event("validate", %{"post_group" => group_params}, socket) do
-    # Auto-generate slug from name if slug is empty
-    group_params = maybe_generate_slug(group_params)
+    # No slug is made here. This runs on every keystroke in the name, and a
+    # slug filled in from the first one ("t" for "Travel Photos") was then
+    # non-empty and never made again. An empty slug is filled in at save, by
+    # `PostGroup.changeset/2`, from the whole name.
     form = Component.to_form(group_params, as: :post_group)
 
     {:noreply, assign(socket, :form, form)}
@@ -159,28 +175,30 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
 
   @impl true
   def handle_event("save", %{"post_group" => group_params}, socket) do
-    # Auto-generate slug from name if slug is empty
-    group_params = maybe_generate_slug(group_params)
-
     # The schema stores visibility as a boolean. The form's own "visibility"
     # stays in the params: the changeset does not cast it, and a refused save
     # re-renders the form from them — without it the select falls back to its
     # first option, so a group meant to be private would be saved public.
     #
-    # The owner is the server's to say, never the form's: `PostGroup.changeset/2`
-    # casts `user_uuid`, so a crafted save could hand the group to another user.
+    # Only the form's own fields go on: `PostGroup.changeset/2` also casts
+    # `user_uuid`, `post_count`, `position` and `cover_image_uuid`, so a
+    # crafted save could hand the group to another user or rewrite its
+    # counter, its place in the owner's list or its cover.
     group_params =
       group_params
+      |> Map.take(@form_fields)
       |> Map.put("is_public", Map.get(group_params, "visibility") == "public")
-      |> Map.delete("user_uuid")
 
     # Re-checked here and not only when the form loaded: every write event
-    # re-checks. Groups are own-only — no `posts.manage_all` override, the
-    # same rule the load-time check and `Web.Groups`' delete apply.
+    # re-checks. The owner or a `posts.manage_all` holder, the same rule the
+    # load-time check and `Web.Groups`' delete apply. A new group (no uuid
+    # yet) is always the viewer's own: `save_group/3` creates it in their name.
     group = socket.assigns.group
 
-    if Map.get(group, :user_uuid) != socket.assigns.current_user.uuid do
-      {:noreply, put_flash(socket, :error, "You don't have permission to edit this group")}
+    if Map.get(group, :uuid) &&
+         !Access.can_manage_group?(socket.assigns[:phoenix_kit_current_scope], group) do
+      {:noreply,
+       put_flash(socket, :error, gettext("You don't have permission to edit this group"))}
     else
       save_group(
         socket,
@@ -203,48 +221,31 @@ defmodule PhoenixKitPosts.Web.GroupEdit do
       {:ok, _group} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Group created successfully")
+         |> put_flash(:info, gettext("Group created successfully"))
          |> push_navigate(to: Routes.path("/admin/posts/groups"))}
 
-      {:error, _changeset} ->
+      {:error, reason} ->
         {:noreply,
          socket
-         |> put_flash(:error, "Failed to create group")
+         |> put_flash(:error, FormErrors.with_reason(gettext("Failed to create group"), reason))
          |> assign(:form, Component.to_form(group_params, as: :post_group))}
     end
   end
 
   defp save_group(socket, _group_uuid, group_params) do
     # Updating existing group
-    case PhoenixKitPosts.update_group(socket.assigns.group, group_params) do
+    case PhoenixKitPosts.update_group(socket.assigns.group, group_params, Actor.opts(socket)) do
       {:ok, _group} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Group updated successfully")
+         |> put_flash(:info, gettext("Group updated successfully"))
          |> push_navigate(to: Routes.path("/admin/posts/groups"))}
 
-      {:error, _changeset} ->
+      {:error, reason} ->
         {:noreply,
          socket
-         |> put_flash(:error, "Failed to update group")
+         |> put_flash(:error, FormErrors.with_reason(gettext("Failed to update group"), reason))
          |> assign(:form, Component.to_form(group_params, as: :post_group))}
-    end
-  end
-
-  defp maybe_generate_slug(group_params) do
-    slug = Map.get(group_params, "slug", "")
-    name = Map.get(group_params, "name", "")
-
-    if (slug == "" or is_nil(slug)) and name != "" do
-      # Generate slug from name
-      # Core's rule, not a local copy. The pipeline this replaced deleted every
-      # non-ASCII character, so a Cyrillic title produced an EMPTY slug — which
-      # the form then treated as "no slug yet" on every subsequent save.
-      generated_slug = Slug.slugify(name, transliterate: true)
-
-      Map.put(group_params, "slug", generated_slug)
-    else
-      group_params
     end
   end
 end
