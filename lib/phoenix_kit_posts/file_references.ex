@@ -42,6 +42,19 @@ defmodule PhoenixKitPosts.FileReferences do
            "NOT EXISTS (SELECT 1 FROM phoenix_kit_posts p WHERE p.metadata->>'featured_image_uuid' = ?::text)",
            f.uuid
          )
+       )},
+      # A file inserted into a post body is in the content only, as its signed
+      # URL (`/file/<uuid>/<variant>/<token>`, behind any prefix or locale),
+      # with no media row. A uuid holds no LIKE wildcard, so the pattern is
+      # exact. One scan of the posts per candidate file: the orphan check is
+      # an admin-started batch.
+      {"phoenix_kit_posts",
+       dynamic(
+         [f],
+         fragment(
+           "NOT EXISTS (SELECT 1 FROM phoenix_kit_posts p WHERE p.content LIKE '%/file/' || ?::text || '/%')",
+           f.uuid
+         )
        )}
     ]
   end
