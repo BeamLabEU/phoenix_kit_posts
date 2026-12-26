@@ -238,18 +238,22 @@
                 </label>
                 <div class="input-group">
                   <span class="bg-base-200 px-4 py-3">#</span>
+                  <%!-- Belongs to #tag-form (after the post form: forms do
+                       not nest), so Enter adds a tag and never submits the post. --%>
                   <input
                     type="text"
-                    id="tag-input"
+                    id={"tag-input-#{@tag_input_key}"}
+                    name="tag[name]"
+                    form="tag-form"
+                    value=""
+                    autocomplete="off"
                     placeholder={gettext("Enter tag and press Enter")}
                     class="input w-full"
-                    phx-keydown="add_tag"
-                    phx-key="Enter"
                   />
                 </div>
                 <label class="label">
-                  <span class="fieldset-label text-base-content/70">
-                    {gettext("Tags are automatically extracted from #hashtags in content")}
+                  <span class="fieldset-label text-base-content/70 whitespace-normal">
+                    {gettext("Tags are automatically extracted from #hashtags in content. A tag whose #hashtag is still in the content stays after saving: remove the hashtag too.")}
                   </span>
                 </label>
               </div>
@@ -423,6 +427,9 @@
         </div>
       </div>
     </.form>
+
+    <%!-- The Tags card's input submits here (`form="tag-form"`). --%>
+    <form id="tag-form" phx-submit="add_tag" class="hidden"></form>
   </div>
 
   <%!-- Media Selector Modal --%>

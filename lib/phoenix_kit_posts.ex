@@ -1461,6 +1461,51 @@ defmodule PhoenixKitPosts do
   end
 
   @doc """
+  The tag names of `names` that make a tag, one per tag: two names sharing
+  a slug ("Elixir", "elixir") are one tag, the first spelling kept. Names
+  with nothing to make a slug from ("!!!") are dropped. Order is kept.
+  """
+  def normalize_tag_names(names) when is_list(names) do
+    names
+    |> Enum.filter(&is_binary/1)
+    |> Enum.map(&String.trim/1)
+    |> Enum.map(fn name -> {tag_slug(name), name} end)
+    |> Enum.filter(fn {slug, _name} -> is_binary(slug) and slug != "" end)
+    |> Enum.uniq_by(fn {slug, _name} -> slug end)
+    |> Enum.map(fn {_slug, name} -> name end)
+  end
+
+  defp tag_slug(name) do
+    %PostTag{}
+    |> PostTag.changeset(%{name: name})
+    |> Ecto.Changeset.get_field(:slug)
+  end
+
+  @doc """
+  Makes `tag_names` the post's whole tag set: tags missing from the post are
+  added (created when new), tags the post carries that are not in the set
+  are removed, and usage counters follow both. An empty list removes every
+  tag. Names are normalized first (`normalize_tag_names/1`).
+
+  Returns `{:ok, tags}` with the post's tags afterwards.
+  """
+  def set_post_tags(%Post{uuid: post_uuid} = post, tag_names) when is_list(tag_names) do
+    names = normalize_tag_names(tag_names)
+
+    repo().transaction(fn ->
+      {:ok, tags} = add_tags_to_post(post, names)
+      keep = MapSet.new(tags, & &1.uuid)
+
+      from(ta in PostTagAssignment, where: ta.post_uuid == ^post_uuid, select: ta.tag_uuid)
+      |> repo().all()
+      |> Enum.reject(&MapSet.member?(keep, &1))
+      |> Enum.each(&remove_tag_from_post(post_uuid, &1))
+
+      tags
+    end)
+  end
+
+  @doc """
   Removes a tag from a post.
   """
   def remove_tag_from_post(post_uuid, tag_uuid) do

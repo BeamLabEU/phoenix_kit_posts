@@ -157,8 +157,15 @@ defmodule PhoenixKitPosts.Web.Edit do
     # so a crafted save could otherwise put the post in someone else's name.
     post_params = post_params |> Map.delete("user_uuid") |> Map.put("content", content)
 
-    # Parse tags from content if auto-tagging is enabled
-    tags = PhoenixKitPosts.parse_hashtags(content)
+    # The post's tag set: the Tags card's chips plus the hashtags in the
+    # content, one per tag (same slug = same tag), at most `posts_max_tags`
+    # (chips first, then hashtags in the order written). `save_post/5` makes
+    # it the post's whole set, so a removed chip is detached unless its
+    # hashtag is still in the content.
+    tags =
+      ((socket.assigns[:selected_tags] || []) ++ PhoenixKitPosts.parse_hashtags(content || ""))
+      |> PhoenixKitPosts.normalize_tag_names()
+      |> Enum.take(int_setting("posts_max_tags", 20))
 
     # Group membership is not a field of the post; `save_post/5` reconciles it.
     {group_ids, post_params} = Map.pop(post_params, "group_ids")
@@ -190,22 +197,24 @@ defmodule PhoenixKitPosts.Web.Edit do
   end
 
   @impl true
-  def handle_event("add_tag", %{"value" => tag_name}, socket) do
-    tag_name = String.trim(tag_name)
+  # The Tags card's own form (outside the post form, so Enter there adds a
+  # chip and never submits the post).
+  def handle_event("add_tag", %{"tag" => %{"name" => tag_name}}, socket)
+      when is_binary(tag_name) do
+    current_tags = socket.assigns.selected_tags
+    max_tags = int_setting("posts_max_tags", 20)
+    tags = PhoenixKitPosts.normalize_tag_names(current_tags ++ [tag_name])
 
-    if tag_name != "" do
-      current_tags = socket.assigns.selected_tags
-      max_tags = int_setting("posts_max_tags", 20)
+    socket =
+      if length(tags) > length(current_tags) and length(tags) <= max_tags,
+        do: assign(socket, :selected_tags, tags),
+        else: socket
 
-      if length(current_tags) < max_tags and tag_name not in current_tags do
-        {:noreply, assign(socket, :selected_tags, [tag_name | current_tags])}
-      else
-        {:noreply, socket}
-      end
-    else
-      {:noreply, socket}
-    end
+    # A new input id empties the box after each Enter.
+    {:noreply, update(socket, :tag_input_key, &((&1 || 0) + 1))}
   end
+
+  def handle_event("add_tag", _params, socket), do: {:noreply, socket}
 
   @impl true
   def handle_event("remove_tag", %{"tag" => tag_name}, socket) do
@@ -468,9 +477,8 @@ defmodule PhoenixKitPosts.Web.Edit do
         {:ok, post} ->
           {post, problem} = finish_new_post(socket, post, new_status, post_params)
 
-          # Handle tags
           if tags != [] do
-            PhoenixKitPosts.add_tags_to_post(post, tags)
+            PhoenixKitPosts.set_post_tags(post, tags)
           end
 
           sync_groups(socket, post, group_ids)
@@ -549,10 +557,8 @@ defmodule PhoenixKitPosts.Web.Edit do
 
     case result do
       {:ok, saved_post} ->
-        # Handle tags
-        if tags != [] do
-          PhoenixKitPosts.add_tags_to_post(saved_post, tags)
-        end
+        # The whole set, so tags no longer chosen are detached.
+        PhoenixKitPosts.set_post_tags(saved_post, tags)
 
         sync_groups(socket, saved_post, group_ids)
 
@@ -718,6 +724,7 @@ defmodule PhoenixKitPosts.Web.Edit do
     socket
     |> assign(:user_groups, user_groups)
     |> assign(:selected_tags, selected_tags)
+    |> assign(:tag_input_key, 0)
     |> assign(:selected_groups, selected_groups)
     |> assign(:max_media, max_media)
     |> assign(:max_title_length, max_title_length)
