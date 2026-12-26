@@ -179,15 +179,34 @@ defmodule PhoenixKitPosts.Web.Edit do
     # re-checks (PhoenixKitPosts.Access), so a socket holding a post this
     # user may not change cannot save it. A new post (no uuid) is created in
     # the server's name regardless.
-    if post_uuid &&
-         !Access.can_manage_post?(
-           socket.assigns[:phoenix_kit_current_scope],
-           socket.assigns.post
-         ) do
-      {:noreply,
-       put_flash(socket, :error, gettext("You don't have permission to edit this post"))}
-    else
-      save_post(socket, post_uuid, post_params, tags, group_ids)
+    max_content_length = int_setting("posts_max_content_length", 50_000)
+
+    cond do
+      post_uuid &&
+          !Access.can_manage_post?(
+            socket.assigns[:phoenix_kit_current_scope],
+            socket.assigns.post
+          ) ->
+        {:noreply,
+         put_flash(socket, :error, gettext("You don't have permission to edit this post"))}
+
+      # `posts_max_content_length` is a limit, not only the counter's
+      # denominator: a longer save is refused and the typed content kept.
+      String.length(content || "") > max_content_length ->
+        {:noreply,
+         socket
+         |> put_flash(
+           :error,
+           gettext(
+             "Post not saved: the content is %{count} characters long, the limit is %{max}",
+             count: String.length(content),
+             max: max_content_length
+           )
+         )
+         |> assign(:form, Component.to_form(post_params, as: :post))}
+
+      true ->
+        save_post(socket, post_uuid, post_params, tags, group_ids)
     end
   end
 
