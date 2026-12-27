@@ -24,14 +24,14 @@
           <div class="card bg-base-100 shadow-xl">
             <div class="card-body">
               <h2 class="card-title text-xl mb-4">
-                <.icon name="hero-document-text" class="w-5 h-5" /> Basic Information
+                <.icon name="hero-document-text" class="w-5 h-5" /> {gettext("Basic Information")}
               </h2>
 
               <div class="space-y-4">
                 <%!-- Title --%>
                 <div class="fieldset">
                   <label class="label">
-                    <span class="fieldset-legend font-medium">Title *</span>
+                    <span class="fieldset-legend font-medium">{gettext("Title")} *</span>
                     <span class="fieldset-label">
                       {String.length(@form[:title].value || "")}/{@max_title_length}
                     </span>
@@ -39,7 +39,7 @@
                   <.input
                     field={@form[:title]}
                     type="text"
-                    placeholder="Enter post title..."
+                    placeholder={gettext("Enter post title...")}
                     maxlength={@max_title_length}
                     required
                   />
@@ -48,7 +48,7 @@
                 <%!-- Subtitle --%>
                 <div class="fieldset">
                   <label class="label">
-                    <span class="fieldset-legend font-medium">Subtitle / Tagline</span>
+                    <span class="fieldset-legend font-medium">{gettext("Subtitle / Tagline")}</span>
                     <span class="fieldset-label">
                       {String.length(@form[:sub_title].value || "")}/{@max_subtitle_length}
                     </span>
@@ -56,7 +56,7 @@
                   <.input
                     field={@form[:sub_title]}
                     type="text"
-                    placeholder="Optional subtitle or tagline..."
+                    placeholder={gettext("Optional subtitle or tagline...")}
                     maxlength={@max_subtitle_length}
                   />
                 </div>
@@ -67,7 +67,7 @@
                      {MediaGallery, id, {:changed, uuids}} message it emits. --%>
                 <div class="fieldset">
                   <label class="label">
-                    <span class="fieldset-legend font-medium">Media</span>
+                    <span class="fieldset-legend font-medium">{gettext("Media")}</span>
                     <span class="fieldset-label">{length(@post_images)}</span>
                   </label>
 
@@ -84,7 +84,7 @@
 
                   <label class="label">
                     <span class="fieldset-label text-base-content/70">
-                      Drag to reorder. First image is the featured image.
+                      {gettext("Drag to reorder. The first image is the featured image.")}
                     </span>
                   </label>
                 </div>
@@ -92,7 +92,7 @@
                 <%!-- Content --%>
                 <div class="fieldset">
                   <label class="label">
-                    <span class="fieldset-legend font-medium">Content *</span>
+                    <span class="fieldset-legend font-medium">{gettext("Content")} *</span>
                     <span class="fieldset-label">
                       {String.length(@content)}/{@max_content_length}
                     </span>
@@ -102,7 +102,7 @@
                     content={@content}
                     mode={@editor_mode}
                     html_mode={true}
-                    placeholder="Write your post content here... Use #hashtags for auto-tagging"
+                    placeholder={gettext("Write your post content here... Use #hashtags for auto-tagging")}
                     height="400px"
                     debounce={400}
                     toolbar={[:image, :video]}
@@ -112,7 +112,7 @@
                   />
                   <label class="label">
                     <span class="fieldset-label text-base-content/70">
-                      Use #hashtags in your content for automatic tag extraction
+                      {gettext("Use #hashtags in your content for automatic tag extraction")}
                     </span>
                   </label>
                 </div>
@@ -120,14 +120,14 @@
                 <%!-- SEO Slug --%>
                 <div class="fieldset">
                   <label class="label">
-                    <span class="fieldset-legend font-medium">SEO Slug</span>
+                    <span class="fieldset-legend font-medium">{gettext("SEO Slug")}</span>
                   </label>
                   <.input
                     field={@form[:slug]}
                     type="text"
                     placeholder={
                       if @seo_auto_slug,
-                        do: "Auto-generated from title...",
+                        do: gettext("Auto-generated from title..."),
                         else: "enter-url-slug"
                     }
                     disabled={@seo_auto_slug}
@@ -135,9 +135,9 @@
                   <label class="label">
                     <span class="fieldset-label text-base-content/70">
                       <%= if @seo_auto_slug do %>
-                        Auto-generation enabled. URL slug will be created from title.
+                        {gettext("Auto-generation enabled. The URL slug will be created from the title.")}
                       <% else %>
-                        URL-friendly identifier (e.g., my-awesome-post)
+                        {gettext("URL-friendly identifier (e.g., my-awesome-post)")}
                       <% end %>
                     </span>
                   </label>
@@ -151,11 +151,14 @@
             <div class="card bg-base-100 shadow-xl">
               <div class="card-body">
                 <h2 class="card-title text-xl mb-4">
-                  <.icon name="hero-folder" class="w-5 h-5" /> Collections / Groups
+                  <.icon name="hero-folder" class="w-5 h-5" /> {gettext("Collections / Groups")}
                 </h2>
 
                 <%= if length(@user_groups) > 0 do %>
                   <div class="fieldset">
+                    <%!-- Sent even with every box unticked, so a save can tell
+                    "in no group" from a form that has no Groups card. --%>
+                    <input type="hidden" name="post[group_ids][]" value="" />
                     <div class="space-y-2">
                       <%= for group <- @user_groups do %>
                         <label class="label cursor-pointer justify-start gap-3">
@@ -179,17 +182,16 @@
                     </div>
                     <label class="label">
                       <span class="fieldset-label text-base-content/70">
-                        Organize posts into your personal collections
+                        {gettext("Organize posts into your personal collections")}
                       </span>
                     </label>
                   </div>
                 <% else %>
                   <div class="text-sm text-base-content/60">
-                    No groups created yet.
+                    {gettext("No groups created yet.")}
                     <.link navigate={Routes.path("/admin/posts/groups")} class="link link-primary">
-                      Create your first group
+                      {gettext("Create a group to organize your posts.")}
                     </.link>
-                    to organize your posts.
                   </div>
                 <% end %>
               </div>
@@ -200,7 +202,7 @@
           <div class="card bg-base-100 shadow-xl">
             <div class="card-body">
               <h2 class="card-title text-xl mb-4">
-                <.icon name="hero-hashtag" class="w-5 h-5" /> Tags
+                <.icon name="hero-hashtag" class="w-5 h-5" /> {gettext("Tags")}
               </h2>
 
               <%!-- Selected Tags Display --%>
@@ -222,32 +224,36 @@
                 </div>
               <% else %>
                 <div class="text-sm text-base-content/60 mb-4">
-                  No tags added yet. Tags will be automatically extracted from #hashtags in your content.
+                  {gettext("No tags added yet. Tags will be automatically extracted from #hashtags in your content.")}
                 </div>
               <% end %>
 
               <%!-- Manual Tag Input --%>
               <div class="fieldset">
                 <label class="label">
-                  <span class="fieldset-legend font-medium">Add Tag Manually</span>
+                  <span class="fieldset-legend font-medium">{gettext("Add Tag Manually")}</span>
                   <span class="fieldset-label">
-                    {length(@selected_tags)}/{@max_tags} tags
+                    {gettext("Tags: %{count}/%{max}", count: length(@selected_tags), max: @max_tags)}
                   </span>
                 </label>
                 <div class="input-group">
                   <span class="bg-base-200 px-4 py-3">#</span>
+                  <%!-- Belongs to #tag-form (after the post form: forms do
+                       not nest), so Enter adds a tag and never submits the post. --%>
                   <input
                     type="text"
-                    id="tag-input"
-                    placeholder="Enter tag and press Enter"
+                    id={"tag-input-#{@tag_input_key}"}
+                    name="tag[name]"
+                    form="tag-form"
+                    value=""
+                    autocomplete="off"
+                    placeholder={gettext("Enter tag and press Enter")}
                     class="input w-full"
-                    phx-keydown="add_tag"
-                    phx-key="Enter"
                   />
                 </div>
                 <label class="label">
-                  <span class="fieldset-label text-base-content/70">
-                    Tags are automatically extracted from #hashtags in content
+                  <span class="fieldset-label text-base-content/70 whitespace-normal">
+                    {gettext("Tags are automatically extracted from #hashtags in content. A tag whose #hashtag is still in the content stays after saving: remove the hashtag too.")}
                   </span>
                 </label>
               </div>
@@ -262,18 +268,18 @@
             <div class="card bg-base-100 shadow-xl">
               <div class="card-body">
                 <h2 class="card-title text-xl mb-4">
-                  <.icon name="hero-information-circle" class="w-5 h-5" /> Post Info
+                  <.icon name="hero-information-circle" class="w-5 h-5" /> {gettext("Post Info")}
                 </h2>
 
                 <div class="space-y-3">
                   <%!-- Created By --%>
                   <div class="flex items-center gap-2 text-sm">
                     <.icon name="hero-user-circle" class="w-4 h-4 text-base-content/50" />
-                    <span class="text-base-content/70">Created by:</span>
+                    <span class="text-base-content/70">{gettext("Created by:")}</span>
                     <span class="font-medium">
                       <%= cond do %>
                         <% is_nil(@post.user) -> %>
-                          Unknown
+                          {gettext("Unknown")}
                         <% Access.can_see_author_email?(@phoenix_kit_current_scope, @post) -> %>
                           {@post.user.email}
                         <% true -> %>
@@ -285,33 +291,23 @@
                   <%!-- Created When --%>
                   <div class="flex items-center gap-2 text-sm">
                     <.icon name="hero-calendar" class="w-4 h-4 text-base-content/50" />
-                    <span class="text-base-content/70">Created:</span>
+                    <span class="text-base-content/70">{gettext("Created:")}</span>
                     <span class="font-medium">
-                      {Calendar.strftime(@post.inserted_at, "%B %d, %Y at %H:%M")}
+                      {Dates.short_datetime(@post.inserted_at)}
                     </span>
                   </div>
 
-                  <%!-- Public Link (only for public posts with a slug) --%>
-                  <%= if @post.status == "public" && @post.slug && @post.slug != "" do %>
+                  <%!-- Slug. The public page is the host app's to build
+                       (`PhoenixKitPosts.get_post_by_slug/2`), so no link. --%>
+                  <%= if @post.slug && @post.slug != "" do %>
                     <div class="flex items-start gap-2 text-sm">
                       <.icon name="hero-link" class="w-4 h-4 text-base-content/50 mt-0.5" />
                       <div class="flex-1 min-w-0">
-                        <span class="text-base-content/70">Public URL:</span>
-                        <a
-                          href={"/posts/#{@post.slug}"}
-                          target="_blank"
-                          rel="noopener"
-                          class="block text-primary hover:underline truncate font-mono text-xs mt-1"
-                          title={"/posts/#{@post.slug}"}
-                        >
-                          /posts/{@post.slug}
-                        </a>
+                        <span class="text-base-content/70">{gettext("Slug:")}</span>
+                        <span class="block truncate font-mono text-xs mt-1" title={@post.slug}>
+                          {@post.slug}
+                        </span>
                       </div>
-                    </div>
-                  <% else %>
-                    <div class="flex items-center gap-2 text-sm text-base-content/50">
-                      <.icon name="hero-link" class="w-4 h-4" />
-                      <span class="italic">Publish to get a public URL</span>
                     </div>
                   <% end %>
                 </div>
@@ -323,26 +319,26 @@
           <div class="card bg-base-100 shadow-xl">
             <div class="card-body">
               <h2 class="card-title text-xl mb-4">
-                <.icon name="hero-cog-6-tooth" class="w-5 h-5" /> Post Settings
+                <.icon name="hero-cog-6-tooth" class="w-5 h-5" /> {gettext("Post Settings")}
               </h2>
 
               <div class="space-y-4">
                 <%!-- Type --%>
                 <div class="fieldset">
                   <label class="label">
-                    <span class="fieldset-legend font-medium">Post Type</span>
+                    <span class="fieldset-legend font-medium">{gettext("Post Type")}</span>
                   </label>
                   <.select
                     field={@form[:type]}
                     options={[
-                      {"Post (Full content)", "post"},
-                      {"Snippet (Short update)", "snippet"},
-                      {"Repost (Share existing)", "repost"}
+                      {gettext("Post (Full content)"), "post"},
+                      {gettext("Snippet (Short update)"), "snippet"},
+                      {gettext("Repost (Share existing)"), "repost"}
                     ]}
                   />
                   <label class="label">
                     <span class="fieldset-label text-base-content/70">
-                      Different types have different display layouts
+                      {gettext("Different types have different display layouts")}
                     </span>
                   </label>
                 </div>
@@ -350,20 +346,25 @@
                 <%!-- Status --%>
                 <div class="fieldset">
                   <label class="label">
-                    <span class="fieldset-legend font-medium">Status</span>
+                    <span class="fieldset-legend font-medium">{gettext("Status")}</span>
                   </label>
                   <.select
                     field={@form[:status]}
-                    options={[
-                      {"Draft", "draft"},
-                      {"Public", "public"},
-                      {"Unlisted", "unlisted"},
-                      {"Scheduled", "scheduled"}
-                    ]}
+                    options={
+                      [
+                        {gettext("Draft"), "draft"},
+                        {gettext("Public"), "public"},
+                        {gettext("Unlisted"), "unlisted"}
+                      ] ++
+                        if(@allow_scheduling or @form[:status].value == "scheduled",
+                          do: [{gettext("Scheduled"), "scheduled"}],
+                          else: []
+                        )
+                    }
                   />
                   <label class="label">
                     <span class="fieldset-label text-base-content/70">
-                      Control post visibility
+                      {gettext("Control post visibility")}
                     </span>
                   </label>
                 </div>
@@ -372,7 +373,7 @@
                 <%= if @allow_scheduling and @form[:status].value == "scheduled" do %>
                   <div class="fieldset">
                     <label class="label">
-                      <span class="fieldset-legend font-medium">Scheduled Publish Time</span>
+                      <span class="fieldset-legend font-medium">{gettext("Scheduled Publish Time")}</span>
                     </label>
                     <.input
                       field={@form[:scheduled_at]}
@@ -381,7 +382,7 @@
                     />
                     <label class="label">
                       <span class="fieldset-label text-base-content/70">
-                        Post will be published at this time
+                        {gettext("Post will be published at this time")}
                       </span>
                     </label>
                   </div>
@@ -397,10 +398,10 @@
                 <button
                   type="submit"
                   class="btn btn-primary w-full"
-                  phx-disable-with="Saving..."
+                  phx-disable-with={gettext("Saving...")}
                 >
                   <.icon name="hero-check" class="w-4 h-4" />
-                  {if @post.uuid, do: "Update Post", else: "Create Post"}
+                  {if @post.uuid, do: gettext("Update Post"), else: gettext("Create Post")}
                 </button>
 
                 <button
@@ -408,7 +409,7 @@
                   phx-click="cancel"
                   class="btn btn-ghost btn-outline w-full"
                 >
-                  <.icon name="hero-x-mark" class="w-4 h-4" /> Cancel
+                  <.icon name="hero-x-mark" class="w-4 h-4" /> {gettext("Cancel")}
                 </button>
               </div>
             </div>
@@ -416,6 +417,9 @@
         </div>
       </div>
     </.form>
+
+    <%!-- The Tags card's input submits here (`form="tag-form"`). --%>
+    <form id="tag-form" phx-submit="add_tag" class="hidden"></form>
   </div>
 
   <%!-- Media Selector Modal --%>
