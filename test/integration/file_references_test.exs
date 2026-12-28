@@ -37,7 +37,7 @@ defmodule PhoenixKitPosts.FileReferencesTest do
   test "names the tables of this module that hold a file reference, and only those" do
     pairs = FileReferences.pairs()
 
-    assert pairs |> Enum.map(&elem(&1, 0)) |> Enum.sort() == @tables
+    assert pairs |> Enum.map(&elem(&1, 0)) |> Enum.uniq() |> Enum.sort() == @tables
 
     assert Enum.all?(pairs, fn {table, condition} ->
              is_binary(table) and match?(%DynamicExpr{}, condition)
@@ -57,11 +57,52 @@ defmodule PhoenixKitPosts.FileReferencesTest do
     end
   end
 
-  test "each pair renders the same SQL as core's built-in one" do
+  test "each table's first pair renders the same SQL as core's built-in one" do
     builtin = Map.new(Storage.builtin_file_references())
 
-    for {table, condition} <- FileReferences.pairs() do
+    for {table, condition} <- Enum.uniq_by(FileReferences.pairs(), &elem(&1, 0)) do
       assert sql(condition) == sql(Map.fetch!(builtin, table)), "SQL differs for #{table}"
+    end
+  end
+
+  describe "a file used only in a post body" do
+    # The orphan check's question for one file uuid, asked of every pair:
+    # each pair is "this table does not reference the file", so a pair that
+    # leaves the file out of the result means the file is in use.
+    defp referenced?(file_uuid) do
+      Enum.any?(FileReferences.pairs(), fn {_table, condition} ->
+        query =
+          from(f in fragment("SELECT ?::uuid AS uuid", ^Ecto.UUID.dump!(file_uuid)),
+            where: ^condition,
+            select: count()
+          )
+
+        Repo.one(query) == 0
+      end)
+    end
+
+    defp post_with_content(content) do
+      user = PhoenixKitPosts.DataCase.user_fixture()
+      PhoenixKitPosts.DataCase.post_fixture(user, content: content)
+    end
+
+    test "is in use while the body holds its signed URL" do
+      file_uuid = UUIDv7.generate()
+      other_uuid = UUIDv7.generate()
+
+      post_with_content(
+        "Look:\n\n![photo](/phoenix_kit/en/file/#{file_uuid}/original/abc123?v=1)"
+      )
+
+      assert referenced?(file_uuid)
+      refute referenced?(other_uuid)
+    end
+
+    test "a uuid that only appears as plain text is not a reference" do
+      file_uuid = UUIDv7.generate()
+      post_with_content("The id is #{file_uuid}, written out.")
+
+      refute referenced?(file_uuid)
     end
   end
 

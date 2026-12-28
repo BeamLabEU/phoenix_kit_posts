@@ -45,6 +45,7 @@ defmodule PhoenixKitPosts.Web.Posts do
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitPosts.Access
+  alias PhoenixKitPosts.Web.Dates
   alias PhoenixKitWeb.Actor
 
   @max_per_page 100
@@ -65,7 +66,7 @@ defmodule PhoenixKitPosts.Web.Posts do
         socket
         # Landing page: the module is the title, no section (admin header trail).
         |> assign(:page_title, gettext("Posts"))
-        |> assign(:page_subtitle, "Manage and organize your social posts")
+        |> assign(:page_subtitle, gettext("Manage and organize your social posts"))
         |> assign(:project_title, project_title)
         |> assign(:current_user, current_user)
         |> assign(:posts, [])
@@ -74,6 +75,8 @@ defmodule PhoenixKitPosts.Web.Posts do
         |> assign(:loading, true)
         |> assign(:bulk_uuids, [])
         |> assign(:groups, [])
+        |> assign(:tags, [])
+        |> assign(:tags_loaded, false)
         |> assign(:target_groups, [])
         |> assign_filter_defaults()
         |> assign_pagination_defaults()
@@ -82,7 +85,7 @@ defmodule PhoenixKitPosts.Web.Posts do
     else
       {:ok,
        socket
-       |> put_flash(:error, "Posts module is not enabled")
+       |> put_flash(:error, gettext("Posts module is not enabled"))
        |> push_navigate(to: Routes.path("/admin"))}
     end
   end
@@ -94,6 +97,9 @@ defmodule PhoenixKitPosts.Web.Posts do
       |> apply_params(params)
       |> load_groups()
       |> drop_unknown_group_filter()
+      |> load_tags_once()
+      |> include_filter_tag()
+      |> drop_unknown_tag_filter()
       |> load_posts()
       |> load_stats()
 
@@ -170,12 +176,12 @@ defmodule PhoenixKitPosts.Web.Posts do
           {:ok, _} ->
             {:noreply,
              socket
-             |> put_flash(:info, "Post deleted successfully")
+             |> put_flash(:info, gettext("Post deleted successfully"))
              |> load_posts()
              |> load_stats()}
 
           {:error, _changeset} ->
-            {:noreply, socket |> put_flash(:error, "Failed to delete post")}
+            {:noreply, socket |> put_flash(:error, gettext("Failed to delete post"))}
         end
     end
   end
@@ -191,12 +197,12 @@ defmodule PhoenixKitPosts.Web.Posts do
           {:ok, _} ->
             {:noreply,
              socket
-             |> put_flash(:info, "Post published successfully")
+             |> put_flash(:info, gettext("Post published successfully"))
              |> load_posts()
              |> load_stats()}
 
           {:error, _changeset} ->
-            {:noreply, socket |> put_flash(:error, "Failed to publish post")}
+            {:noreply, socket |> put_flash(:error, gettext("Failed to publish post"))}
         end
     end
   end
@@ -212,12 +218,12 @@ defmodule PhoenixKitPosts.Web.Posts do
           {:ok, _} ->
             {:noreply,
              socket
-             |> put_flash(:info, "Post moved to drafts")
+             |> put_flash(:info, gettext("Post moved to drafts"))
              |> load_posts()
              |> load_stats()}
 
           {:error, _changeset} ->
-            {:noreply, socket |> put_flash(:error, "Failed to update post")}
+            {:noreply, socket |> put_flash(:error, gettext("Failed to update post"))}
         end
     end
   end
@@ -237,9 +243,11 @@ defmodule PhoenixKitPosts.Web.Posts do
           {:error, _} ->
             acc
 
+          # `publish_post/2` answers {:ok, _} for a post that was public
+          # already, so only one that was not public before the call counts.
           {:ok, post} ->
             case PhoenixKitPosts.publish_post(post, actor_opts) do
-              {:ok, _} -> acc + 1
+              {:ok, %{status: "public"}} when post.status != "public" -> acc + 1
               _ -> acc
             end
         end
@@ -247,7 +255,7 @@ defmodule PhoenixKitPosts.Web.Posts do
 
     {:noreply,
      socket
-     |> put_flash(:info, "Published #{count} post(s)")
+     |> put_flash(:info, ngettext("Published %{count} post", "Published %{count} posts", count))
      |> load_posts()
      |> load_stats()}
   end
@@ -272,7 +280,7 @@ defmodule PhoenixKitPosts.Web.Posts do
 
     {:noreply,
      socket
-     |> put_flash(:info, "Deleted #{count} post(s)")
+     |> put_flash(:info, ngettext("Deleted %{count} post", "Deleted %{count} posts", count))
      |> load_posts()
      |> load_stats()}
   end
@@ -302,9 +310,17 @@ defmodule PhoenixKitPosts.Web.Posts do
     {:noreply,
      socket
      |> assign(:loading, true)
+     # The order `handle_params/3` uses: a filter whose group or tag is gone
+     # from the reloaded lists is dropped before the posts are read, or the
+     # select would say "all" over a list still filtered by it.
+     |> load_groups()
+     |> drop_unknown_group_filter()
+     |> load_tags()
+     |> include_filter_tag()
+     |> drop_unknown_tag_filter()
      |> load_posts()
      |> load_stats()
-     |> put_flash(:info, "Posts refreshed")}
+     |> put_flash(:info, gettext("Posts refreshed"))}
   end
 
   ## --- Private Helper Functions ---
@@ -314,11 +330,18 @@ defmodule PhoenixKitPosts.Web.Posts do
       {:ok, count} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Added #{count} post(s) to group")
+         |> put_flash(
+           :info,
+           ngettext(
+             "Added %{count} post to the group",
+             "Added %{count} posts to the group",
+             count
+           )
+         )
          |> load_posts()}
 
       {:error, _reason} ->
-        {:noreply, socket |> put_flash(:error, "Failed to add posts to group")}
+        {:noreply, socket |> put_flash(:error, gettext("Failed to add posts to group"))}
     end
   end
 
@@ -334,7 +357,7 @@ defmodule PhoenixKitPosts.Web.Posts do
           else: {:error, gettext("You don't have permission to change this post")}
 
       _ ->
-        {:error, "Post not found"}
+        {:error, gettext("Post not found")}
     end
   end
 
@@ -342,7 +365,7 @@ defmodule PhoenixKitPosts.Web.Posts do
   # or with `posts.view_all`, else the author's username.
   defp author_label(scope, post) do
     cond do
-      is_nil(post.user) -> "Unknown"
+      is_nil(post.user) -> gettext("Unknown")
       Access.can_see_author_email?(scope, post) -> post.user.email
       true -> Map.get(post.user, :username) || gettext("Another user")
     end
@@ -362,9 +385,12 @@ defmodule PhoenixKitPosts.Web.Posts do
   end
 
   defp assign_pagination_defaults(socket) do
+    # Read leniently: a stored value that is not a number must not take the
+    # page down for everyone, and zero or less is not a page size.
     per_page =
-      Settings.get_setting_cached("posts_per_page", "20")
-      |> String.to_integer()
+      "posts_per_page"
+      |> Settings.get_integer_setting(20)
+      |> max(1)
       |> min(@max_per_page)
 
     socket
@@ -409,6 +435,50 @@ defmodule PhoenixKitPosts.Web.Posts do
       else: assign(socket, :filter_group, "all")
   end
 
+  # `?tag=` likewise: only a tag on a post this viewer may see filters the
+  # list, so a tag used only on someone's draft is never confirmed to exist.
+  # Needs `load_tags/1` to have run.
+  defp drop_unknown_tag_filter(socket) do
+    if Enum.any?(socket.assigns.tags, &(&1.uuid == socket.assigns.filter_tag)),
+      do: socket,
+      else: assign(socket, :filter_tag, "all")
+  end
+
+  # The Tag filter's options: the @tag_options_cap most used tags carried by
+  # posts this viewer may see (`Access.list_opts/1`). Read once per mount
+  # (and on Refresh), not on every filter or page change.
+  @tag_options_cap 200
+
+  defp load_tags_once(%{assigns: %{tags_loaded: true}} = socket), do: socket
+  defp load_tags_once(socket), do: load_tags(socket)
+
+  defp load_tags(socket) do
+    scope = socket.assigns[:phoenix_kit_current_scope]
+
+    socket
+    |> assign(
+      :tags,
+      PhoenixKitPosts.list_tags(Access.list_opts(scope) ++ [limit: @tag_options_cap])
+    )
+    |> assign(:tags_loaded, true)
+  end
+
+  # A `?tag=` outside the capped list still filters, and still shows as
+  # selected, when this viewer may see a post carrying it.
+  defp include_filter_tag(%{assigns: %{filter_tag: "all"}} = socket), do: socket
+
+  defp include_filter_tag(socket) do
+    %{filter_tag: filter_tag, tags: tags} = socket.assigns
+
+    if Enum.any?(tags, &(&1.uuid == filter_tag)) do
+      socket
+    else
+      scope = socket.assigns[:phoenix_kit_current_scope]
+      extra = PhoenixKitPosts.list_tags(Access.list_opts(scope) ++ [uuids: [filter_tag]])
+      assign(socket, :tags, Enum.sort_by(tags ++ extra, & &1.name))
+    end
+  end
+
   defp load_posts(socket) do
     opts = [
       page: socket.assigns.page,
@@ -422,6 +492,7 @@ defmodule PhoenixKitPosts.Web.Posts do
       |> maybe_add_filter(:type, socket.assigns.filter_type)
       |> maybe_add_filter(:status, socket.assigns.filter_status)
       |> maybe_add_filter(:group_uuid, socket.assigns.filter_group)
+      |> maybe_add_filter(:tag_uuid, socket.assigns.filter_tag)
       |> maybe_add_search(socket.assigns.search_query)
 
     # Others' drafts and unpublished posts only with `posts.view_all`.
@@ -505,16 +576,16 @@ defmodule PhoenixKitPosts.Web.Posts do
     |> URI.encode_query()
   end
 
-  defp format_post_type("post"), do: "Post"
-  defp format_post_type("snippet"), do: "Snippet"
-  defp format_post_type("repost"), do: "Repost"
-  defp format_post_type(_), do: "Unknown"
+  defp format_post_type("post"), do: gettext("Post")
+  defp format_post_type("snippet"), do: gettext("Snippet")
+  defp format_post_type("repost"), do: gettext("Repost")
+  defp format_post_type(_), do: gettext("Unknown")
 
-  defp format_status("draft"), do: "Draft"
-  defp format_status("public"), do: "Public"
-  defp format_status("unlisted"), do: "Unlisted"
-  defp format_status("scheduled"), do: "Scheduled"
-  defp format_status(_), do: "Unknown"
+  defp format_status("draft"), do: gettext("Draft")
+  defp format_status("public"), do: gettext("Public")
+  defp format_status("unlisted"), do: gettext("Unlisted")
+  defp format_status("scheduled"), do: gettext("Scheduled")
+  defp format_status(_), do: gettext("Unknown")
 
   defp status_badge_class("draft"), do: "badge-neutral"
   defp status_badge_class("public"), do: "badge-success"

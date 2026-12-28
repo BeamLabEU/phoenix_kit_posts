@@ -5,10 +5,12 @@ defmodule PhoenixKitPosts.Web.Settings do
   This module provides a comprehensive interface for managing all aspects
   of the PhoenixKit posts system, including:
 
-  - **Content Limits**: Configure max media, title length, subtitle, content, mentions, tags
+  - **Content Limits**: Configure max media, title length, subtitle, content, tags
   - **Module Configuration**: Enable/disable module, set pagination, default status
-  - **Feature Toggles**: Control comments, likes, scheduling, groups, reposts, SEO
-  - **Moderation**: Configure post approval and comment moderation
+  - **Feature Toggles**: Control likes, scheduling, groups, SEO
+
+  Reposts, post approval and a mention limit are not offered: nothing in the
+  module implements them, so a control for them would change nothing.
 
   ## Route
 
@@ -46,9 +48,8 @@ defmodule PhoenixKitPosts.Web.Settings do
     # Content Limits
     "posts_max_media" => "10",
     "posts_max_title_length" => "255",
-    "posts_max_subtitle_length" => "500",
+    "posts_max_subtitle_length" => "255",
     "posts_max_content_length" => "50000",
-    "posts_max_mentions" => "10",
     "posts_max_tags" => "20",
     # Module Configuration
     "posts_enabled" => "true",
@@ -58,11 +59,21 @@ defmodule PhoenixKitPosts.Web.Settings do
     "posts_likes_enabled" => "true",
     "posts_allow_scheduling" => "true",
     "posts_allow_groups" => "true",
-    "posts_allow_reposts" => "true",
     "posts_seo_auto_slug" => "true",
-    "posts_show_view_count" => "true",
-    # Moderation
-    "posts_require_approval" => "false"
+    "posts_show_view_count" => "true"
+  }
+
+  # The numeric keys with the range their inputs advertise. The posts list
+  # and the editor read these as integers, so anything else is refused here
+  # rather than stored: `type="number"` alone lets "1e2" through, and the
+  # params are client-supplied anyway.
+  @integer_ranges %{
+    "posts_max_media" => 0..50,
+    "posts_max_title_length" => 10..255,
+    "posts_max_subtitle_length" => 10..255,
+    "posts_max_content_length" => 100..100_000,
+    "posts_max_tags" => 0..100,
+    "posts_per_page" => 5..100
   }
 
   def mount(_params, _session, socket) do
@@ -126,23 +137,27 @@ defmodule PhoenixKitPosts.Web.Settings do
           %{}
       end
 
-    # Update all settings
-    results =
-      Enum.map(settings, fn {key, value} ->
-        Settings.update_setting(key, to_string(value))
-      end)
+    settings = Map.new(settings, fn {key, value} -> {key, to_string(value)} end)
 
-    # Check if all updates succeeded
     socket =
-      if Enum.all?(results, fn
-           {:ok, _} -> true
-           _ -> false
-         end) do
-        socket
-        |> put_flash(:info, gettext("Settings saved successfully"))
-        |> load_settings()
-      else
-        put_flash(socket, :error, gettext("Failed to save some settings"))
+      case Enum.find(settings, fn {key, value} -> not valid_value?(key, value) end) do
+        nil ->
+          store_settings(socket, settings)
+
+        # Nothing is written when one value is refused: half a form saved
+        # under "not saved" would be the worse answer.
+        {key, _value} ->
+          range = Map.fetch!(@integer_ranges, key)
+
+          put_flash(
+            socket,
+            :error,
+            gettext("Settings not saved: %{setting} must be a whole number from %{min} to %{max}",
+              setting: key,
+              min: range.first,
+              max: range.last
+            )
+          )
       end
 
     {:noreply, assign(socket, :saving, false)}
@@ -159,20 +174,51 @@ defmodule PhoenixKitPosts.Web.Settings do
      |> load_settings()}
   end
 
+  defp store_settings(socket, settings) do
+    results = Enum.map(settings, fn {key, value} -> Settings.update_setting(key, value) end)
+
+    if Enum.all?(results, &match?({:ok, _}, &1)) do
+      socket
+      |> put_flash(:info, gettext("Settings saved successfully"))
+      |> load_settings()
+    else
+      put_flash(socket, :error, gettext("Failed to save some settings"))
+    end
+  end
+
+  defp valid_value?(key, value) do
+    case Map.fetch(@integer_ranges, key) do
+      {:ok, range} ->
+        case Integer.parse(value) do
+          {int, ""} -> int in range
+          _ -> false
+        end
+
+      :error ->
+        true
+    end
+  end
+
+  # Title and subtitle are `varchar(255)`: a value stored above that (the
+  # page once allowed 500/1000) shows as 255, which is what the editor
+  # applies, so saving the form unchanged is not refused.
+  defp column_capped(key) do
+    case Integer.parse(Settings.get_setting(key, "255") || "") do
+      {int, ""} -> int |> min(255) |> Integer.to_string()
+      _ -> "255"
+    end
+  end
+
   defp load_settings(socket) do
     socket
     # Content Limits
     |> assign(:posts_max_media, Settings.get_setting("posts_max_media", "10"))
-    |> assign(:posts_max_title_length, Settings.get_setting("posts_max_title_length", "255"))
-    |> assign(
-      :posts_max_subtitle_length,
-      Settings.get_setting("posts_max_subtitle_length", "500")
-    )
+    |> assign(:posts_max_title_length, column_capped("posts_max_title_length"))
+    |> assign(:posts_max_subtitle_length, column_capped("posts_max_subtitle_length"))
     |> assign(
       :posts_max_content_length,
       Settings.get_setting("posts_max_content_length", "50000")
     )
-    |> assign(:posts_max_mentions, Settings.get_setting("posts_max_mentions", "10"))
     |> assign(:posts_max_tags, Settings.get_setting("posts_max_tags", "20"))
     # Module Configuration
     |> assign(:posts_enabled, Settings.get_setting("posts_enabled", "true"))
@@ -185,11 +231,8 @@ defmodule PhoenixKitPosts.Web.Settings do
       Settings.get_setting("posts_allow_scheduling", "true")
     )
     |> assign(:posts_allow_groups, Settings.get_setting("posts_allow_groups", "true"))
-    |> assign(:posts_allow_reposts, Settings.get_setting("posts_allow_reposts", "true"))
     |> assign(:posts_seo_auto_slug, Settings.get_setting("posts_seo_auto_slug", "true"))
     |> assign(:posts_show_view_count, Settings.get_setting("posts_show_view_count", "true"))
-    # Moderation
-    |> assign(:posts_require_approval, Settings.get_setting("posts_require_approval", "false"))
   end
 
   @doc """
