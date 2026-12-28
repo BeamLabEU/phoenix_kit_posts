@@ -27,11 +27,13 @@ defmodule PhoenixKitPosts.Web.Edit do
   alias Phoenix.Component
 
   import Leaf, only: [leaf_editor: 1]
+  alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.URLSigner
   alias PhoenixKit.RepoHelper
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitPosts.Access
+  alias PhoenixKitPosts.Grid
   alias PhoenixKitPosts.Post
   alias PhoenixKitPosts.Web.Dates
   alias PhoenixKitPosts.Web.FormErrors
@@ -276,19 +278,7 @@ defmodule PhoenixKitPosts.Web.Edit do
   def handle_info({:media_selected, file_uuids}, socket) do
     socket =
       if not Enum.empty?(file_uuids) && socket.assigns.inserting_media_type do
-        # Content image insertion (supports multiple files)
-        media_type = socket.assigns.inserting_media_type
-
-        # Build structured media list for client-side insertion
-        media_items =
-          Enum.map(file_uuids, fn fid ->
-            %{url: get_file_url(fid), type: media_type}
-          end)
-
-        socket
-        |> assign(:show_media_selector, false)
-        |> assign(:inserting_media_type, nil)
-        |> push_event("insert-media", %{items: media_items})
+        insert_media(socket, socket.assigns.inserting_media_type, file_uuids)
       else
         assign(socket, :show_media_selector, false)
       end
@@ -296,7 +286,6 @@ defmodule PhoenixKitPosts.Web.Edit do
     {:noreply, socket}
   end
 
-  # Handle media selector modal closed
   def handle_info({:media_selector_closed}, socket) do
     {:noreply,
      socket
@@ -868,4 +857,68 @@ defmodule PhoenixKitPosts.Web.Edit do
         post_params
     end
   end
+
+  # Several images picked together go in side by side, as one `<Grid>`
+  # (Publishing's markup, `PhoenixKitPosts.Grid`), through Leaf's own
+  # command. One image, or videos, go in one by one as before.
+  defp insert_media(socket, :image, file_uuids) when length(file_uuids) > 1 do
+    case Enum.filter(file_uuids, &image_file?/1) do
+      [_, _ | _] = images ->
+        pictures = Enum.map(images, &%{file_uuid: &1, alt: file_alt(&1)})
+
+        Phoenix.LiveView.send_update(Leaf,
+          id: "post-content-editor",
+          action: :insert_markdown,
+          # The newlines make it a block of its own; without them Leaf puts
+          # the grid inline, inside the line the caret is on.
+          text: "\n" <> Grid.markup(pictures) <> "\n"
+        )
+
+        socket
+        |> assign(:show_media_selector, false)
+        |> assign(:inserting_media_type, nil)
+
+      images ->
+        insert_one_by_one(socket, :image, images)
+    end
+  end
+
+  defp insert_media(socket, media_type, file_uuids),
+    do: insert_one_by_one(socket, media_type, file_uuids)
+
+  defp insert_one_by_one(socket, media_type, file_uuids) do
+    # Structured items for the client-side inserter.
+    media_items = Enum.map(file_uuids, &%{url: get_file_url(&1), type: media_type})
+
+    socket
+    |> assign(:show_media_selector, false)
+    |> assign(:inserting_media_type, nil)
+    |> push_event("insert-media", %{items: media_items})
+  end
+
+  # The picker shows every kind of file; a grid takes only the images.
+  defp image_file?(file_uuid) do
+    case Storage.get_file(file_uuid) do
+      %{file_type: "image"} -> true
+      %{mime_type: "image/" <> _} -> true
+      _ -> false
+    end
+  rescue
+    _ -> false
+  end
+
+  # Alt text from the file's name ("red-door.jpg" -> "red door"), or none.
+  defp file_alt(file_uuid) do
+    case Storage.get_file(file_uuid) do
+      %{original_file_name: name} when is_binary(name) and name != "" ->
+        name |> Path.rootname() |> String.replace(~r/[_-]+/u, " ") |> String.trim()
+
+      _ ->
+        ""
+    end
+  rescue
+    _ -> ""
+  end
+
+  # Handle media selector modal closed
 end
