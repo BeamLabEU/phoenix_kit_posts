@@ -48,6 +48,7 @@ defmodule PhoenixKitPosts do
   alias PhoenixKit.Dashboard.Tab
 
   alias PhoenixKitPosts.{
+    Access,
     Post,
     PostDislike,
     PostGroup,
@@ -63,6 +64,7 @@ defmodule PhoenixKitPosts do
   alias PhoenixKit.ScheduledJobs
   alias PhoenixKit.Settings
   alias PhoenixKit.Users.Auth
+  alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Utils.Date, as: UtilsDate
   alias PhoenixKit.Utils.UUID, as: UUIDUtils
 
@@ -1375,6 +1377,47 @@ defmodule PhoenixKitPosts do
   rescue
     _ -> %{}
   end
+
+  @doc """
+  Of `post_uuids`, the posts the person `opts[:user_uuid]` may open: core's
+  `PhoenixKit.Mentions` asks this before it tells someone they were
+  mentioned in a comment on a post, and before it quotes the comment.
+
+  The post page's own rule: the module on, the `posts` key, then
+  `Access.can_view_post?/2` (the author, a published post, or
+  `posts.view_all` / `posts.manage_all`). The person's scope is read fresh
+  from the database. Nobody, an unknown person, or the module off means
+  none; core treats a raise as none too.
+  """
+  @spec visible_resource_uuids([String.t()], keyword()) :: [String.t()]
+  def visible_resource_uuids(post_uuids, opts) when is_list(post_uuids) do
+    post_uuids = Enum.filter(post_uuids, &(is_binary(&1) and UUIDUtils.valid?(&1)))
+
+    with [_ | _] <- post_uuids,
+         {:ok, scope} <- viewer_scope(Keyword.get(opts, :user_uuid)),
+         true <- enabled?() and Scope.has_module_access?(scope, "posts") do
+      from(p in Post,
+        where: p.uuid in ^post_uuids,
+        select: %{uuid: p.uuid, user_uuid: p.user_uuid, status: p.status}
+      )
+      |> repo().all()
+      |> Enum.filter(&Access.can_view_post?(scope, &1))
+      |> Enum.map(& &1.uuid)
+    else
+      _ -> []
+    end
+  end
+
+  defp viewer_scope(user_uuid) when is_binary(user_uuid) do
+    with true <- UUIDUtils.valid?(user_uuid),
+         %{} = user <- Auth.get_user(user_uuid) do
+      {:ok, Scope.for_user(user)}
+    else
+      _ -> :error
+    end
+  end
+
+  defp viewer_scope(_user_uuid), do: :error
 
   # ============================================================================
   # Tag Operations

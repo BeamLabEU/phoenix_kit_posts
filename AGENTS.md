@@ -27,7 +27,12 @@ standalone Phoenix app.
   module lists public posts, and `ProcessScheduledJobsWorker` calls
   `process_scheduled_posts/0` as its catch-up. `phoenix_kit_comments` calls
   `on_comment_created/3`, `on_comment_deleted/3` and
-  `resolve_comment_resources/1` through that registry.
+  `resolve_comment_resources/1` through that registry. Core's
+  `PhoenixKit.Mentions` calls `visible_resource_uuids/2` (which posts a
+  person may open: the posts key, then `Access.can_view_post?/2`, scope read
+  fresh) before it tells someone they were mentioned in a comment on a post,
+  and before it quotes the comment; without it core cannot tell and pings
+  people who cannot open the post.
 - **Admin surface:** tab `:admin_posts` "Posts" at `/admin/posts` (group
   `:admin_modules`, `match: :prefix`), subtabs `:admin_posts_all` "All Posts"
   (`/admin/posts`, `match: :exact`) and `:admin_posts_groups` "Groups"
