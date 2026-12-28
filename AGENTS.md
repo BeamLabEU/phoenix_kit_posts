@@ -14,7 +14,7 @@ callbacks. `PhoenixKitPosts` is both the `PhoenixKit.Module` implementation
 and the context module for every post operation. This is a library, not a
 standalone Phoenix app.
 
-- **Depends on:** `phoenix_kit` `>= 3.13.0 and < 4.0.0` (past the first
+- **Depends on:** `phoenix_kit` `>= 3.14.1 and < 4.0.0` (past the first
   core that admits Leaf 0.15 and the first that renders the edit pages'
   `page_heading`; the reasons are on the pin in `mix.exs`),
   `phoenix_kit_comments` `~> 0.5` (hard; `Web.Details` does an unguarded
@@ -89,7 +89,7 @@ plain Hex pin, so a local comments checkout means a temporary
 `{:phoenix_kit_comments, path: "../phoenix_kit_comments", override: true}`
 reverted together with `mix.lock` before committing.
 `test/core_pin_conformance_test.exs` fails on a committed `path:` dep and on a
-three-segment core pin (`~> 3.13.0` would exclude the next core minor for every
+three-segment core pin (`~> 3.14.1` would exclude the next core minor for every
 host); move its `@must_admit` / `@must_reject` lists together with the pin.
 
 Repo-local aliases:
