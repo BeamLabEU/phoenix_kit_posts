@@ -286,6 +286,7 @@ defmodule PhoenixKitPosts.Web.Edit do
     {:noreply, socket}
   end
 
+  # Handle media selector modal closed
   def handle_info({:media_selector_closed}, socket) do
     {:noreply,
      socket
@@ -919,6 +920,4 @@ defmodule PhoenixKitPosts.Web.Edit do
   rescue
     _ -> ""
   end
-
-  # Handle media selector modal closed
 end

@@ -86,7 +86,9 @@ defmodule PhoenixKitPosts.Grid do
     end
   end
 
-  @fence ~r/^(?<f>`{3,}|~{3,})[^\n]*\n.*?(?:^\k<f>[ \t]*$|\z)/ms
+  # As Markdown reads one: up to three spaces before it, no backtick after the
+  # opening backticks (that is inline code), and a closing line at least as long.
+  @fence ~r/^ {0,3}(?:(?<b>`{3,})[^`\n]*\n.*?(?:^ {0,3}\k<b>`*[ \t]*$|\z)|(?<t>~{3,})[^\n]*\n.*?(?:^ {0,3}\k<t>~*[ \t]*$|\z))/ms
 
   defp split_fences(markdown) do
     @fence
@@ -213,12 +215,14 @@ defmodule PhoenixKitPosts.Grid do
 
     cells =
       Enum.map_join(pictures, "", fn %{src: src, alt: alt} ->
-        ~s(<div class="min-w-0"><img src="#{escape(src)}" alt="#{escape(alt)}" class="#{image}"></div>)
+        ~s(<div class="min-w-0"><img src="#{escape(src)}" alt="#{escape(one_line(alt))}" class="#{image}"></div>)
       end)
 
     # One line: a blank line inside would end Markdown's HTML block.
     ~s(<div class="#{grid}">#{cells}</div>)
   end
+
+  defp one_line(text), do: String.replace(text, ~r/\s+/u, " ")
 
   defp int(value, default, low, high) do
     case Integer.parse(to_string(value || "")) do
@@ -254,10 +258,12 @@ defmodule PhoenixKitPosts.Grid do
 
   defp escape(text), do: text |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string()
 
+  # `#` goes too: the text is part of the post's content, where a word after it
+  # would be read as a hashtag.
   defp clean_alt(alt) do
     alt
     |> to_string()
-    |> String.replace(~r/["\[\]\r\n<>]/u, "")
+    |> String.replace(~r/["\[\]\r\n<>#]/u, "")
     |> String.trim()
     |> String.slice(0, 100)
   end

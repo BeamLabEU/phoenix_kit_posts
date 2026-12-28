@@ -15,6 +15,7 @@ defmodule PhoenixKitPosts.FileReferencesTest do
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.File, as: StorageFile
   alias PhoenixKitPosts.FileReferences
+  alias PhoenixKitPosts.Grid
   alias PhoenixKitPosts.Test.Repo
 
   @moduletag :integration
@@ -96,6 +97,20 @@ defmodule PhoenixKitPosts.FileReferencesTest do
 
       assert referenced?(file_uuid)
       refute referenced?(other_uuid)
+    end
+
+    test "is in use while a grid in the body holds it" do
+      file_uuid = UUIDv7.generate()
+      by_hand = UUIDv7.generate()
+      post_with_content(Grid.markup([%{file_uuid: file_uuid, alt: "a"}]))
+
+      post_with_content(
+        ~s(<Grid>\n<Image alt="b" file_uuid = "#{String.upcase(by_hand)}"/>\n</Grid>)
+      )
+
+      assert referenced?(file_uuid)
+      assert referenced?(by_hand)
+      refute referenced?(UUIDv7.generate())
     end
 
     test "a uuid that only appears as plain text is not a reference" do

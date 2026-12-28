@@ -27,6 +27,11 @@ defmodule PhoenixKitPosts.GridTest do
       assert Grid.markup(seven) =~ ~s(<Grid columns="4")
     end
 
+    test "a # in a file name does not become a hashtag of the post" do
+      assert PhoenixKitPosts.parse_hashtags(Grid.markup([%{file_uuid: @a, alt: "sale #summer"}])) ==
+               []
+    end
+
     test "alt text cannot break out of the attribute, and a bad id is left out" do
       markup = Grid.markup([%{file_uuid: @a, alt: ~s(a"b<x>\nc)}, %{file_uuid: "x\" y", alt: ""}])
 
@@ -122,6 +127,32 @@ defmodule PhoenixKitPosts.GridTest do
 
       assert html =~ "&lt;Grid&gt;"
       refute html =~ "pk-post-grid"
+    end
+
+    test "a code block is found as Markdown finds it" do
+      grid = "<Grid>\n![a](https://e.com/a.jpg)\n</Grid>\n"
+
+      # Indented, and closed by a longer line: the first grid is code, the second drawn.
+      for {open, close} <- [{"  ```", "  ```"}, {"```", "`````"}, {"~~~ x", "~~~~"}] do
+        html = Details.__render_content__("#{open}\n#{grid}#{close}\n\n#{grid}", nil)
+        assert html =~ "&lt;Grid&gt;"
+        assert length(Regex.scan(~r/pk-post-grid/, html)) == 1, "with #{open} and #{close}"
+      end
+
+      # Three backticks around a word are inline code, not the start of a block.
+      assert Details.__render_content__("```x``` is code\n\n#{grid}", nil) =~ "pk-post-grid"
+    end
+
+    test "a description over several lines does not break the grid" do
+      html =
+        Details.__render_content__(
+          "<Grid>\n![one\n\n# two](https://e.com/a.jpg)\n![b](https://e.com/b.jpg)\n</Grid>\n",
+          nil
+        )
+
+      assert html =~ ~s(alt="one # two")
+      refute html =~ "<h1"
+      assert length(Regex.scan(~r/<img /, html)) == 2
     end
 
     test "attribute values are escaped into the HTML" do

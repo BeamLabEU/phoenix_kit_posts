@@ -55,6 +55,17 @@ defmodule PhoenixKitPosts.FileReferences do
            "NOT EXISTS (SELECT 1 FROM phoenix_kit_posts p WHERE p.content LIKE '%/file/' || ?::text || '/%')",
            f.uuid
          )
+       )},
+      # A picture in a grid is in the content as `<Image file_uuid="<uuid>"/>`
+      # (`PhoenixKitPosts.Grid`), with no URL. Any case and spacing the grid
+      # itself reads.
+      {"phoenix_kit_posts",
+       dynamic(
+         [f],
+         fragment(
+           "NOT EXISTS (SELECT 1 FROM phoenix_kit_posts p WHERE p.content ~* ('file_uuid\\s*=\\s*\"' || ?::text || '\"'))",
+           f.uuid
+         )
        )}
     ]
   end
