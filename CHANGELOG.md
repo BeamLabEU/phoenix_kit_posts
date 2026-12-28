@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.11.0 - 2026-12-28
+
+### Upgrading
+
+- **An editor save makes the tag set what the form shows.** Tags that are neither a chip in the Tags card nor a hashtag in the content are detached.
+- **`posts_max_content_length` is enforced.** A post already longer than the limit (50,000 characters by default) cannot be saved from the editor until it is shortened or the limit is raised.
+- **A repeated `like_post/2` / `dislike_post/2` returns `{:error, :already_liked}` / `{:error, :already_disliked}`.**
+- **`posts.manage_all` now covers groups**: its holders may edit and delete other users' groups.
+- **The post editor no longer links to `/posts/<slug>`** (no package serves that route); it shows the slug as text.
+
+### Added
+
+- **The posts list filters by tag** (the Tag dropdown and `?tag=<uuid>`), offering only tags on posts the viewer may see. `list_posts/1` and `count_posts/1` take `:tag_uuid`; `list_tags/1` is new.
+- **The groups page lists every group the viewer may see**, with a "My groups" tab (`?show=mine`), the owner's name on other users' groups, and a post count that covers only posts the viewer may see. At most 200 are listed, with a hint to search. `list_groups/1` takes `:search` and `:limit`, `list_user_groups/2` takes `:limit`, and `count_posts_by_group/2` is new.
+- **The posts, groups, details, editor and settings pages are translated** into Estonian and Russian throughout, and dates use the page's language and the site time zone.
+- **A refused save says why** ("Failed to create post: Content can't be blank").
+- **Group edits and deletes are in the activity log** (`group.updated`, `group.deleted`); `update_group/3` and `delete_group/2` take the actor options.
+- `set_post_tags/2` and `normalize_tag_names/1`.
+
+### Changed
+
+- **The `phoenix_kit` floor is `>= 3.14.1 and < 4.0.0`**, up from 3.13.0. Run `mix deps.update phoenix_kit leaf mdex` on a host with an older core locked.
+- **Settings nothing implemented are gone from the settings page**: allow reposts, require approval, max mentions. Stored values are left alone. Title and subtitle limits stop at 255, the width of their columns, and a number outside its field's range is refused.
+- **Hashtags are read in any script** (`#привет`, `#हिन्दी`). A `#` inside a word, a URL or a `[[Page#Heading]]` wiki link no longer makes a tag.
+- Locked dependencies refreshed (`phoenix_kit` 3.14.1, `phoenix_kit_comments` 0.11.0, `leaf` 0.17.2, `mdex` 0.16.0, `plug` 1.21.0, among others).
+
+### Fixed
+
+- **The editor saves what its Tags and Groups cards show.** Chips added or removed and groups ticked or unticked were not saved. Enter in the tag box adds a tag instead of submitting the post.
+- **Publishing or scheduling from the editor and the details page works as from the list**: `published_at` is set, `post.published` is logged, and a post leaving its schedule has its pending job cancelled. A new post that could not be scheduled stays a draft and says so.
+- **A refused save keeps the schedule**: the post stays scheduled, and the publish time shown is the one typed rather than its UTC value.
+- **With auto-slug on, two posts may share a title** (the second was refused), and retitling a post no longer moves its URL. A group's slug is made from its whole name, not its first letter.
+- **A title with nothing to make a slug from is a form error** instead of a crash.
+- **Tag, group and reaction counters stay right**: adding a tag twice no longer counts twice, deleting a post lowers its tags' and groups' counts, and a double click cannot like a post twice.
+- **Deleting a scheduled post cancels its publish job**, which used to fail on the missing post.
+- **Files inserted into a post's body are no longer reported as orphans** by core's orphan-file check.
+- **A stored setting that is not a number no longer takes the posts list or the editor down.**
+
 ## 0.10.0 - 2026-12-21
 
 ### Changed
