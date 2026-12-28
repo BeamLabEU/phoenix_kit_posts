@@ -177,9 +177,10 @@ Repo-local aliases:
   is already there (`{:error, :already_liked}` / `:already_disliked`), and
   removal deletes every row of the pair and lowers the counter by the number
   deleted. Never `get_by` on the pair: it raises on a duplicate.
-- Hashtags (`parse_hashtags/1`) start the text or follow whitespace, `(`, `*`
-  or `~`, and hold letters of any script (combining marks included), digits
-  and underscores, so a URL fragment, `[text](#anchor)` and a
+- Hashtags (`parse_hashtags/1`) start the text or follow whitespace, `,`, `(`,
+  `*` or `~`, and hold letters of any script (combining marks included), digits
+  and underscores (`\_` too: Leaf escapes an underscore beside a non-ASCII
+  letter), so a URL fragment, `[text](#anchor)` and a
   `[[Page#Heading]]` wiki link are not tags.
 - Publishing from any page goes through `publish_post/2`: the list's buttons,
   the details page's status buttons and the editor's Status select (which

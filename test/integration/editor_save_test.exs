@@ -388,7 +388,7 @@ defmodule PhoenixKitPosts.Integration.EditorSaveTest do
             ctx.admin
           )
 
-        assert s.assigns.flash["error"] =~ "posts_per_page"
+        assert s.assigns.flash["error"] =~ "Posts Per Page"
         assert Settings.get_setting("posts_per_page") == "20"
         # Nothing of a refused form is written.
         refute Settings.get_setting("posts_max_tags") == "7"

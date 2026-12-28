@@ -101,26 +101,31 @@ msgstr "Не удалось сохранить некоторые настрой
 msgid "Features"
 msgstr "Функции"
 
+#: lib/phoenix_kit_posts/web/settings.ex:206
 #: lib/phoenix_kit_posts/web/settings.html.heex:83
 #, elixir-autogen, elixir-format
 msgid "Max Content Length"
 msgstr "Макс. длина содержимого"
 
+#: lib/phoenix_kit_posts/web/settings.ex:203
 #: lib/phoenix_kit_posts/web/settings.html.heex:21
 #, elixir-autogen, elixir-format
 msgid "Max Media Per Post"
 msgstr "Макс. медиа на пост"
 
+#: lib/phoenix_kit_posts/web/settings.ex:205
 #: lib/phoenix_kit_posts/web/settings.html.heex:62
 #, elixir-autogen, elixir-format
 msgid "Max Subtitle Length"
 msgstr "Макс. длина подзаголовка"
 
+#: lib/phoenix_kit_posts/web/settings.ex:207
 #: lib/phoenix_kit_posts/web/settings.html.heex:103
 #, elixir-autogen, elixir-format
 msgid "Max Tags"
 msgstr "Макс. тегов"
 
+#: lib/phoenix_kit_posts/web/settings.ex:204
 #: lib/phoenix_kit_posts/web/settings.html.heex:41
 #, elixir-autogen, elixir-format
 msgid "Max Title Length"
@@ -146,6 +151,7 @@ msgstr "Максимум изображений/медиафайлов на по
 msgid "Number of posts to display per page (5-100)"
 msgstr "Количество постов на странице (5–100)"
 
+#: lib/phoenix_kit_posts/web/settings.ex:208
 #: lib/phoenix_kit_posts/web/settings.html.heex:127
 #, elixir-autogen, elixir-format
 msgid "Posts Per Page"

@@ -153,7 +153,7 @@ defmodule PhoenixKitPosts.Web.Settings do
             socket,
             :error,
             gettext("Settings not saved: %{setting} must be a whole number from %{min} to %{max}",
-              setting: key,
+              setting: setting_label(key),
               min: range.first,
               max: range.last
             )
@@ -198,6 +198,14 @@ defmodule PhoenixKitPosts.Web.Settings do
         true
     end
   end
+
+  # The numeric settings as the form labels them.
+  defp setting_label("posts_max_media"), do: gettext("Max Media Per Post")
+  defp setting_label("posts_max_title_length"), do: gettext("Max Title Length")
+  defp setting_label("posts_max_subtitle_length"), do: gettext("Max Subtitle Length")
+  defp setting_label("posts_max_content_length"), do: gettext("Max Content Length")
+  defp setting_label("posts_max_tags"), do: gettext("Max Tags")
+  defp setting_label("posts_per_page"), do: gettext("Posts Per Page")
 
   # Title and subtitle are `varchar(255)`: a value stored above that (the
   # page once allowed 500/1000) shows as 255, which is what the editor

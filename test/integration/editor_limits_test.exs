@@ -164,11 +164,14 @@ defmodule PhoenixKitPosts.Integration.EditorLimitsTest do
     end
 
     test "title and subtitle limits stop at the columns' 255", ctx do
-      for {key, bad} <- [{"posts_max_title_length", "256"}, {"posts_max_subtitle_length", "300"}] do
+      for {key, label, bad} <- [
+            {"posts_max_title_length", "Max Title Length", "256"},
+            {"posts_max_subtitle_length", "Max Subtitle Length", "300"}
+          ] do
         {:noreply, s} =
           Web.Settings.handle_event("save", %{"settings" => %{key => bad}}, ctx.admin)
 
-        assert s.assigns.flash["error"] =~ key
+        assert s.assigns.flash["error"] =~ label
         assert s.assigns.flash["error"] =~ "255"
         refute Settings.get_setting(key) == bad
       end
@@ -213,6 +216,21 @@ defmodule PhoenixKitPosts.Integration.EditorLimitsTest do
       assert html =~ "hello-world"
       refute html =~ ~s(href="/posts/hello-world")
       refute html =~ "Public URL"
+    end
+
+    test "counts the content as typed, not as loaded", ctx do
+      post = post_fixture(ctx.author, content: "Body")
+
+      {:ok, socket} = Web.Edit.mount(%{"id" => post.uuid}, %{}, socket(ctx.author, %{}))
+
+      {:noreply, socket} =
+        Web.Edit.handle_params(%{"id" => post.uuid}, "/admin/posts/#{post.uuid}/edit", socket)
+
+      typed = String.duplicate("a", 123)
+      {:noreply, socket} = Web.Edit.handle_info({:leaf_changed, %{markdown: typed}}, socket)
+
+      html = render_component(&Web.Edit.render/1, Map.delete(socket.assigns, :__changed__))
+      assert html =~ "123/50000"
     end
   end
 end

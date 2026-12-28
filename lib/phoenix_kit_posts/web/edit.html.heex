@@ -94,7 +94,7 @@
                   <label class="label">
                     <span class="fieldset-legend font-medium">{gettext("Content")} *</span>
                     <span class="fieldset-label">
-                      {String.length(@content)}/{@max_content_length}
+                      {String.length(assigns[:live_content] || @content)}/{@max_content_length}
                     </span>
                   </label>
                   <.leaf_editor

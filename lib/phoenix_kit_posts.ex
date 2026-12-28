@@ -1407,16 +1407,20 @@ defmodule PhoenixKitPosts do
   Parses hashtags from text.
 
   Extracts all hashtags (#word) from text and returns list of tag names.
-  A hashtag starts the text or follows whitespace, an opening parenthesis or
-  Markdown emphasis (`**#tag**`), so the `#fragment` of a URL, the target of
-  `[text](#anchor)` and the `#Heading` of a `[[Page#Heading]]` wiki link are
-  not tags. It may hold letters of any script with their combining marks,
-  digits and underscores.
+  A hashtag starts the text or follows whitespace, a comma, an opening
+  parenthesis or Markdown emphasis (`**#tag**`), so the `#fragment` of a URL,
+  the target of `[text](#anchor)` and the `#Heading` of a `[[Page#Heading]]`
+  wiki link are not tags. It may hold letters of any script with their combining marks,
+  digits and underscores. An escaped underscore counts as one: the editor
+  writes `#привет_мир` as `#привет\\_мир`.
   """
   def parse_hashtags(text) when is_binary(text) do
-    ~r/(?<![^\s(*~])(?<!\]\()#([\p{L}\p{M}\p{N}_]+)/u
+    # Leaf escapes an underscore unless an ASCII letter or digit stands on
+    # both sides of it, hence the `\_` alternative.
+    ~r/(?<![^\s,(*~])(?<!\]\()#((?:[\p{L}\p{M}\p{N}_]|\\_)+)/u
     |> Regex.scan(text, capture: :all_but_first)
     |> List.flatten()
+    |> Enum.map(&String.replace(&1, "\\_", "_"))
     |> Enum.uniq()
   end
 

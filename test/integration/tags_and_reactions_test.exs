@@ -65,6 +65,11 @@ defmodule PhoenixKitPosts.Integration.TagsAndReactionsTest do
       assert PhoenixKitPosts.parse_hashtags("**#bold** (#aside) [top](#anchor)") ==
                ["bold", "aside"]
     end
+
+    test "reads an underscore the editor escaped, and hashtags split by a comma" do
+      assert PhoenixKitPosts.parse_hashtags(~S"#привет\_мир and #end\_") == ["привет_мир", "end_"]
+      assert PhoenixKitPosts.parse_hashtags("#one,#two") == ["one", "two"]
+    end
   end
 
   describe "likes" do
