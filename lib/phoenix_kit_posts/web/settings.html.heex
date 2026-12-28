@@ -46,7 +46,7 @@
               value={@posts_max_title_length}
               class="input w-full focus:input-primary"
               min="10"
-              max="255"
+              max={@title_column_width}
             />
             <div class="label">
               <span class="fieldset-label text-xs text-base-content/50">
@@ -68,7 +68,7 @@
               value={@posts_max_subtitle_length}
               class="input w-full focus:input-primary"
               min="10"
-              max="255"
+              max={@subtitle_column_width}
             />
             <div class="label">
               <span class="fieldset-label text-xs text-base-content/50">

@@ -163,41 +163,67 @@ defmodule PhoenixKitPosts.Integration.EditorLimitsTest do
       refute Settings.get_setting("posts_max_mentions") == "3"
     end
 
-    test "title and subtitle limits stop at the columns' 255", ctx do
-      for {key, label, bad} <- [
-            {"posts_max_title_length", "Max Title Length", "256"},
-            {"posts_max_subtitle_length", "Max Subtitle Length", "300"}
+    test "title and subtitle limits stop at their columns' width", ctx do
+      widths = Post.column_widths()
+
+      for {key, label, width} <- [
+            {"posts_max_title_length", "Max Title Length", widths.title},
+            {"posts_max_subtitle_length", "Max Subtitle Length", widths.sub_title}
           ] do
+        bad = Integer.to_string(width + 1)
+
         {:noreply, s} =
           Web.Settings.handle_event("save", %{"settings" => %{key => bad}}, ctx.admin)
 
         assert s.assigns.flash["error"] =~ label
-        assert s.assigns.flash["error"] =~ "255"
+        assert s.assigns.flash["error"] =~ Integer.to_string(width)
         refute Settings.get_setting(key) == bad
+
+        {:noreply, s} =
+          Web.Settings.handle_event(
+            "save",
+            %{"settings" => %{key => Integer.to_string(width)}},
+            ctx.admin
+          )
+
+        assert s.assigns.flash["info"]
+        assert Settings.get_setting(key) == Integer.to_string(width)
       end
+    end
 
-      {:noreply, s} =
-        Web.Settings.handle_event(
-          "save",
-          %{"settings" => %{"posts_max_title_length" => "255"}},
-          ctx.admin
-        )
+    test "the title and subtitle inputs advertise their columns' width", ctx do
+      widths = Post.column_widths()
 
-      assert s.assigns.flash["info"]
-      assert Settings.get_setting("posts_max_title_length") == "255"
+      {:ok, socket} = Web.Settings.mount(%{}, %{}, ctx.admin)
+      {:noreply, socket} = Web.Settings.handle_params(%{}, "/admin/settings/posts", socket)
+
+      html = render_component(&Web.Settings.render/1, Map.delete(socket.assigns, :__changed__))
+
+      assert html =~ ~r/name="settings\[posts_max_title_length\]"[^>]*max="#{widths.title}"/
+
+      assert html =~
+               ~r/name="settings\[posts_max_subtitle_length\]"[^>]*max="#{widths.sub_title}"/
     end
   end
 
   describe "the settings form" do
-    test "shows a title/subtitle limit stored above 255 as 255", ctx do
-      {:ok, _} = Settings.update_setting("posts_max_title_length", "500")
-      {:ok, _} = Settings.update_setting("posts_max_subtitle_length", "1000")
+    test "shows a title/subtitle limit stored above its column as the column's width", ctx do
+      widths = Post.column_widths()
+
+      {:ok, _} =
+        Settings.update_setting("posts_max_title_length", Integer.to_string(widths.title + 245))
+
+      {:ok, _} =
+        Settings.update_setting(
+          "posts_max_subtitle_length",
+          Integer.to_string(widths.sub_title + 745)
+        )
 
       socket = socket(ctx.author, %{}, ["posts", "posts.settings"])
       {:noreply, s} = Web.Settings.handle_params(%{}, "/admin/settings/posts", socket)
 
-      assert s.assigns.posts_max_title_length == "255"
-      assert s.assigns.posts_max_subtitle_length == "255"
+      assert s.assigns.posts_max_title_length == Integer.to_string(widths.title)
+      assert s.assigns.posts_max_subtitle_length == Integer.to_string(widths.sub_title)
     end
   end
 

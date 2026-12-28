@@ -747,13 +747,15 @@ defmodule PhoenixKitPosts.Web.Edit do
     # Clamped to the real column width: the counter and the `maxlength` these
     # feed are what invite the user to type, and `Post.changeset/2` refuses
     # anything the `varchar` cannot hold. A setting above the column is an
-    # operator mistake the form should absorb, not advertise.
+    # operator mistake the form should absorb, not advertise; a setting never
+    # stored reads as the column's own width, not a second hard-coded number.
     widths = Post.column_widths()
 
-    max_title_length = "posts_max_title_length" |> int_setting(255) |> min(widths.title)
+    max_title_length =
+      "posts_max_title_length" |> int_setting(widths.title) |> min(widths.title)
 
     max_subtitle_length =
-      "posts_max_subtitle_length" |> int_setting(255) |> min(widths.sub_title)
+      "posts_max_subtitle_length" |> int_setting(widths.sub_title) |> min(widths.sub_title)
 
     max_content_length = int_setting("posts_max_content_length", 50_000)
 

@@ -40,6 +40,14 @@ defmodule PhoenixKitPosts.Web.Settings do
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitPosts.Access
+  alias PhoenixKitPosts.Post
+
+  # The title and subtitle caps are their columns' widths — `Post.column_widths/0`,
+  # the same map the migration chain builds its DDL from — never a second
+  # hard-coded number: a column widened by a later chain version must widen
+  # what this page accepts, advertises and resets to along with it.
+  @title_column_width Post.column_widths().title
+  @subtitle_column_width Post.column_widths().sub_title
 
   # The keys this page owns. "save" writes these and nothing else: the form
   # params are client-supplied, and writing every key in them let anyone on
@@ -47,8 +55,8 @@ defmodule PhoenixKitPosts.Web.Settings do
   @defaults %{
     # Content Limits
     "posts_max_media" => "10",
-    "posts_max_title_length" => "255",
-    "posts_max_subtitle_length" => "255",
+    "posts_max_title_length" => Integer.to_string(@title_column_width),
+    "posts_max_subtitle_length" => Integer.to_string(@subtitle_column_width),
     "posts_max_content_length" => "50000",
     "posts_max_tags" => "20",
     # Module Configuration
@@ -69,8 +77,8 @@ defmodule PhoenixKitPosts.Web.Settings do
   # params are client-supplied anyway.
   @integer_ranges %{
     "posts_max_media" => 0..50,
-    "posts_max_title_length" => 10..255,
-    "posts_max_subtitle_length" => 10..255,
+    "posts_max_title_length" => 10..@title_column_width,
+    "posts_max_subtitle_length" => 10..@subtitle_column_width,
     "posts_max_content_length" => 100..100_000,
     "posts_max_tags" => 0..100,
     "posts_per_page" => 5..100
@@ -207,22 +215,33 @@ defmodule PhoenixKitPosts.Web.Settings do
   defp setting_label("posts_max_tags"), do: gettext("Max Tags")
   defp setting_label("posts_per_page"), do: gettext("Posts Per Page")
 
-  # Title and subtitle are `varchar(255)`: a value stored above that (the
-  # page once allowed 500/1000) shows as 255, which is what the editor
-  # applies, so saving the form unchanged is not refused.
-  defp column_capped(key) do
-    case Integer.parse(Settings.get_setting(key, "255") || "") do
-      {int, ""} -> int |> min(255) |> Integer.to_string()
-      _ -> "255"
+  # A title/subtitle limit stored above its column's width (the page once
+  # allowed 500/1000) shows as the width, which is what the editor applies,
+  # so saving the form unchanged is not refused.
+  defp column_capped(key, width) do
+    default = Integer.to_string(width)
+
+    case Integer.parse(Settings.get_setting(key, default) || "") do
+      {int, ""} -> int |> min(width) |> Integer.to_string()
+      _ -> default
     end
   end
 
   defp load_settings(socket) do
     socket
+    # The columns' widths, which the inputs advertise as their `max`
+    |> assign(:title_column_width, @title_column_width)
+    |> assign(:subtitle_column_width, @subtitle_column_width)
     # Content Limits
     |> assign(:posts_max_media, Settings.get_setting("posts_max_media", "10"))
-    |> assign(:posts_max_title_length, column_capped("posts_max_title_length"))
-    |> assign(:posts_max_subtitle_length, column_capped("posts_max_subtitle_length"))
+    |> assign(
+      :posts_max_title_length,
+      column_capped("posts_max_title_length", @title_column_width)
+    )
+    |> assign(
+      :posts_max_subtitle_length,
+      column_capped("posts_max_subtitle_length", @subtitle_column_width)
+    )
     |> assign(
       :posts_max_content_length,
       Settings.get_setting("posts_max_content_length", "50000")

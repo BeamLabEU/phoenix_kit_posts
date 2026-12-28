@@ -24,7 +24,7 @@
 - **The `phoenix_kit` floor is `>= 3.14.1 and < 4.0.0`**, up from 3.13.0. Run `mix deps.update phoenix_kit leaf mdex` on a host with an older core locked.
 - **Settings nothing implemented are gone from the settings page**: allow reposts, require approval, max mentions. Stored values are left alone. Title and subtitle limits stop at 255, the width of their columns, and a number outside its field's range is refused.
 - **Hashtags are read in any script** (`#привет`, `#हिन्दी`). A `#` inside a word, a URL or a `[[Page#Heading]]` wiki link no longer makes a tag.
-- Locked dependencies refreshed (`phoenix_kit` 3.14.1, `phoenix_kit_comments` 0.11.0, `leaf` 0.17.2, `mdex` 0.16.0, `plug` 1.21.0, among others).
+- Locked dependencies refreshed (`phoenix_kit` 3.14.1, `phoenix_kit_comments` 0.11.0, `leaf` 0.17.2, `mdex` 0.16.0, `plug` 1.21.0, among others). `mint` is locked at 1.12.2, which fixes CVE-2026-155482 (unbounded content-length values cost CPU); a host with an older mint locked should `mix deps.update mint`.
 
 ### Fixed
 

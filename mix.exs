@@ -88,12 +88,15 @@ defmodule PhoenixKitPosts.MixProject do
       pk_dep(:phoenix_kit, ">= 3.14.1 and < 4.0.0"),
       # Comments module for post detail page comments section. `Web.Details`
       # does an unguarded `use PhoenixKitComments.Embed` (first published in
-      # 0.2.6), so the dep is hard; 0.5 is the line this release is built and
-      # tested against.
+      # 0.2.6), so the dep is hard. `~> 0.5` admits the whole 0.x line from
+      # 0.5 up; the lock resolves 0.11.0, the line this release is built and
+      # tested against (it requires core >= 3.14.1, this module's own floor).
       {:phoenix_kit_comments, "~> 0.5"},
 
       # The post editor (`Web.Edit` renders `Leaf` directly, with wiki links).
-      # Match core's Leaf requirement and admit future 0.x releases.
+      # `~> 0.15` admits the whole 0.x line from 0.15 up (html_mode, the nonce
+      # attributes); core 3.14.1 asks `~> 0.17`, so the lock resolves 0.17.2,
+      # the line this release is built and tested against.
       {:leaf, "~> 0.15"},
 
       # LiveView is needed for the admin pages.
