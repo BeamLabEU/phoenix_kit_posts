@@ -1386,8 +1386,8 @@ defmodule PhoenixKitPosts do
   The post page's own rule: the module on, the `posts` key, then
   `Access.can_view_post?/2` (the author, a published post, or
   `posts.view_all` / `posts.manage_all`). The person's scope is read fresh
-  from the database. Nobody, an unknown person, or the module off means
-  none; core treats a raise as none too.
+  from the database. Nobody, an unknown person, a deactivated account, or the
+  module off means none; core treats a raise as none too.
   """
   @spec visible_resource_uuids([String.t()], keyword()) :: [String.t()]
   def visible_resource_uuids(post_uuids, opts) when is_list(post_uuids) do
@@ -1408,10 +1408,13 @@ defmodule PhoenixKitPosts do
     end
   end
 
+  # Every role the person holds (`narrow: false`): a ping has no session to say
+  # which one they act as, and with the role switcher on their default role
+  # alone would leave out someone who may open the post after switching.
   defp viewer_scope(user_uuid) when is_binary(user_uuid) do
     with true <- UUIDUtils.valid?(user_uuid),
-         %{} = user <- Auth.get_user(user_uuid) do
-      {:ok, Scope.for_user(user)}
+         %{is_active: true} = user <- Auth.get_user(user_uuid) do
+      {:ok, Scope.for_user(user, narrow: false)}
     else
       _ -> :error
     end

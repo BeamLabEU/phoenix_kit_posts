@@ -31,13 +31,16 @@ defmodule PhoenixKitPosts.Integration.MentionVisibilityTest do
 
   defp user_with(keys) do
     user = user_fixture()
+    give_role(user, keys)
+    user
+  end
 
+  defp give_role(user, keys) do
     {:ok, role} =
       Roles.create_role(%{name: "Role-#{System.unique_integer([:positive])}", description: "t"})
 
     for key <- keys, do: {:ok, _} = Permissions.grant_permission(role.uuid, key, nil)
     {:ok, _} = Roles.assign_role(user, role.name)
-    user
   end
 
   defp visible(user, posts),
@@ -59,6 +62,22 @@ defmodule PhoenixKitPosts.Integration.MentionVisibilityTest do
 
   test "someone without the posts key sees nothing, not even the public post", ctx do
     assert visible(user_with([]), [ctx.draft, ctx.public]) == []
+  end
+
+  test "a person is judged on every role they hold, not on their default one", ctx do
+    {:ok, _} = Settings.update_boolean_setting("role_switcher_enabled", true)
+
+    # Either order of the two roles: only one of them is the default.
+    for {first, second} <- [{["posts"], []}, {[], ["posts"]}] do
+      viewer = user_with(first)
+      give_role(viewer, second)
+      assert visible(viewer, [ctx.public]) == [ctx.public.uuid]
+    end
+  end
+
+  test "a deactivated account sees nothing", ctx do
+    ctx.author |> Ecto.Changeset.change(is_active: false) |> Repo.update!()
+    assert visible(ctx.author, [ctx.public]) == []
   end
 
   test "nothing with the module off", ctx do
