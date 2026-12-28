@@ -107,6 +107,8 @@
                     debounce={400}
                     toolbar={[:image, :video]}
                     upload_handler={:media_library}
+                    preserve_tags={PhoenixKitPosts.Grid.preserve_tags()}
+                    media_url={&PhoenixKitPosts.Grid.media_url/2}
                     wiki_links={%{resolve: true, follow: :modifier}}
                     script_nonce={PhoenixKitPosts.Web.CSP.nonce(:script) || ""}
                     style_nonce={PhoenixKitPosts.Web.CSP.nonce(:style)}

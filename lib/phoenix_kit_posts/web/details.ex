@@ -37,6 +37,7 @@ defmodule PhoenixKitPosts.Web.Details do
   alias PhoenixKit.Utils.HtmlSanitizer
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitPosts.Access
+  alias PhoenixKitPosts.Grid
   alias PhoenixKitPosts.Web.Dates
   alias PhoenixKitWeb.Actor
 
@@ -279,7 +280,7 @@ defmodule PhoenixKitPosts.Web.Details do
   # tested without mounting the page.
   @doc false
   def __render_content__(content, scope) when is_binary(content) and content != "" do
-    with {:ok, document} <- MDEx.parse_document(content, mdex_options()),
+    with {:ok, document} <- MDEx.parse_document(Grid.expand(content), mdex_options()),
          {:ok, html} <- MDEx.to_html(resolve_wiki_links(document, scope), mdex_options()) do
       HtmlSanitizer.sanitize(html)
     else
