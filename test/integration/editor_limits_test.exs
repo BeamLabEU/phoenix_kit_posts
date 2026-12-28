@@ -91,6 +91,40 @@ defmodule PhoenixKitPosts.Integration.EditorLimitsTest do
       names = PhoenixKitPosts.get_post(post.uuid, preload: [:tags]).tags |> Enum.map(& &1.name)
       assert Enum.sort(names) == ["one", "two"]
     end
+
+    test "a post already past the limit keeps its tags and gains none", ctx do
+      post = post_fixture(ctx.author)
+      {:ok, _} = PhoenixKitPosts.set_post_tags(post, ["one", "two", "three"])
+      {:ok, _} = Settings.update_setting("posts_max_tags", "2")
+
+      socket =
+        socket(ctx.author, %{
+          post: post,
+          content: "Body #four",
+          live_content: nil,
+          selected_tags: ["one", "two", "three"]
+        })
+
+      {:noreply, _} =
+        Web.Edit.handle_event(
+          "save",
+          %{"post" => %{"type" => "post", "status" => "draft", "title" => "Retitled"}},
+          socket
+        )
+
+      saved = PhoenixKitPosts.get_post(post.uuid, preload: [:tags])
+      assert saved.title == "Retitled"
+      assert saved.tags |> Enum.map(& &1.name) |> Enum.sort() == ["one", "three", "two"]
+    end
+
+    test "a # typed into the tag box is not part of the name", ctx do
+      socket = socket(ctx.author, %{selected_tags: [], tag_input_key: 0})
+
+      {:noreply, s} =
+        Web.Edit.handle_event("add_tag", %{"tag" => %{"name" => " #elixir "}}, socket)
+
+      assert s.assigns.selected_tags == ["elixir"]
+    end
   end
 
   describe "the settings page" do

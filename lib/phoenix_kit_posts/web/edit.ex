@@ -28,6 +28,7 @@ defmodule PhoenixKitPosts.Web.Edit do
 
   import Leaf, only: [leaf_editor: 1]
   alias PhoenixKit.Modules.Storage.URLSigner
+  alias PhoenixKit.RepoHelper
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitPosts.Access
@@ -161,11 +162,14 @@ defmodule PhoenixKitPosts.Web.Edit do
     # content, one per tag (same slug = same tag), at most `posts_max_tags`
     # (chips first, then hashtags in the order written). `save_post/5` makes
     # it the post's whole set, so a removed chip is detached unless its
-    # hashtag is still in the content.
+    # hashtag is still in the content. The limit stops new tags only: a post
+    # that already carries more keeps every chip its author did not remove.
+    chips = PhoenixKitPosts.normalize_tag_names(socket.assigns[:selected_tags] || [])
+
     tags =
-      ((socket.assigns[:selected_tags] || []) ++ PhoenixKitPosts.parse_hashtags(content || ""))
+      (chips ++ PhoenixKitPosts.parse_hashtags(content || ""))
       |> PhoenixKitPosts.normalize_tag_names()
-      |> Enum.take(int_setting("posts_max_tags", 20))
+      |> Enum.take(max(int_setting("posts_max_tags", 20), length(chips)))
 
     # Group membership is not a field of the post; `save_post/5` reconciles it.
     {group_ids, post_params} = Map.pop(post_params, "group_ids")
@@ -222,6 +226,8 @@ defmodule PhoenixKitPosts.Web.Edit do
       when is_binary(tag_name) do
     current_tags = socket.assigns.selected_tags
     max_tags = int_setting("posts_max_tags", 20)
+    # The box shows a "#" of its own, so a typed one is not part of the name.
+    tag_name = tag_name |> String.trim() |> String.trim_leading("#")
     tags = PhoenixKitPosts.normalize_tag_names(current_tags ++ [tag_name])
 
     socket =
@@ -476,9 +482,11 @@ defmodule PhoenixKitPosts.Web.Edit do
     URLSigner.signed_url(file_uuid, "original")
   end
 
-  defp save_post(socket, nil, post_params, tags, group_ids) do
-    # Convert scheduled_at from user's local time to UTC
-    post_params = convert_scheduled_at_to_utc(post_params, socket.assigns.current_user)
+  defp save_post(socket, nil, typed_params, tags, group_ids) do
+    # Convert scheduled_at from user's local time to UTC. A refused save shows
+    # `typed_params` again: the converted value in the datetime input would be
+    # read as local time by the next save and move the schedule.
+    post_params = convert_scheduled_at_to_utc(typed_params, socket.assigns.current_user)
     new_status = post_params["status"]
 
     # A post that is to be scheduled or public is created as a draft and then
@@ -520,7 +528,7 @@ defmodule PhoenixKitPosts.Web.Edit do
              :error,
              FormErrors.with_reason(gettext("Failed to create post"), reason)
            )
-           |> assign(:form, Component.to_form(post_params, as: :post))}
+           |> assign(:form, Component.to_form(typed_params, as: :post))}
       end
     rescue
       e ->
@@ -530,9 +538,10 @@ defmodule PhoenixKitPosts.Web.Edit do
     end
   end
 
-  defp save_post(socket, _post_uuid, post_params, tags, group_ids) do
-    # Convert scheduled_at from user's local time to UTC
-    post_params = convert_scheduled_at_to_utc(post_params, socket.assigns.current_user)
+  defp save_post(socket, _post_uuid, typed_params, tags, group_ids) do
+    # Convert scheduled_at from user's local time to UTC (a refused save shows
+    # `typed_params` again, as above)
+    post_params = convert_scheduled_at_to_utc(typed_params, socket.assigns.current_user)
     post = socket.assigns.post
     new_status = post_params["status"]
     old_status = post.status
@@ -556,18 +565,17 @@ defmodule PhoenixKitPosts.Web.Edit do
         # is logged as from the list page. A scheduled post is unscheduled
         # first, which cancels its pending job.
         new_status == "public" and old_status != "public" ->
-          with {:ok, post} <- leave_schedule(post, old_status),
-               {:ok, updated} <-
-                 PhoenixKitPosts.update_post(post, Map.delete(post_params, "status")) do
-            PhoenixKitPosts.publish_post(updated, Actor.opts(socket))
-          end
+          leaving_schedule(post, old_status, fn post ->
+            with {:ok, updated} <-
+                   PhoenixKitPosts.update_post(post, Map.delete(post_params, "status")) do
+              PhoenixKitPosts.publish_post(updated, Actor.opts(socket))
+            end
+          end)
 
         # Unscheduling a post (was scheduled, now something else)
         old_status == "scheduled" and new_status != "scheduled" ->
-          with {:ok, unscheduled_post} <- PhoenixKitPosts.unschedule_post(post) do
-            # Apply the new status/other changes
-            PhoenixKitPosts.update_post(unscheduled_post, post_params)
-          end
+          # Then the new status and the other changes
+          leaving_schedule(post, old_status, &PhoenixKitPosts.update_post(&1, post_params))
 
         # Regular update (not involving scheduling)
         true ->
@@ -590,7 +598,7 @@ defmodule PhoenixKitPosts.Web.Edit do
         {:noreply,
          socket
          |> put_flash(:error, FormErrors.with_reason(gettext("Failed to update post"), reason))
-         |> assign(:form, Component.to_form(post_params, as: :post))}
+         |> assign(:form, Component.to_form(typed_params, as: :post))}
     end
   rescue
     e ->
@@ -599,8 +607,23 @@ defmodule PhoenixKitPosts.Web.Edit do
       {:noreply, put_flash(socket, :error, gettext("Something went wrong. Please try again."))}
   end
 
-  defp leave_schedule(post, "scheduled"), do: PhoenixKitPosts.unschedule_post(post)
-  defp leave_schedule(post, _old_status), do: {:ok, post}
+  # Runs `save` on the post taken off its schedule, in one transaction: a save
+  # that is refused must leave the schedule and its pending job as they were,
+  # not a draft that will never publish under a "Failed to update post" flash.
+  defp leaving_schedule(post, "scheduled", save) do
+    repo = RepoHelper.repo()
+
+    repo.transaction(fn ->
+      with {:ok, unscheduled} <- PhoenixKitPosts.unschedule_post(post),
+           {:ok, saved} <- save.(unscheduled) do
+        saved
+      else
+        {:error, reason} -> repo.rollback(reason)
+      end
+    end)
+  end
+
+  defp leaving_schedule(post, _old_status, save), do: save.(post)
 
   # Takes a freshly created draft to the status the form asked for. Returns
   # the post and, when it could not get there, what to tell the author: the

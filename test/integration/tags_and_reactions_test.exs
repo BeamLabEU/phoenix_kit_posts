@@ -58,6 +58,12 @@ defmodule PhoenixKitPosts.Integration.TagsAndReactionsTest do
 
     test "reads hashtags in any script whole" do
       assert PhoenixKitPosts.parse_hashtags("#привет ja #töö") == ["привет", "töö"]
+      assert PhoenixKitPosts.parse_hashtags("#हिन्दी") == ["हिन्दी"]
+    end
+
+    test "reads a hashtag in Markdown emphasis or parentheses, not a link's anchor" do
+      assert PhoenixKitPosts.parse_hashtags("**#bold** (#aside) [top](#anchor)") ==
+               ["bold", "aside"]
     end
   end
 

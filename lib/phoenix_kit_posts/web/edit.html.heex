@@ -246,7 +246,9 @@
                     name="tag[name]"
                     form="tag-form"
                     value=""
+                    maxlength="100"
                     autocomplete="off"
+                    phx-mounted={@tag_input_key > 0 && Phoenix.LiveView.JS.focus()}
                     placeholder={gettext("Enter tag and press Enter")}
                     class="input w-full"
                   />

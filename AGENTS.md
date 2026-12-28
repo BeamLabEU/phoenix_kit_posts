@@ -177,13 +177,15 @@ Repo-local aliases:
   is already there (`{:error, :already_liked}` / `:already_disliked`), and
   removal deletes every row of the pair and lowers the counter by the number
   deleted. Never `get_by` on the pair: it raises on a duplicate.
-- Hashtags (`parse_hashtags/1`) start the text or follow whitespace and hold
-  letters of any script, digits and underscores, so a URL fragment and a
+- Hashtags (`parse_hashtags/1`) start the text or follow whitespace, `(`, `*`
+  or `~`, and hold letters of any script (combining marks included), digits
+  and underscores, so a URL fragment, `[text](#anchor)` and a
   `[[Page#Heading]]` wiki link are not tags.
 - Publishing from any page goes through `publish_post/2`: the list's buttons,
   the details page's status buttons and the editor's Status select (which
   saves the other fields first; a new post is created as a draft and then
-  published or scheduled). A scheduled post is unscheduled first. A new post
+  published or scheduled). A scheduled post is unscheduled first, in the editor in
+  one transaction with the save, so a refused save keeps its schedule. A new post
   that cannot be scheduled stays a draft and the editor says so in a warning
   flash on the post's edit page.
 - The editor's Groups card is reconciled at save (`Web.Edit.sync_groups/3`):
@@ -490,7 +492,7 @@ key needs its own entry in `@sub_key_backfills`.
 | `posts_max_title_length` | integer | 255 | Max title character length |
 | `posts_max_subtitle_length` | integer | 255 | Max subtitle character length (clamped to the `varchar(255)` column by `Web.Edit`) |
 | `posts_max_content_length` | integer | 50000 | Max content character length; the editor refuses a longer save |
-| `posts_max_tags` | integer | 20 | Max tags per post; the editor keeps the first N hashtags at save |
+| `posts_max_tags` | integer | 20 | Max tags per post; the editor adds no tag past it at save, and never detaches one the post already has |
 
 Settings are read and written through `PhoenixKit.Settings` (`*_with_module`
 writers tag them with module `"posts"`).

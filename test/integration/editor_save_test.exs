@@ -112,6 +112,52 @@ defmodule PhoenixKitPosts.Integration.EditorSaveTest do
     end
   end
 
+  describe "a refused save of a scheduled post" do
+    setup ctx do
+      post = post_fixture(ctx.author, title: "Planned")
+      {:ok, post} = PhoenixKitPosts.schedule_post(post, ~U[2999-01-01 10:00:00Z])
+      {:ok, post: post}
+    end
+
+    for status <- ["public", "draft"] do
+      test "keeps the schedule and its job (to #{status})", ctx do
+        s =
+          save(edit_socket(ctx.author, ctx.post), %{"title" => "", "status" => unquote(status)})
+
+        assert s.assigns.flash["error"]
+
+        assert %{status: "scheduled", scheduled_at: %DateTime{}} =
+                 Repo.get!(Post, ctx.post.uuid)
+
+        assert pending_jobs(ctx.post) == 1
+      end
+    end
+
+    test "shows the time as typed, not converted to UTC", ctx do
+      user = %{ctx.author | user_timezone: "Europe/Tallinn"}
+      typed = "2001-06-01T10:00"
+
+      s =
+        save(edit_socket(user, ctx.post), %{
+          "title" => "Planned",
+          "status" => "scheduled",
+          "scheduled_at" => typed
+        })
+
+      assert s.assigns.flash["error"]
+      assert s.assigns.form.params["scheduled_at"] == typed
+    end
+  end
+
+  defp pending_jobs(post) do
+    Repo.aggregate(
+      from(j in ScheduledJobs.ScheduledJob,
+        where: j.resource_uuid == ^post.uuid and j.status == "pending"
+      ),
+      :count
+    )
+  end
+
   describe "a refused save" do
     test "says which field and why", ctx do
       s =

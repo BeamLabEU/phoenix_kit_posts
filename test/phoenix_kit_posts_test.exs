@@ -270,7 +270,7 @@ defmodule PhoenixKitPostsTest do
 
       # `gettext(` and `ngettext(`, with the string on the same line or the
       # next (the formatter breaks a long call after the parenthesis).
-      string = ~S|"((?:[^"\\]\|\\.)*)"|
+      string = ~S/"((?:[^"\\]|\\.)*)"/
 
       for path <- Path.wildcard("lib/**/*.{ex,heex}") do
         source = File.read!(path)

@@ -68,7 +68,7 @@ msgid "Display view counter on posts"
 msgstr "Показывать счётчик просмотров на постах"
 
 #: lib/phoenix_kit_posts/web/details.ex:255
-#: lib/phoenix_kit_posts/web/edit.html.heex:355
+#: lib/phoenix_kit_posts/web/edit.html.heex:357
 #: lib/phoenix_kit_posts/web/posts.ex:584
 #: lib/phoenix_kit_posts/web/posts.html.heex:87
 #: lib/phoenix_kit_posts/web/settings.html.heex:152
@@ -158,7 +158,7 @@ msgid "Posts Settings"
 msgstr "Настройки постов"
 
 #: lib/phoenix_kit_posts/web/details.ex:256
-#: lib/phoenix_kit_posts/web/edit.html.heex:356
+#: lib/phoenix_kit_posts/web/edit.html.heex:358
 #: lib/phoenix_kit_posts/web/groups.ex:205
 #: lib/phoenix_kit_posts/web/posts.ex:585
 #: lib/phoenix_kit_posts/web/posts.html.heex:33
@@ -183,7 +183,7 @@ msgstr "Сбросить ВСЕ настройки постов к значен�
 msgid "Save Settings"
 msgstr "Сохранить настройки"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:401
+#: lib/phoenix_kit_posts/web/edit.html.heex:403
 #: lib/phoenix_kit_posts/web/group_edit.html.heex:166
 #: lib/phoenix_kit_posts/web/settings.html.heex:282
 #, elixir-autogen, elixir-format
@@ -206,7 +206,7 @@ msgid "Show View Count"
 msgstr "Показывать число просмотров"
 
 #: lib/phoenix_kit_posts/web/details.ex:257
-#: lib/phoenix_kit_posts/web/edit.html.heex:357
+#: lib/phoenix_kit_posts/web/edit.html.heex:359
 #: lib/phoenix_kit_posts/web/posts.ex:586
 #: lib/phoenix_kit_posts/web/posts.html.heex:89
 #: lib/phoenix_kit_posts/web/settings.html.heex:158
@@ -238,8 +238,8 @@ msgstr "Вернуть в черновики"
 msgid "Publish post"
 msgstr "Опубликовать пост"
 
-#: lib/phoenix_kit_posts/web/edit.ex:529
-#: lib/phoenix_kit_posts/web/edit.ex:599
+#: lib/phoenix_kit_posts/web/edit.ex:537
+#: lib/phoenix_kit_posts/web/edit.ex:607
 #, elixir-autogen, elixir-format
 msgid "Something went wrong. Please try again."
 msgstr "Что-то пошло не так. Попробуйте ещё раз."
@@ -274,14 +274,14 @@ msgstr "Группы"
 msgid "New group"
 msgstr "Новая группа"
 
-#: lib/phoenix_kit_posts/web/edit.ex:121
+#: lib/phoenix_kit_posts/web/edit.ex:122
 #, elixir-autogen, elixir-format
 msgid "New post"
 msgstr "Новый пост"
 
 #: lib/phoenix_kit_posts/web/details.ex:52
 #: lib/phoenix_kit_posts/web/details.ex:250
-#: lib/phoenix_kit_posts/web/edit.ex:52
+#: lib/phoenix_kit_posts/web/edit.ex:53
 #: lib/phoenix_kit_posts/web/posts.ex:579
 #: lib/phoenix_kit_posts/web/posts.html.heex:72
 #, elixir-autogen, elixir-format
@@ -289,7 +289,7 @@ msgid "Post"
 msgstr "Пост"
 
 #: lib/phoenix_kit_posts/web/details.ex:53
-#: lib/phoenix_kit_posts/web/edit.ex:53
+#: lib/phoenix_kit_posts/web/edit.ex:54
 #: lib/phoenix_kit_posts/web/group_edit.ex:55
 #: lib/phoenix_kit_posts/web/groups.ex:50
 #: lib/phoenix_kit_posts/web/posts.ex:68
@@ -304,7 +304,7 @@ msgid "Settings"
 msgstr "Настройки"
 
 #: lib/phoenix_kit_posts/web/details.ex:246
-#: lib/phoenix_kit_posts/web/edit.html.heex:286
+#: lib/phoenix_kit_posts/web/edit.html.heex:288
 #: lib/phoenix_kit_posts/web/groups.ex:201
 #: lib/phoenix_kit_posts/web/posts.ex:370
 #, elixir-autogen, elixir-format
@@ -333,18 +333,18 @@ msgstr "У вас нет прав на просмотр этого поста"
 msgid "You don't have permission to add posts to this group"
 msgstr "У вас нет прав на добавление постов в эту группу"
 
-#: lib/phoenix_kit_posts/web/edit.ex:457
+#: lib/phoenix_kit_posts/web/edit.ex:463
 #, elixir-autogen, elixir-format
 msgid "No post with this title yet. Ctrl/Cmd-click to start one."
 msgstr "Поста с таким заголовком пока нет. Ctrl/Cmd-клик, чтобы создать его."
 
-#: lib/phoenix_kit_posts/web/edit.ex:140
+#: lib/phoenix_kit_posts/web/edit.ex:141
 #: lib/phoenix_kit_posts/web/group_edit.ex:101
 #, elixir-autogen, elixir-format
 msgid "Edit %{name}"
 msgstr "Изменить %{name}"
 
-#: lib/phoenix_kit_posts/web/edit.ex:135
+#: lib/phoenix_kit_posts/web/edit.ex:136
 #: lib/phoenix_kit_posts/web/group_edit.ex:96
 #, elixir-autogen, elixir-format
 msgid "Untitled"
@@ -383,7 +383,7 @@ msgstr "Все группы"
 msgid "Are you sure you want to delete this group? Posts will not be deleted."
 msgstr "Удалить эту группу? Посты не будут удалены."
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:412
+#: lib/phoenix_kit_posts/web/edit.html.heex:414
 #: lib/phoenix_kit_posts/web/group_edit.html.heex:160
 #, elixir-autogen, elixir-format
 msgid "Cancel"
@@ -597,7 +597,7 @@ msgstr "Идентификатор для URL. Оставьте пустым, ч
 #: lib/phoenix_kit_posts/web/details.ex:244
 #: lib/phoenix_kit_posts/web/details.ex:253
 #: lib/phoenix_kit_posts/web/details.ex:259
-#: lib/phoenix_kit_posts/web/edit.html.heex:282
+#: lib/phoenix_kit_posts/web/edit.html.heex:284
 #: lib/phoenix_kit_posts/web/groups.ex:199
 #: lib/phoenix_kit_posts/web/groups.ex:207
 #: lib/phoenix_kit_posts/web/posts.ex:368
@@ -643,8 +643,8 @@ msgstr "У вас нет прав на удаление этой группы"
 msgid "You don't have permission to edit this group"
 msgstr "У вас нет прав на изменение этой группы"
 
-#: lib/phoenix_kit_posts/web/edit.ex:99
-#: lib/phoenix_kit_posts/web/edit.ex:191
+#: lib/phoenix_kit_posts/web/edit.ex:100
+#: lib/phoenix_kit_posts/web/edit.ex:195
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to edit this post"
 msgstr "У вас нет прав на изменение этого поста"
@@ -808,12 +808,12 @@ msgstr "Комментарии"
 msgid "Content"
 msgstr "Содержание"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:367
+#: lib/phoenix_kit_posts/web/edit.html.heex:369
 #, elixir-autogen, elixir-format
 msgid "Control post visibility"
 msgstr "Управляет видимостью поста"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:404
+#: lib/phoenix_kit_posts/web/edit.html.heex:406
 #, elixir-autogen, elixir-format
 msgid "Create Post"
 msgstr "Создать пост"
@@ -833,12 +833,12 @@ msgstr "Создайте свой первый пост, чтобы начать
 msgid "Created"
 msgstr "Создан"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:278
+#: lib/phoenix_kit_posts/web/edit.html.heex:280
 #, elixir-autogen, elixir-format
 msgid "Created by:"
 msgstr "Автор:"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:294
+#: lib/phoenix_kit_posts/web/edit.html.heex:296
 #, elixir-autogen, elixir-format
 msgid "Created:"
 msgstr "Создан:"
@@ -861,7 +861,7 @@ msgstr[0] "Удалён %{count} пост"
 msgstr[1] "Удалено %{count} поста"
 msgstr[2] "Удалено %{count} постов"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:341
+#: lib/phoenix_kit_posts/web/edit.html.heex:343
 #, elixir-autogen, elixir-format
 msgid "Different types have different display layouts"
 msgstr "Разные типы отображаются по-разному"
@@ -886,7 +886,7 @@ msgstr "Редактировать"
 msgid "Enter post title..."
 msgstr "Введите заголовок поста..."
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:250
+#: lib/phoenix_kit_posts/web/edit.html.heex:252
 #, elixir-autogen, elixir-format
 msgid "Enter tag and press Enter"
 msgstr "Введите тег и нажмите Enter"
@@ -896,7 +896,7 @@ msgstr "Введите тег и нажмите Enter"
 msgid "Failed to add posts to group"
 msgstr "Не удалось добавить посты в группу"
 
-#: lib/phoenix_kit_posts/web/edit.ex:521
+#: lib/phoenix_kit_posts/web/edit.ex:529
 #, elixir-autogen, elixir-format
 msgid "Failed to create post"
 msgstr "Не удалось создать пост"
@@ -912,7 +912,7 @@ msgstr "Не удалось удалить пост"
 msgid "Failed to publish post"
 msgstr "Не удалось опубликовать пост"
 
-#: lib/phoenix_kit_posts/web/edit.ex:592
+#: lib/phoenix_kit_posts/web/edit.ex:600
 #: lib/phoenix_kit_posts/web/posts.ex:226
 #, elixir-autogen, elixir-format
 msgid "Failed to update post"
@@ -1008,27 +1008,27 @@ msgstr "Распределяйте посты по личным коллекци
 msgid "Page %{page}"
 msgstr "Страница %{page}"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:334
+#: lib/phoenix_kit_posts/web/edit.html.heex:336
 #, elixir-autogen, elixir-format
 msgid "Post (Full content)"
 msgstr "Пост (полный текст)"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:271
+#: lib/phoenix_kit_posts/web/edit.html.heex:273
 #, elixir-autogen, elixir-format
 msgid "Post Info"
 msgstr "Сведения о посте"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:322
+#: lib/phoenix_kit_posts/web/edit.html.heex:324
 #, elixir-autogen, elixir-format
 msgid "Post Settings"
 msgstr "Настройки поста"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:329
+#: lib/phoenix_kit_posts/web/edit.html.heex:331
 #, elixir-autogen, elixir-format
 msgid "Post Type"
 msgstr "Тип поста"
 
-#: lib/phoenix_kit_posts/web/edit.ex:643
+#: lib/phoenix_kit_posts/web/edit.ex:666
 #, elixir-autogen, elixir-format
 msgid "Post created successfully"
 msgstr "Пост создан"
@@ -1045,7 +1045,7 @@ msgid "Post moved to drafts"
 msgstr "Пост перемещён в черновики"
 
 #: lib/phoenix_kit_posts/web/details.ex:77
-#: lib/phoenix_kit_posts/web/edit.ex:73
+#: lib/phoenix_kit_posts/web/edit.ex:74
 #: lib/phoenix_kit_posts/web/posts.ex:360
 #, elixir-autogen, elixir-format
 msgid "Post not found"
@@ -1061,12 +1061,12 @@ msgstr "Пост опубликован"
 msgid "Post status updated to %{status}"
 msgstr "Статус поста изменён на «%{status}»"
 
-#: lib/phoenix_kit_posts/web/edit.ex:586
+#: lib/phoenix_kit_posts/web/edit.ex:594
 #, elixir-autogen, elixir-format
 msgid "Post updated successfully"
 msgstr "Пост обновлён"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:385
+#: lib/phoenix_kit_posts/web/edit.html.heex:387
 #, elixir-autogen, elixir-format
 msgid "Post will be published at this time"
 msgstr "Пост будет опубликован в это время"
@@ -1106,7 +1106,7 @@ msgstr[2] "Опубликовано %{count} постов"
 msgid "Repost"
 msgstr "Репост"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:336
+#: lib/phoenix_kit_posts/web/edit.html.heex:338
 #, elixir-autogen, elixir-format
 msgid "Repost (Share existing)"
 msgstr "Репост (поделиться существующим)"
@@ -1117,7 +1117,7 @@ msgid "SEO Slug"
 msgstr "SEO-слаг"
 
 #: lib/phoenix_kit_posts/web/details.ex:258
-#: lib/phoenix_kit_posts/web/edit.html.heex:360
+#: lib/phoenix_kit_posts/web/edit.html.heex:362
 #: lib/phoenix_kit_posts/web/posts.ex:587
 #: lib/phoenix_kit_posts/web/posts.html.heex:39
 #: lib/phoenix_kit_posts/web/posts.html.heex:91
@@ -1125,7 +1125,7 @@ msgstr "SEO-слаг"
 msgid "Scheduled"
 msgstr "Запланирован"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:376
+#: lib/phoenix_kit_posts/web/edit.html.heex:378
 #: lib/phoenix_kit_posts/web/form_errors.ex:52
 #, elixir-autogen, elixir-format
 msgid "Scheduled Publish Time"
@@ -1159,7 +1159,7 @@ msgstr "Выбрано постов: %{count}"
 msgid "Snippet"
 msgstr "Заметка"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:335
+#: lib/phoenix_kit_posts/web/edit.html.heex:337
 #, elixir-autogen, elixir-format
 msgid "Snippet (Short update)"
 msgstr "Заметка (короткое обновление)"
@@ -1169,7 +1169,7 @@ msgstr "Заметка (короткое обновление)"
 msgid "Stats"
 msgstr "Статистика"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:349
+#: lib/phoenix_kit_posts/web/edit.html.heex:351
 #: lib/phoenix_kit_posts/web/posts.html.heex:82
 #: lib/phoenix_kit_posts/web/posts.html.heex:199
 #, elixir-autogen, elixir-format
@@ -1219,7 +1219,7 @@ msgstr "Убрать лайк"
 msgid "Unpublished"
 msgstr "Не опубликованы"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:404
+#: lib/phoenix_kit_posts/web/edit.html.heex:406
 #, elixir-autogen, elixir-format
 msgid "Update Post"
 msgstr "Обновить пост"
@@ -1284,17 +1284,17 @@ msgstr "Слаг"
 msgid "Subtitle"
 msgstr "Подзаголовок"
 
-#: lib/phoenix_kit_posts/web/edit.ex:615
+#: lib/phoenix_kit_posts/web/edit.ex:638
 #, elixir-autogen, elixir-format
 msgid "The post was saved as a draft: it could not be published."
 msgstr "Пост сохранён как черновик: опубликовать его не удалось."
 
-#: lib/phoenix_kit_posts/web/edit.ex:629
+#: lib/phoenix_kit_posts/web/edit.ex:652
 #, elixir-autogen, elixir-format
 msgid "The post was saved as a draft: it could not be scheduled"
 msgstr "Пост сохранён как черновик: запланировать его не удалось"
 
-#: lib/phoenix_kit_posts/web/edit.ex:635
+#: lib/phoenix_kit_posts/web/edit.ex:658
 #, elixir-autogen, elixir-format
 msgid "The post was saved as a draft: it has no valid publish time."
 msgstr "Пост сохранён как черновик: у него нет допустимого времени публикации."
@@ -1334,7 +1334,7 @@ msgstr "Максимум символов в подзаголовке поста
 msgid "Maximum characters for post title (10-255)"
 msgstr "Максимум символов в заголовке поста (10-255)"
 
-#: lib/phoenix_kit_posts/web/edit.ex:200
+#: lib/phoenix_kit_posts/web/edit.ex:204
 #, elixir-autogen, elixir-format
 msgid "Post not saved: the content is %{count} characters long, the limit is %{max}"
 msgstr "Пост не сохранён: длина содержимого %{count} символов, ограничение %{max}"
@@ -1344,12 +1344,12 @@ msgstr "Пост не сохранён: длина содержимого %{coun
 msgid "Showing the first %{count} groups. Search to find the others."
 msgstr "Показаны первые %{count} групп. Остальные можно найти поиском."
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:306
+#: lib/phoenix_kit_posts/web/edit.html.heex:308
 #, elixir-autogen, elixir-format
 msgid "Slug:"
 msgstr "Слаг:"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:256
+#: lib/phoenix_kit_posts/web/edit.html.heex:258
 #, elixir-autogen, elixir-format
 msgid "Tags are automatically extracted from #hashtags in content. A tag whose #hashtag is still in the content stays after saving: remove the hashtag too."
 msgstr "Теги автоматически извлекаются из #хештегов в содержимом. Тег, чей #хештег остаётся в содержимом, сохранится после сохранения: удалите и хештег."

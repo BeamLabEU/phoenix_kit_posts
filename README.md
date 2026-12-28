@@ -97,7 +97,7 @@ Settings are managed through the PhoenixKit Settings API and can be configured v
 | `posts_max_title_length` | integer | `255` | Max title character length |
 | `posts_max_subtitle_length` | integer | `255` | Max subtitle character length |
 | `posts_max_content_length` | integer | `50000` | Max content character length; the editor refuses a longer save |
-| `posts_max_tags` | integer | `20` | Max tags per post; the editor keeps the first N hashtags at save |
+| `posts_max_tags` | integer | `20` | Max tags per post; the editor adds no tag past it at save, and never detaches one the post already has |
 
 ### Removing this module
 
