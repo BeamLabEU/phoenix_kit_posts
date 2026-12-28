@@ -16,12 +16,12 @@ defmodule PhoenixKitPosts.Integration.FormOwnershipTest do
     {:ok, author: user_fixture(), other: user_fixture()}
   end
 
-  defp socket(user, assigns) do
+  defp socket(user, assigns, permissions \\ ["posts"]) do
     scope = %Scope{
       user: user,
       authenticated?: true,
       cached_roles: MapSet.new(),
-      cached_permissions: MapSet.new(["posts"])
+      cached_permissions: MapSet.new(permissions)
     }
 
     %Phoenix.LiveView.Socket{
@@ -140,5 +140,150 @@ defmodule PhoenixKitPosts.Integration.FormOwnershipTest do
 
     assert s.assigns.flash["error"] =~ "permission"
     assert PhoenixKitPosts.get_group(group.uuid).name == "Not mine"
+  end
+
+  # `Scope.can?/2` grants nothing on a disabled or unregistered module, so the
+  # `posts.manage_all` tests need the module on.
+  defp enable_module do
+    unless PhoenixKitPosts in PhoenixKit.ModuleRegistry.all_modules() do
+      :ok = PhoenixKit.ModuleRegistry.register(PhoenixKitPosts)
+      on_exit(fn -> PhoenixKit.ModuleRegistry.unregister(PhoenixKitPosts) end)
+    end
+
+    {:ok, _} = PhoenixKit.Settings.update_setting("posts_enabled", "true")
+    :ok
+  end
+
+  test "a posts.manage_all holder edits another user's group, which stays the owner's", ctx do
+    enable_module()
+    {:ok, group} = PhoenixKitPosts.create_group(ctx.other.uuid, %{name: "Not mine"})
+
+    params = %{"name" => "Renamed", "slug" => group.slug, "visibility" => "public"}
+
+    {:noreply, s} =
+      Web.GroupEdit.handle_event(
+        "save",
+        %{"post_group" => params},
+        socket(ctx.author, %{group: group}, ["posts", "posts.manage_all"])
+      )
+
+    assert s.assigns.flash["info"] =~ "updated"
+    saved = PhoenixKitPosts.get_group(group.uuid)
+    assert saved.name == "Renamed"
+    assert saved.user_uuid == ctx.other.uuid
+
+    # The feed names who changed it, not the owner.
+    assert_activity_count("group.updated", group.uuid, 1)
+
+    actor =
+      Repo.one(
+        from(a in "phoenix_kit_activities",
+          where: a.action == "group.updated" and a.resource_uuid == type(^group.uuid, Ecto.UUID),
+          select: type(a.actor_uuid, Ecto.UUID)
+        )
+      )
+
+    assert actor == ctx.author.uuid
+  end
+
+  test "update_group/2 without an actor logs the owner; a refused update logs nothing", ctx do
+    {:ok, group} = PhoenixKitPosts.create_group(ctx.other.uuid, %{name: "Mine"})
+
+    {:error, _} = PhoenixKitPosts.update_group(group, %{name: ""})
+    assert_activity_count("group.updated", group.uuid, 0)
+
+    {:ok, _} = PhoenixKitPosts.update_group(group, %{name: "Mine too"})
+    assert_activity_count("group.updated", group.uuid, 1)
+  end
+
+  # `PostGroup.changeset/2` casts the counter, the position and the cover as
+  # well as the owner; the form offers none of them.
+  test "a crafted group save changes only the fields the form has", ctx do
+    {:ok, group} = PhoenixKitPosts.create_group(ctx.author.uuid, %{name: "Board"})
+
+    params = %{
+      "name" => "Renamed",
+      "slug" => group.slug,
+      "visibility" => "private",
+      "post_count" => "9999",
+      "position" => "7",
+      "user_uuid" => ctx.other.uuid
+    }
+
+    {:noreply, s} =
+      Web.GroupEdit.handle_event(
+        "save",
+        %{"post_group" => params},
+        socket(ctx.author, %{group: group})
+      )
+
+    assert s.assigns.flash["info"] =~ "updated"
+    saved = PhoenixKitPosts.get_group(group.uuid)
+    assert saved.name == "Renamed"
+    assert saved.is_public == false
+    assert saved.post_count == group.post_count
+    assert saved.position == group.position
+    assert saved.user_uuid == ctx.author.uuid
+  end
+
+  test "the form speaks of the owner, not \"you\", on someone else's group", ctx do
+    enable_module()
+    {:ok, group} = PhoenixKitPosts.create_group(ctx.other.uuid, %{name: "Not mine"})
+    {:ok, own} = PhoenixKitPosts.create_group(ctx.author.uuid, %{name: "Mine"})
+
+    render = fn group ->
+      {:noreply, s} =
+        Web.GroupEdit.handle_params(
+          %{"id" => group.uuid},
+          "/admin/posts/groups/#{group.uuid}/edit",
+          socket(ctx.author, %{project_title: "Test", group: nil, form: nil}, [
+            "posts",
+            "posts.manage_all"
+          ])
+        )
+
+      s.assigns
+      |> Map.merge(%{url_path: "/admin/posts/groups", current_locale: "en"})
+      |> Web.GroupEdit.render()
+      |> Phoenix.LiveViewTest.rendered_to_string()
+    end
+
+    theirs = render.(group)
+    assert theirs =~ "Only visible to its owner"
+    assert theirs =~ "unique among the owner&#39;s groups"
+    refute theirs =~ "Only visible to you"
+    refute theirs =~ "your group"
+
+    mine = render.(own)
+    assert mine =~ "Only visible to you"
+    assert mine =~ "unique among your groups"
+    refute mine =~ "its owner"
+  end
+
+  test "the edit form loads another user's group only for a posts.manage_all holder", ctx do
+    enable_module()
+    {:ok, group} = PhoenixKitPosts.create_group(ctx.other.uuid, %{name: "Not mine"})
+
+    base = %{project_title: "Test", group: nil, form: nil}
+
+    {:noreply, plain} =
+      Web.GroupEdit.handle_params(
+        %{"id" => group.uuid},
+        "/admin/posts/groups/#{group.uuid}/edit",
+        socket(ctx.author, base)
+      )
+
+    assert plain.assigns.flash["error"] =~ "permission"
+    assert plain.assigns.form == nil
+
+    {:noreply, admin} =
+      Web.GroupEdit.handle_params(
+        %{"id" => group.uuid},
+        "/admin/posts/groups/#{group.uuid}/edit",
+        socket(ctx.author, base, ["posts", "posts.manage_all"])
+      )
+
+    assert admin.assigns.group.uuid == group.uuid
+    assert admin.assigns.form.params["name"] == "Not mine"
   end
 end

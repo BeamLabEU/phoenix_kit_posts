@@ -10,9 +10,13 @@
       </h1>
       <p class="text-sm text-base-content/60 mt-0.5">
         <%= if @group.uuid do %>
-          Edit your group details and settings
+          <%= if @own_group do %>
+            {gettext("Edit your group details and settings")}
+          <% else %>
+            {gettext("Edit this group's details and settings")}
+          <% end %>
         <% else %>
-          Create a new collection to organize your posts
+          {gettext("Create a new collection to organize your posts")}
         <% end %>
       </p>
     </.admin_page_header>
@@ -31,17 +35,17 @@
             <%!-- Group Name --%>
             <div class="fieldset">
               <label class="label">
-                <span class="fieldset-legend font-medium">Group Name *</span>
+                <span class="fieldset-legend font-medium">{gettext("Group Name *")}</span>
               </label>
               <.input
                 field={@form[:name]}
                 type="text"
-                placeholder="e.g., Product Updates, Travel Photos, Recipes"
+                placeholder={gettext("e.g., Product Updates, Travel Photos, Recipes")}
                 required
               />
               <label class="label">
                 <span class="fieldset-label text-base-content/70">
-                  A descriptive name for this collection
+                  {gettext("A descriptive name for this collection")}
                 </span>
               </label>
             </div>
@@ -49,16 +53,16 @@
             <%!-- Description --%>
             <div class="fieldset">
               <label class="label">
-                <span class="fieldset-legend font-medium">Description</span>
+                <span class="fieldset-legend font-medium">{gettext("Description")}</span>
               </label>
               <.textarea
                 field={@form[:description]}
-                placeholder="Optional description of what this group contains..."
+                placeholder={gettext("Optional description of what this group contains...")}
                 rows="3"
               />
               <label class="label">
                 <span class="fieldset-label text-base-content/70">
-                  Help yourself remember what this group is for
+                  {gettext("Help yourself remember what this group is for")}
                 </span>
               </label>
             </div>
@@ -66,17 +70,16 @@
             <%!-- Slug --%>
             <div class="fieldset">
               <label class="label">
-                <span class="fieldset-legend font-medium">URL Slug *</span>
+                <span class="fieldset-legend font-medium">{gettext("URL Slug")}</span>
               </label>
               <.input
                 field={@form[:slug]}
                 type="text"
-                placeholder="auto-generated-from-name"
-                required
+                placeholder={gettext("auto-generated-from-name")}
               />
               <label class="label">
                 <span class="fieldset-label text-base-content/70">
-                  URL-friendly identifier. Leave empty to auto-generate from name.
+                  {gettext("URL-friendly identifier. Leave empty to auto-generate from name.")}
                 </span>
               </label>
 
@@ -84,17 +87,25 @@
               <div class="alert alert-info mt-2">
                 <.icon name="hero-information-circle" class="w-5 h-5" />
                 <div class="text-sm">
-                  <p class="font-semibold mb-1">Slug Format:</p>
+                  <p class="font-semibold mb-1">{gettext("Slug Format:")}</p>
                   <p class="text-xs">
-                    Only lowercase letters, numbers, and hyphens. Must be unique among your groups.
+                    <%= if @own_group do %>
+                      {gettext(
+                        "Only lowercase letters, numbers, and hyphens. Must be unique among your groups."
+                      )}
+                    <% else %>
+                      {gettext(
+                        "Only lowercase letters, numbers, and hyphens. Must be unique among the owner's groups."
+                      )}
+                    <% end %>
                   </p>
                   <div class="mt-2 space-y-1">
                     <p class="text-xs text-success">
-                      ✓ Valid: <code>my-collection</code>, <code>photos-2025</code>,
+                      ✓ {gettext("Valid:")} <code>my-collection</code>, <code>photos-2025</code>,
                       <code>recipes</code>
                     </p>
                     <p class="text-xs text-error">
-                      ✗ Invalid: <code>My Collection</code>, <code>photos_2025</code>,
+                      ✗ {gettext("Invalid:")} <code>My Collection</code>, <code>photos_2025</code>,
                       <code>-recipes</code>
                     </p>
                   </div>
@@ -105,18 +116,21 @@
             <%!-- Visibility --%>
             <div class="fieldset">
               <label class="label">
-                <span class="fieldset-legend font-medium">Visibility</span>
+                <span class="fieldset-legend font-medium">{gettext("Visibility")}</span>
               </label>
               <.select
                 field={@form[:visibility]}
                 options={[
-                  {"Public - Visible to everyone", "public"},
-                  {"Private - Only visible to you", "private"}
+                  {gettext("Public - Visible to everyone"), "public"},
+                  {if(@own_group,
+                     do: gettext("Private - Only visible to you"),
+                     else: gettext("Private - Only visible to its owner")
+                   ), "private"}
                 ]}
               />
               <label class="label">
                 <span class="fieldset-label text-base-content/70">
-                  Control who can see this group and its posts
+                  {gettext("Control who can see this group and its posts")}
                 </span>
               </label>
             </div>
@@ -126,9 +140,11 @@
               <div class="alert">
                 <.icon name="hero-information-circle" class="w-5 h-5" />
                 <div class="text-sm">
-                  <p class="font-semibold">Editing Existing Group</p>
+                  <p class="font-semibold">{gettext("Editing Existing Group")}</p>
                   <p class="text-xs mt-1">
-                    Created on {Calendar.strftime(@group.inserted_at, "%B %d, %Y")}
+                    {gettext("Created on %{date}",
+                      date: Dates.short_date(@group.inserted_at)
+                    )}
                   </p>
                 </div>
               </div>
@@ -141,16 +157,16 @@
                 phx-click="cancel"
                 class="btn btn-ghost btn-outline"
               >
-                <.icon name="hero-x-mark" class="w-4 h-4 mr-2" /> Cancel
+                <.icon name="hero-x-mark" class="w-4 h-4 mr-2" /> {gettext("Cancel")}
               </button>
 
               <button
                 type="submit"
                 class="btn btn-primary"
-                phx-disable-with="Saving..."
+                phx-disable-with={gettext("Saving...")}
               >
                 <.icon name="hero-check" class="w-4 h-4 mr-2" />
-                {if @group.uuid, do: "Update Group", else: "Create Group"}
+                {if @group.uuid, do: gettext("Update Group"), else: gettext("Create Group")}
               </button>
             </div>
           </.form>

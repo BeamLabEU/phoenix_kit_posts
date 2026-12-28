@@ -106,6 +106,137 @@ defmodule PhoenixKitPosts.Integration.PostListFiltersTest do
     end
   end
 
+  describe "?tag=" do
+    test "lists only posts with that tag, and counts only them", ctx do
+      tagged = post_fixture(ctx.author, status: "public")
+      _untagged = post_fixture(ctx.author, status: "public")
+      {:ok, [tag]} = PhoenixKitPosts.add_tags_to_post(tagged, ["spring"])
+
+      assigns = load(ctx.author, %{"tag" => tag.uuid})
+
+      assert assigns.filter_tag == tag.uuid
+      assert uuids(assigns) == [tagged.uuid]
+      assert assigns.total_count == 1
+    end
+
+    test "Refresh drops a tag filter whose tag is no longer on any post", ctx do
+      tagged = post_fixture(ctx.author, status: "public")
+      other = post_fixture(ctx.author, status: "public")
+      {:ok, [tag]} = PhoenixKitPosts.add_tags_to_post(tagged, ["spring"])
+
+      assigns = load(ctx.author, %{"tag" => tag.uuid})
+      assert uuids(assigns) == [tagged.uuid]
+
+      # Deleted elsewhere while this page is open.
+      {:ok, _} = PhoenixKitPosts.delete_post(tagged)
+
+      {:noreply, s} =
+        Web.Posts.handle_event("refresh", %{}, %Phoenix.LiveView.Socket{assigns: assigns})
+
+      # The select no longer has the tag, so the list is not filtered by it.
+      assert s.assigns.tags == []
+      assert s.assigns.filter_tag == "all"
+      assert uuids(s.assigns) == [other.uuid]
+    end
+
+    test "Refresh drops a group filter whose group is gone", ctx do
+      inside = post_fixture(ctx.author)
+      outside = post_fixture(ctx.author)
+      {:ok, 1} = PhoenixKitPosts.add_posts_to_group([inside.uuid], ctx.group.uuid)
+
+      assigns = load(ctx.author, %{"group" => ctx.group.uuid})
+      assert uuids(assigns) == [inside.uuid]
+
+      {:ok, _} = PhoenixKitPosts.delete_group(ctx.group)
+
+      {:noreply, s} =
+        Web.Posts.handle_event("refresh", %{}, %Phoenix.LiveView.Socket{assigns: assigns})
+
+      assert s.assigns.filter_group == "all"
+      assert uuids(s.assigns) == Enum.sort([inside.uuid, outside.uuid])
+    end
+
+    test "the select offers the tags on posts the viewer may see", ctx do
+      published = post_fixture(ctx.author, status: "public")
+      draft = post_fixture(ctx.author, status: "draft")
+      {:ok, _} = PhoenixKitPosts.add_tags_to_post(published, ["open"])
+      {:ok, _} = PhoenixKitPosts.add_tags_to_post(draft, ["secret plan"])
+
+      tag_names = fn assigns -> assigns.tags |> Enum.map(& &1.name) |> Enum.sort() end
+
+      assert tag_names.(load(ctx.author, %{})) == ["open", "secret plan"]
+      # Another user without `posts.view_all` never learns the draft's tag.
+      assert tag_names.(load(ctx.other, %{})) == ["open"]
+    end
+
+    test "a tag used only on a post the viewer may not see is ignored", ctx do
+      draft = post_fixture(ctx.author, status: "draft")
+      public = post_fixture(ctx.author, status: "public")
+      {:ok, [tag]} = PhoenixKitPosts.add_tags_to_post(draft, ["hidden"])
+
+      assigns = load(ctx.other, %{"tag" => tag.uuid})
+
+      assert assigns.filter_tag == "all"
+      assert uuids(assigns) == [public.uuid]
+    end
+
+    test "a value that is no tag is ignored, not a crash", ctx do
+      post = post_fixture(ctx.author)
+
+      assigns = load(ctx.author, %{"tag" => "nonsense"})
+
+      assert assigns.filter_tag == "all"
+      assert post.uuid in uuids(assigns)
+    end
+
+    test "the tag list is read once, not on every filter or page change", ctx do
+      first = post_fixture(ctx.author, status: "public")
+      {:ok, _} = PhoenixKitPosts.add_tags_to_post(first, ["early"])
+
+      assigns = load(ctx.author, %{})
+      assert Enum.map(assigns.tags, & &1.name) == ["early"]
+
+      later = post_fixture(ctx.author, status: "public")
+      {:ok, _} = PhoenixKitPosts.add_tags_to_post(later, ["late"])
+
+      {:noreply, s} =
+        Web.Posts.handle_params(
+          %{"page" => "1"},
+          "/admin/posts",
+          %Phoenix.LiveView.Socket{assigns: assigns}
+        )
+
+      assert Enum.map(s.assigns.tags, & &1.name) == ["early"]
+
+      # Refresh reads it again.
+      {:noreply, s} = Web.Posts.handle_event("refresh", %{}, s)
+      assert Enum.map(s.assigns.tags, & &1.name) == ["early", "late"]
+    end
+
+    test "offers at most 200 tags, the most used, and keeps a filter outside them", ctx do
+      post = post_fixture(ctx.author, status: "public")
+      names = for n <- 1..200, do: "t#{String.pad_leading(Integer.to_string(n), 3, "0")}"
+      {:ok, _} = PhoenixKitPosts.add_tags_to_post(post, names)
+
+      # Used once, like the others, and last by name: outside the cap.
+      rare_post = post_fixture(ctx.author, status: "public")
+      {:ok, [rare]} = PhoenixKitPosts.add_tags_to_post(rare_post, ["zz_rare"])
+      # Used twice: inside the cap.
+      {:ok, [popular]} = PhoenixKitPosts.add_tags_to_post(rare_post, ["t200"])
+
+      assigns = load(ctx.author, %{})
+      assert length(assigns.tags) == 200
+      refute Enum.any?(assigns.tags, &(&1.uuid == rare.uuid))
+      assert Enum.any?(assigns.tags, &(&1.uuid == popular.uuid))
+      assert Enum.map(assigns.tags, & &1.name) == Enum.sort(Enum.map(assigns.tags, & &1.name))
+
+      filtered = load(ctx.author, %{"tag" => rare.uuid})
+      assert filtered.filter_tag == rare.uuid
+      assert Enum.any?(filtered.tags, &(&1.uuid == rare.uuid))
+      assert uuids(filtered) == [rare_post.uuid]
+    end
+  end
+
   describe "the search box" do
     # A form with `phx-change` but no `phx-submit` is submitted by the browser
     # on Enter, to `?search[query]=…` — a nested param this page cannot render.
