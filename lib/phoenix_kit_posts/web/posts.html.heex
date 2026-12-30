@@ -16,7 +16,7 @@
     </div>
 
     <%!-- Statistics Summary --%>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
       <div class="stat bg-base-200 rounded-xl">
         <div class="stat-title">{gettext("Total Posts")}</div>
         <div class="stat-value text-primary">{@stats.total}</div>
@@ -33,6 +33,12 @@
         <div class="stat-title">{gettext("Public")}</div>
         <div class="stat-value text-success">{@stats.public}</div>
         <div class="stat-desc">{gettext("Live posts")}</div>
+      </div>
+
+      <div class="stat bg-base-200 rounded-xl" data-stat="unlisted">
+        <div class="stat-title">{gettext("Unlisted")}</div>
+        <div class="stat-value text-warning">{@stats.unlisted}</div>
+        <div class="stat-desc">{gettext("Live, by link only")}</div>
       </div>
 
       <div class="stat bg-base-200 rounded-xl">
@@ -124,6 +130,9 @@
                 </option>
               </select>
             </label>
+            <p :if={assigns[:tags_capped?]} class="fieldset-label text-xs" data-tags-capped>
+              {gettext("Only the %{count} most used tags are listed.", count: @tag_options_cap)}
+            </p>
           </div>
         </div>
 
@@ -259,7 +268,7 @@
                       </span>
                     </.table_default_cell>
                     <.table_default_cell>
-                      {author_label(@phoenix_kit_current_scope, post)}
+                      {UserLabel.owner(@phoenix_kit_current_scope, post)}
                     </.table_default_cell>
                     <.table_default_cell>
                       <div class="flex gap-2 text-sm">

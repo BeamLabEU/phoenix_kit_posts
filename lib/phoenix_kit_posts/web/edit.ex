@@ -31,6 +31,7 @@ defmodule PhoenixKitPosts.Web.Edit do
   alias PhoenixKit.Modules.Storage.URLSigner
   alias PhoenixKit.RepoHelper
   alias PhoenixKit.Settings
+  alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitPosts.Access
   alias PhoenixKitPosts.Grid
@@ -38,6 +39,7 @@ defmodule PhoenixKitPosts.Web.Edit do
   alias PhoenixKitPosts.Web.Dates
   alias PhoenixKitPosts.Web.FormErrors
   alias PhoenixKitPosts.Web.ScheduleInput
+  alias PhoenixKitPosts.Web.UserLabel
   alias PhoenixKitWeb.Actor
 
   # The modes Leaf's `:mode` attr accepts, and the one Leaf itself defaults
@@ -711,9 +713,27 @@ defmodule PhoenixKitPosts.Web.Edit do
 
   defp track_selected_groups(socket, _post_params), do: socket
 
+  @doc false
+  # The Groups card's choices, the groups `scope` may add a post to (as the
+  # post list's "Add to Group"): its own first, in their own order
+  # (`position`), then other people's by name. Public for its test.
+  def editor_groups(scope) do
+    user_uuid = Scope.user_uuid(scope)
+    groups = PhoenixKitPosts.list_groups(Access.group_list_opts(scope) ++ [preload: [:user]])
+
+    {own, others} =
+      scope
+      |> Access.target_groups(groups)
+      |> Enum.split_with(&(&1.user_uuid == user_uuid))
+
+    Enum.sort_by(own, &(&1.position || 0)) ++ others
+  end
+
   defp load_form_data(socket) do
-    # Load user's groups for selection
-    user_groups = PhoenixKitPosts.list_user_groups(socket.assigns.current_user.uuid)
+    # The groups this editor may add the post to: the same set as the list's
+    # "Add to Group", so a "Manage everyone's posts" holder sees every group
+    # it can see, not only its own.
+    user_groups = editor_groups(socket.assigns[:phoenix_kit_current_scope])
 
     # Load existing tags if editing
     selected_tags =

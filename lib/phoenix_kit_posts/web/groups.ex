@@ -38,6 +38,7 @@ defmodule PhoenixKitPosts.Web.Groups do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitPosts.Access
   alias PhoenixKitPosts.Web.Dates
+  alias PhoenixKitPosts.Web.UserLabel
   alias PhoenixKitWeb.Actor
 
   @impl true
@@ -191,16 +192,6 @@ defmodule PhoenixKitPosts.Web.Groups do
   # Edit and Delete: the owner or a `posts.manage_all` holder, the rule
   # `handle_event("delete_group", ...)` and `Web.GroupEdit` re-check.
   defp can_manage_group?(scope, group), do: Access.can_manage_group?(scope, group)
-
-  # Whose group, on someone else's: the email under the posts list's rule
-  # (`Access.can_see_author_email?/2`), else the username.
-  defp owner_label(scope, group) do
-    cond do
-      is_nil(group.user) -> gettext("Unknown")
-      Access.can_see_author_email?(scope, group) -> group.user.email
-      true -> Map.get(group.user, :username) || gettext("Another user")
-    end
-  end
 
   defp format_visibility(true), do: gettext("Public")
   defp format_visibility(false), do: gettext("Private")

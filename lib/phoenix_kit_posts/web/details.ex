@@ -39,6 +39,7 @@ defmodule PhoenixKitPosts.Web.Details do
   alias PhoenixKitPosts.Access
   alias PhoenixKitPosts.Grid
   alias PhoenixKitPosts.Web.Dates
+  alias PhoenixKitPosts.Web.UserLabel
   alias PhoenixKitWeb.Actor
 
   @post_preloads [:user, [media: :file], :tags, :groups, :mentions]
@@ -237,16 +238,6 @@ defmodule PhoenixKitPosts.Web.Details do
   defp leave_schedule(post), do: {:ok, post}
 
   ## --- Private Helper Functions ---
-
-  # The author as this viewer may see them: the email for their own post or
-  # with `posts.view_all`, else the author's username.
-  defp author_label(scope, post) do
-    cond do
-      is_nil(post.user) -> gettext("Unknown")
-      Access.can_see_author_email?(scope, post) -> post.user.email
-      true -> Map.get(post.user, :username) || gettext("Another user")
-    end
-  end
 
   defp format_post_type("post"), do: gettext("Post")
   defp format_post_type("snippet"), do: gettext("Snippet")

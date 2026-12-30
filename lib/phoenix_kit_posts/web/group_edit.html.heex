@@ -123,8 +123,12 @@
                 options={[
                   {gettext("Public - Visible to everyone"), "public"},
                   {if(@own_group,
-                     do: gettext("Private - Only visible to you"),
-                     else: gettext("Private - Only visible to its owner")
+                     do: gettext(
+                       "Private - Only visible to you and to people who can see everyone's posts"
+                     ),
+                     else: gettext(
+                       "Private - Only visible to its owner and to people who can see everyone's posts"
+                     )
                    ), "private"}
                 ]}
               />
