@@ -553,11 +553,6 @@ msgstr "Korrasta oma postitused kogudesse"
 msgid "Private"
 msgstr "Privaatne"
 
-#: lib/phoenix_kit_posts/web/group_edit.html.heex:126
-#, elixir-autogen, elixir-format
-msgid "Private - Only visible to you"
-msgstr "Privaatne – näed ainult sina"
-
 #: lib/phoenix_kit_posts/web/group_edit.html.heex:124
 #, elixir-autogen, elixir-format
 msgid "Public - Visible to everyone"
@@ -1253,11 +1248,6 @@ msgstr "Muuda selle grupi andmeid ja seadeid"
 msgid "Only lowercase letters, numbers, and hyphens. Must be unique among the owner's groups."
 msgstr "Ainult väiketähed, numbrid ja sidekriipsud. Peab omaniku gruppide seas olema unikaalne."
 
-#: lib/phoenix_kit_posts/web/group_edit.html.heex:127
-#, elixir-autogen, elixir-format
-msgid "Private - Only visible to its owner"
-msgstr "Privaatne – näeb ainult omanik"
-
 #: lib/phoenix_kit_posts/web/form_errors.ex:54
 #, elixir-autogen, elixir-format
 msgid "Name"
@@ -1352,3 +1342,13 @@ msgstr "Lühinimi:"
 #, elixir-autogen, elixir-format
 msgid "Tags are automatically extracted from #hashtags in content. A tag whose #hashtag is still in the content stays after saving: remove the hashtag too."
 msgstr "Sildid võetakse automaatselt sisu #räsimärgenditest. Silt, mille #räsimärgend on veel sisus, jääb pärast salvestamist alles: eemalda ka räsimärgend."
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:127
+#, elixir-autogen, elixir-format
+msgid "Private - Only visible to you and to people who can see everyone's posts"
+msgstr "Privaatne – näed ainult sina ja need, kes näevad kõigi postitusi"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:130
+#, elixir-autogen, elixir-format
+msgid "Private - Only visible to its owner and to people who can see everyone's posts"
+msgstr "Privaatne – näeb ainult omanik ja need, kes näevad kõigi postitusi"

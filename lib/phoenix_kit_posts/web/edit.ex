@@ -711,9 +711,21 @@ defmodule PhoenixKitPosts.Web.Edit do
 
   defp track_selected_groups(socket, _post_params), do: socket
 
+  @doc false
+  # The Groups card's choices, the groups `scope` may add a post to (as the
+  # post list's "Add to Group"). Public for its test.
+  def editor_groups(scope) do
+    scope
+    |> Access.group_list_opts()
+    |> PhoenixKitPosts.list_groups()
+    |> then(&Access.target_groups(scope, &1))
+  end
+
   defp load_form_data(socket) do
-    # Load user's groups for selection
-    user_groups = PhoenixKitPosts.list_user_groups(socket.assigns.current_user.uuid)
+    # The groups this editor may add the post to: the same set as the list's
+    # "Add to Group", so a "Manage everyone's posts" holder sees every group
+    # it can see, not only its own.
+    user_groups = editor_groups(socket.assigns[:phoenix_kit_current_scope])
 
     # Load existing tags if editing
     selected_tags =

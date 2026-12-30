@@ -554,11 +554,6 @@ msgstr "Упорядочивайте посты по коллекциям"
 msgid "Private"
 msgstr "Приватная"
 
-#: lib/phoenix_kit_posts/web/group_edit.html.heex:126
-#, elixir-autogen, elixir-format
-msgid "Private - Only visible to you"
-msgstr "Приватная — видна только вам"
-
 #: lib/phoenix_kit_posts/web/group_edit.html.heex:124
 #, elixir-autogen, elixir-format
 msgid "Public - Visible to everyone"
@@ -1260,11 +1255,6 @@ msgstr "Измените данные и настройки этой групп�
 msgid "Only lowercase letters, numbers, and hyphens. Must be unique among the owner's groups."
 msgstr "Только строчные буквы, цифры и дефисы. Должен быть уникальным среди групп владельца."
 
-#: lib/phoenix_kit_posts/web/group_edit.html.heex:127
-#, elixir-autogen, elixir-format
-msgid "Private - Only visible to its owner"
-msgstr "Приватная — видна только владельцу"
-
 #: lib/phoenix_kit_posts/web/form_errors.ex:54
 #, elixir-autogen, elixir-format
 msgid "Name"
@@ -1359,3 +1349,13 @@ msgstr "Слаг:"
 #, elixir-autogen, elixir-format
 msgid "Tags are automatically extracted from #hashtags in content. A tag whose #hashtag is still in the content stays after saving: remove the hashtag too."
 msgstr "Теги автоматически извлекаются из #хештегов в содержимом. Тег, чей #хештег остаётся в содержимом, сохранится после сохранения: удалите и хештег."
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:127
+#, elixir-autogen, elixir-format
+msgid "Private - Only visible to you and to people who can see everyone's posts"
+msgstr "Приватная — видна только вам и тем, кто может видеть посты всех"
+
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:130
+#, elixir-autogen, elixir-format
+msgid "Private - Only visible to its owner and to people who can see everyone's posts"
+msgstr "Приватная — видна только владельцу и тем, кто может видеть посты всех"

@@ -249,13 +249,13 @@ defmodule PhoenixKitPosts.Integration.FormOwnershipTest do
     end
 
     theirs = render.(group)
-    assert theirs =~ "Only visible to its owner"
+    assert theirs =~ "Only visible to its owner and to people who can see everyone&#39;s posts"
     assert theirs =~ "unique among the owner&#39;s groups"
     refute theirs =~ "Only visible to you"
     refute theirs =~ "your group"
 
     mine = render.(own)
-    assert mine =~ "Only visible to you"
+    assert mine =~ "Only visible to you and to people who can see everyone&#39;s posts"
     assert mine =~ "unique among your groups"
     refute mine =~ "its owner"
   end
@@ -285,5 +285,22 @@ defmodule PhoenixKitPosts.Integration.FormOwnershipTest do
 
     assert admin.assigns.group.uuid == group.uuid
     assert admin.assigns.form.params["name"] == "Not mine"
+  end
+
+  test "the editor's Groups card offers every group a posts.manage_all holder may add to", ctx do
+    enable_module()
+    {:ok, mine} = PhoenixKitPosts.create_group(ctx.author.uuid, %{name: "Mine"})
+    {:ok, theirs} = PhoenixKitPosts.create_group(ctx.other.uuid, %{name: "Theirs"})
+
+    plain = socket(ctx.author, %{}).assigns.phoenix_kit_current_scope
+
+    admin =
+      socket(ctx.author, %{}, ["posts", "posts.manage_all", "posts.view_all"]).assigns
+      |> Map.fetch!(:phoenix_kit_current_scope)
+
+    assert Enum.map(Web.Edit.editor_groups(plain), & &1.uuid) == [mine.uuid]
+
+    assert Enum.sort(Enum.map(Web.Edit.editor_groups(admin), & &1.uuid)) ==
+             Enum.sort([mine.uuid, theirs.uuid])
   end
 end
