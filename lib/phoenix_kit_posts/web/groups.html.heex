@@ -127,7 +127,7 @@
                         :if={!own_group?(group, @current_user)}
                         class="text-xs text-base-content/60"
                       >
-                        {gettext("by %{owner}", owner: owner_label(@phoenix_kit_current_scope, group))}
+                        {gettext("by %{owner}", owner: UserLabel.owner(@phoenix_kit_current_scope, group))}
                       </span>
                     </div>
                   </div>

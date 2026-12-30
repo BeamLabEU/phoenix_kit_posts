@@ -41,7 +41,7 @@ msgstr "Loo postituse pealkirjast automaatselt URL-sõbralik aadressilõpp"
 msgid "Configuration"
 msgstr "Seadistus"
 
-#: lib/phoenix_kit_posts/web/settings.ex:100
+#: lib/phoenix_kit_posts/web/settings.ex:108
 #: lib/phoenix_kit_posts/web/settings.html.heex:5
 #, elixir-autogen, elixir-format
 msgid "Configure posts module behavior, limits, and features"
@@ -67,10 +67,10 @@ msgstr "Uute postituste vaikimisi nähtavus"
 msgid "Display view counter on posts"
 msgstr "Kuva postitustel vaatamiste loendur"
 
-#: lib/phoenix_kit_posts/web/details.ex:255
-#: lib/phoenix_kit_posts/web/edit.html.heex:357
-#: lib/phoenix_kit_posts/web/posts.ex:584
-#: lib/phoenix_kit_posts/web/posts.html.heex:87
+#: lib/phoenix_kit_posts/web/details.ex:247
+#: lib/phoenix_kit_posts/web/edit.html.heex:368
+#: lib/phoenix_kit_posts/web/posts.ex:588
+#: lib/phoenix_kit_posts/web/posts.html.heex:93
 #: lib/phoenix_kit_posts/web/settings.html.heex:152
 #, elixir-autogen, elixir-format
 msgid "Draft"
@@ -91,7 +91,7 @@ msgstr "Luba postituste ajastamine tulevaseks avaldamiseks"
 msgid "Enable user-specific post collections (Pinterest-style)"
 msgstr "Luba kasutajapõhised postituste kogumikud (Pinteresti stiilis)"
 
-#: lib/phoenix_kit_posts/web/settings.ex:185
+#: lib/phoenix_kit_posts/web/settings.ex:193
 #, elixir-autogen, elixir-format
 msgid "Failed to save some settings"
 msgstr "Osa seadete salvestamine ebaõnnestus"
@@ -101,31 +101,31 @@ msgstr "Osa seadete salvestamine ebaõnnestus"
 msgid "Features"
 msgstr "Funktsioonid"
 
-#: lib/phoenix_kit_posts/web/settings.ex:206
+#: lib/phoenix_kit_posts/web/settings.ex:214
 #: lib/phoenix_kit_posts/web/settings.html.heex:83
 #, elixir-autogen, elixir-format
 msgid "Max Content Length"
 msgstr "Sisu maksimaalne pikkus"
 
-#: lib/phoenix_kit_posts/web/settings.ex:203
+#: lib/phoenix_kit_posts/web/settings.ex:211
 #: lib/phoenix_kit_posts/web/settings.html.heex:21
 #, elixir-autogen, elixir-format
 msgid "Max Media Per Post"
 msgstr "Meediafaile postituse kohta"
 
-#: lib/phoenix_kit_posts/web/settings.ex:205
+#: lib/phoenix_kit_posts/web/settings.ex:213
 #: lib/phoenix_kit_posts/web/settings.html.heex:62
 #, elixir-autogen, elixir-format
 msgid "Max Subtitle Length"
 msgstr "Alapealkirja maksimaalne pikkus"
 
-#: lib/phoenix_kit_posts/web/settings.ex:207
+#: lib/phoenix_kit_posts/web/settings.ex:215
 #: lib/phoenix_kit_posts/web/settings.html.heex:103
 #, elixir-autogen, elixir-format
 msgid "Max Tags"
 msgstr "Siltide maksimum"
 
-#: lib/phoenix_kit_posts/web/settings.ex:204
+#: lib/phoenix_kit_posts/web/settings.ex:212
 #: lib/phoenix_kit_posts/web/settings.html.heex:41
 #, elixir-autogen, elixir-format
 msgid "Max Title Length"
@@ -151,7 +151,7 @@ msgstr "Maksimaalne piltide/meediafailide arv postituse kohta (0–50)"
 msgid "Number of posts to display per page (5-100)"
 msgstr "Lehel kuvatavate postituste arv (5–100)"
 
-#: lib/phoenix_kit_posts/web/settings.ex:208
+#: lib/phoenix_kit_posts/web/settings.ex:216
 #: lib/phoenix_kit_posts/web/settings.html.heex:127
 #, elixir-autogen, elixir-format
 msgid "Posts Per Page"
@@ -163,12 +163,12 @@ msgstr "Postitusi lehe kohta"
 msgid "Posts Settings"
 msgstr "Postituste seaded"
 
-#: lib/phoenix_kit_posts/web/details.ex:256
-#: lib/phoenix_kit_posts/web/edit.html.heex:358
-#: lib/phoenix_kit_posts/web/groups.ex:205
-#: lib/phoenix_kit_posts/web/posts.ex:585
+#: lib/phoenix_kit_posts/web/details.ex:248
+#: lib/phoenix_kit_posts/web/edit.html.heex:369
+#: lib/phoenix_kit_posts/web/groups.ex:196
+#: lib/phoenix_kit_posts/web/posts.ex:589
 #: lib/phoenix_kit_posts/web/posts.html.heex:33
-#: lib/phoenix_kit_posts/web/posts.html.heex:88
+#: lib/phoenix_kit_posts/web/posts.html.heex:94
 #: lib/phoenix_kit_posts/web/settings.html.heex:155
 #, elixir-autogen, elixir-format
 msgid "Public"
@@ -189,19 +189,19 @@ msgstr "Kas lähtestada KÕIK postituste seaded vaikeväärtustele? Piirangud, f
 msgid "Save Settings"
 msgstr "Salvesta seaded"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:403
-#: lib/phoenix_kit_posts/web/group_edit.html.heex:166
+#: lib/phoenix_kit_posts/web/edit.html.heex:414
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:170
 #: lib/phoenix_kit_posts/web/settings.html.heex:282
 #, elixir-autogen, elixir-format
 msgid "Saving..."
 msgstr "Salvestamine..."
 
-#: lib/phoenix_kit_posts/web/settings.ex:173
+#: lib/phoenix_kit_posts/web/settings.ex:181
 #, elixir-autogen, elixir-format
 msgid "Settings reset to defaults"
 msgstr "Seaded lähtestati vaikeväärtustele"
 
-#: lib/phoenix_kit_posts/web/settings.ex:182
+#: lib/phoenix_kit_posts/web/settings.ex:190
 #, elixir-autogen, elixir-format
 msgid "Settings saved successfully"
 msgstr "Seaded salvestati edukalt"
@@ -211,47 +211,48 @@ msgstr "Seaded salvestati edukalt"
 msgid "Show View Count"
 msgstr "Kuva vaatamiste arv"
 
-#: lib/phoenix_kit_posts/web/details.ex:257
-#: lib/phoenix_kit_posts/web/edit.html.heex:359
-#: lib/phoenix_kit_posts/web/posts.ex:586
-#: lib/phoenix_kit_posts/web/posts.html.heex:89
+#: lib/phoenix_kit_posts/web/details.ex:249
+#: lib/phoenix_kit_posts/web/edit.html.heex:370
+#: lib/phoenix_kit_posts/web/posts.ex:590
+#: lib/phoenix_kit_posts/web/posts.html.heex:39
+#: lib/phoenix_kit_posts/web/posts.html.heex:95
 #: lib/phoenix_kit_posts/web/settings.html.heex:158
 #, elixir-autogen, elixir-format
 msgid "Unlisted"
 msgstr "Loetlemata"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:324
-#: lib/phoenix_kit_posts/web/posts.html.heex:327
+#: lib/phoenix_kit_posts/web/posts.html.heex:333
+#: lib/phoenix_kit_posts/web/posts.html.heex:336
 #, elixir-autogen, elixir-format
 msgid "Delete post"
 msgstr "Kustuta postitus"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:289
-#: lib/phoenix_kit_posts/web/posts.html.heex:292
+#: lib/phoenix_kit_posts/web/posts.html.heex:298
+#: lib/phoenix_kit_posts/web/posts.html.heex:301
 #, elixir-autogen, elixir-format
 msgid "Edit post"
 msgstr "Muuda postitust"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:311
-#: lib/phoenix_kit_posts/web/posts.html.heex:315
+#: lib/phoenix_kit_posts/web/posts.html.heex:320
+#: lib/phoenix_kit_posts/web/posts.html.heex:324
 #, elixir-autogen, elixir-format
 msgid "Move to draft"
 msgstr "Muuda mustandiks"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:299
-#: lib/phoenix_kit_posts/web/posts.html.heex:303
+#: lib/phoenix_kit_posts/web/posts.html.heex:308
+#: lib/phoenix_kit_posts/web/posts.html.heex:312
 #, elixir-autogen, elixir-format
 msgid "Publish post"
 msgstr "Avalda postitus"
 
-#: lib/phoenix_kit_posts/web/edit.ex:537
-#: lib/phoenix_kit_posts/web/edit.ex:607
+#: lib/phoenix_kit_posts/web/edit.ex:529
+#: lib/phoenix_kit_posts/web/edit.ex:599
 #, elixir-autogen, elixir-format
 msgid "Something went wrong. Please try again."
 msgstr "Midagi läks valesti. Palun proovi uuesti."
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:279
-#: lib/phoenix_kit_posts/web/posts.html.heex:282
+#: lib/phoenix_kit_posts/web/posts.html.heex:288
+#: lib/phoenix_kit_posts/web/posts.html.heex:291
 #, elixir-autogen, elixir-format
 msgid "View post"
 msgstr "Vaata postitust"
@@ -263,13 +264,13 @@ msgid "Edit group"
 msgstr "Muuda gruppi"
 
 #: lib/phoenix_kit_posts/web/group_edit.ex:54
-#: lib/phoenix_kit_posts/web/posts.html.heex:100
+#: lib/phoenix_kit_posts/web/posts.html.heex:106
 #, elixir-autogen, elixir-format
 msgid "Group"
 msgstr "Grupp"
 
 #: lib/phoenix_kit_posts/web/group_edit.ex:87
-#: lib/phoenix_kit_posts/web/groups.ex:49
+#: lib/phoenix_kit_posts/web/groups.ex:50
 #, elixir-autogen, elixir-format
 msgid "Groups"
 msgstr "Grupid"
@@ -280,77 +281,75 @@ msgstr "Grupid"
 msgid "New group"
 msgstr "Uus grupp"
 
-#: lib/phoenix_kit_posts/web/edit.ex:122
+#: lib/phoenix_kit_posts/web/edit.ex:126
 #, elixir-autogen, elixir-format
 msgid "New post"
 msgstr "Uus postitus"
 
-#: lib/phoenix_kit_posts/web/details.ex:52
-#: lib/phoenix_kit_posts/web/details.ex:250
-#: lib/phoenix_kit_posts/web/edit.ex:53
-#: lib/phoenix_kit_posts/web/posts.ex:579
-#: lib/phoenix_kit_posts/web/posts.html.heex:72
+#: lib/phoenix_kit_posts/web/details.ex:54
+#: lib/phoenix_kit_posts/web/details.ex:242
+#: lib/phoenix_kit_posts/web/edit.ex:57
+#: lib/phoenix_kit_posts/web/posts.ex:583
+#: lib/phoenix_kit_posts/web/posts.html.heex:78
 #, elixir-autogen, elixir-format
 msgid "Post"
 msgstr "Postitus"
 
-#: lib/phoenix_kit_posts/web/details.ex:53
-#: lib/phoenix_kit_posts/web/edit.ex:54
+#: lib/phoenix_kit_posts/web/details.ex:55
+#: lib/phoenix_kit_posts/web/edit.ex:58
 #: lib/phoenix_kit_posts/web/group_edit.ex:55
-#: lib/phoenix_kit_posts/web/groups.ex:50
-#: lib/phoenix_kit_posts/web/posts.ex:68
-#: lib/phoenix_kit_posts/web/settings.ex:96
+#: lib/phoenix_kit_posts/web/groups.ex:51
+#: lib/phoenix_kit_posts/web/posts.ex:72
+#: lib/phoenix_kit_posts/web/settings.ex:104
 #, elixir-autogen, elixir-format
 msgid "Posts"
 msgstr "Postitused"
 
-#: lib/phoenix_kit_posts/web/settings.ex:97
+#: lib/phoenix_kit_posts/web/settings.ex:105
 #, elixir-autogen, elixir-format
 msgid "Settings"
 msgstr "Seaded"
 
-#: lib/phoenix_kit_posts/web/details.ex:246
-#: lib/phoenix_kit_posts/web/edit.html.heex:288
-#: lib/phoenix_kit_posts/web/groups.ex:201
-#: lib/phoenix_kit_posts/web/posts.ex:370
+#: lib/phoenix_kit_posts/web/edit.html.heex:299
+#: lib/phoenix_kit_posts/web/user_label.ex:18
 #, elixir-autogen, elixir-format
 msgid "Another user"
 msgstr "Teine kasutaja"
 
-#: lib/phoenix_kit_posts/web/settings.ex:89
-#: lib/phoenix_kit_posts/web/settings.ex:117
+#: lib/phoenix_kit_posts/web/settings.ex:97
+#: lib/phoenix_kit_posts/web/settings.ex:125
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change the Posts settings"
 msgstr "Sul pole õigust postituste seadeid muuta"
 
-#: lib/phoenix_kit_posts/web/details.ex:182
-#: lib/phoenix_kit_posts/web/posts.ex:357
+#: lib/phoenix_kit_posts/web/details.ex:184
+#: lib/phoenix_kit_posts/web/posts.ex:363
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change this post"
 msgstr "Sul pole õigust seda postitust muuta"
 
-#: lib/phoenix_kit_posts/web/details.ex:85
+#: lib/phoenix_kit_posts/web/details.ex:87
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to see this post"
 msgstr "Sul pole õigust seda postitust vaadata"
 
-#: lib/phoenix_kit_posts/web/posts.ex:304
+#: lib/phoenix_kit_posts/web/posts.ex:310
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to add posts to this group"
 msgstr "Sul pole õigust sellesse gruppi postitusi lisada"
 
-#: lib/phoenix_kit_posts/web/edit.ex:463
+#: lib/phoenix_kit_posts/web/edit.ex:455
 #, elixir-autogen, elixir-format
 msgid "No post with this title yet. Ctrl/Cmd-click to start one."
 msgstr "Selle pealkirjaga postitust veel pole. Ctrl/Cmd-klõps alustab uut."
 
-#: lib/phoenix_kit_posts/web/edit.ex:141
+#: lib/phoenix_kit_posts/web/edit.ex:145
 #: lib/phoenix_kit_posts/web/group_edit.ex:101
 #, elixir-autogen, elixir-format
 msgid "Edit %{name}"
 msgstr "Muuda %{name}"
 
-#: lib/phoenix_kit_posts/web/edit.ex:136
+#: lib/phoenix_kit_posts/web/edit.ex:140
 #: lib/phoenix_kit_posts/web/group_edit.ex:96
 #, elixir-autogen, elixir-format
 msgid "Untitled"
@@ -373,7 +372,7 @@ msgstr "+ Uus grupp"
 msgid "A descriptive name for this collection"
 msgstr "Kirjeldav nimi sellele kogule"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:121
+#: lib/phoenix_kit_posts/web/posts.html.heex:127
 #, elixir-autogen, elixir-format
 msgid "All Tags"
 msgstr "Kõik sildid"
@@ -388,13 +387,13 @@ msgstr "Kõik grupid"
 msgid "Are you sure you want to delete this group? Posts will not be deleted."
 msgstr "Kas kustutad selle grupi? Postitusi ei kustutata."
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:414
-#: lib/phoenix_kit_posts/web/group_edit.html.heex:160
+#: lib/phoenix_kit_posts/web/edit.html.heex:425
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:164
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr "Tühista"
 
-#: lib/phoenix_kit_posts/web/group_edit.html.heex:133
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:137
 #, elixir-autogen, elixir-format
 msgid "Control who can see this group and its posts"
 msgstr "Määra, kes näeb seda gruppi ja selle postitusi"
@@ -404,7 +403,7 @@ msgstr "Määra, kes näeb seda gruppi ja selle postitusi"
 msgid "Create First Group"
 msgstr "Loo esimene grupp"
 
-#: lib/phoenix_kit_posts/web/group_edit.html.heex:169
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:173
 #, elixir-autogen, elixir-format
 msgid "Create Group"
 msgstr "Loo grupp"
@@ -424,7 +423,7 @@ msgstr "Loo oma esimene grupp, et postitusi korrastada"
 msgid "Created %{date}"
 msgstr "Loodud %{date}"
 
-#: lib/phoenix_kit_posts/web/group_edit.html.heex:145
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:149
 #, elixir-autogen, elixir-format
 msgid "Created on %{date}"
 msgstr "Loodud %{date}"
@@ -445,7 +444,7 @@ msgstr "Kirjeldus"
 msgid "Edit your group details and settings"
 msgstr "Muuda oma grupi andmeid ja seadeid"
 
-#: lib/phoenix_kit_posts/web/group_edit.html.heex:143
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:147
 #, elixir-autogen, elixir-format
 msgid "Editing Existing Group"
 msgstr "Olemasoleva grupi muutmine"
@@ -455,7 +454,7 @@ msgstr "Olemasoleva grupi muutmine"
 msgid "Failed to create group"
 msgstr "Gruppi ei õnnestunud luua"
 
-#: lib/phoenix_kit_posts/web/groups.ex:127
+#: lib/phoenix_kit_posts/web/groups.ex:128
 #, elixir-autogen, elixir-format
 msgid "Failed to delete group"
 msgstr "Gruppi ei õnnestunud kustutada"
@@ -475,13 +474,13 @@ msgstr "Grupi nimi *"
 msgid "Group created successfully"
 msgstr "Grupp loodud"
 
-#: lib/phoenix_kit_posts/web/groups.ex:123
+#: lib/phoenix_kit_posts/web/groups.ex:124
 #, elixir-autogen, elixir-format
 msgid "Group deleted successfully"
 msgstr "Grupp kustutatud"
 
 #: lib/phoenix_kit_posts/web/group_edit.ex:130
-#: lib/phoenix_kit_posts/web/groups.ex:114
+#: lib/phoenix_kit_posts/web/groups.ex:115
 #, elixir-autogen, elixir-format
 msgid "Group not found"
 msgstr "Gruppi ei leitud"
@@ -492,12 +491,12 @@ msgid "Group updated successfully"
 msgstr "Grupp uuendatud"
 
 #: lib/phoenix_kit_posts/web/group_edit.ex:68
-#: lib/phoenix_kit_posts/web/groups.ex:66
+#: lib/phoenix_kit_posts/web/groups.ex:67
 #, elixir-autogen, elixir-format
 msgid "Groups feature is not enabled"
 msgstr "Grupid ei ole sisse lülitatud"
 
-#: lib/phoenix_kit_posts/web/groups.ex:142
+#: lib/phoenix_kit_posts/web/groups.ex:143
 #, elixir-autogen, elixir-format
 msgid "Groups refreshed"
 msgstr "Grupid värskendatud"
@@ -528,7 +527,7 @@ msgid "No groups found"
 msgstr "Gruppe ei leitud"
 
 #: lib/phoenix_kit_posts/web/groups.html.heex:96
-#: lib/phoenix_kit_posts/web/posts.html.heex:176
+#: lib/phoenix_kit_posts/web/posts.html.heex:185
 #, elixir-autogen, elixir-format
 msgid "No groups yet"
 msgstr "Gruppe veel pole"
@@ -543,12 +542,13 @@ msgstr "Ainult väiketähed, numbrid ja sidekriipsud. Peab sinu gruppide seas ol
 msgid "Optional description of what this group contains..."
 msgstr "Valikuline kirjeldus, mida see grupp sisaldab..."
 
-#: lib/phoenix_kit_posts/web/groups.ex:53
+#: lib/phoenix_kit_posts/web/edit.html.heex:196
+#: lib/phoenix_kit_posts/web/groups.ex:54
 #, elixir-autogen, elixir-format
 msgid "Organize your posts into collections"
 msgstr "Korrasta oma postitused kogudesse"
 
-#: lib/phoenix_kit_posts/web/groups.ex:206
+#: lib/phoenix_kit_posts/web/groups.ex:197
 #, elixir-autogen, elixir-format
 msgid "Private"
 msgstr "Privaatne"
@@ -559,7 +559,7 @@ msgid "Public - Visible to everyone"
 msgstr "Avalik – näevad kõik"
 
 #: lib/phoenix_kit_posts/web/groups.html.heex:58
-#: lib/phoenix_kit_posts/web/posts.html.heex:136
+#: lib/phoenix_kit_posts/web/posts.html.heex:145
 #, elixir-autogen, elixir-format
 msgid "Refresh"
 msgstr "Värskenda"
@@ -579,7 +579,7 @@ msgstr "Otsi nime või kirjelduse järgi..."
 msgid "Slug Format:"
 msgstr "Lühinime vorming:"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:117
+#: lib/phoenix_kit_posts/web/posts.html.heex:123
 #, elixir-autogen, elixir-format
 msgid "Tag"
 msgstr "Silt"
@@ -594,20 +594,18 @@ msgstr "Muuda otsingut või"
 msgid "URL-friendly identifier. Leave empty to auto-generate from name."
 msgstr "URL-i jaoks sobiv tunnus. Jäta tühjaks, et see luuakse nimest."
 
-#: lib/phoenix_kit_posts/web/details.ex:244
-#: lib/phoenix_kit_posts/web/details.ex:253
-#: lib/phoenix_kit_posts/web/details.ex:259
-#: lib/phoenix_kit_posts/web/edit.html.heex:284
-#: lib/phoenix_kit_posts/web/groups.ex:199
-#: lib/phoenix_kit_posts/web/groups.ex:207
-#: lib/phoenix_kit_posts/web/posts.ex:368
-#: lib/phoenix_kit_posts/web/posts.ex:582
-#: lib/phoenix_kit_posts/web/posts.ex:588
+#: lib/phoenix_kit_posts/web/details.ex:245
+#: lib/phoenix_kit_posts/web/details.ex:251
+#: lib/phoenix_kit_posts/web/edit.html.heex:295
+#: lib/phoenix_kit_posts/web/groups.ex:198
+#: lib/phoenix_kit_posts/web/posts.ex:586
+#: lib/phoenix_kit_posts/web/posts.ex:592
+#: lib/phoenix_kit_posts/web/user_label.ex:16
 #, elixir-autogen, elixir-format
 msgid "Unknown"
 msgstr "Teadmata"
 
-#: lib/phoenix_kit_posts/web/group_edit.html.heex:169
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:173
 #, elixir-autogen, elixir-format
 msgid "Update Group"
 msgstr "Uuenda gruppi"
@@ -632,7 +630,7 @@ msgstr "Vaata gruppi"
 msgid "Visibility"
 msgstr "Nähtavus"
 
-#: lib/phoenix_kit_posts/web/groups.ex:131
+#: lib/phoenix_kit_posts/web/groups.ex:132
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to delete this group"
 msgstr "Sul pole õigust seda gruppi kustutada"
@@ -643,8 +641,8 @@ msgstr "Sul pole õigust seda gruppi kustutada"
 msgid "You don't have permission to edit this group"
 msgstr "Sul pole õigust seda gruppi muuta"
 
-#: lib/phoenix_kit_posts/web/edit.ex:100
-#: lib/phoenix_kit_posts/web/edit.ex:195
+#: lib/phoenix_kit_posts/web/edit.ex:104
+#: lib/phoenix_kit_posts/web/edit.ex:199
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to edit this post"
 msgstr "Sul pole õigust seda postitust muuta"
@@ -654,6 +652,7 @@ msgstr "Sul pole õigust seda postitust muuta"
 msgid "auto-generated-from-name"
 msgstr "luuakse-nimest"
 
+#: lib/phoenix_kit_posts/web/edit.html.heex:181
 #: lib/phoenix_kit_posts/web/groups.html.heex:130
 #, elixir-autogen, elixir-format
 msgid "by %{owner}"
@@ -669,7 +668,7 @@ msgstr "tühjenda otsing"
 msgid "e.g., Product Updates, Travel Photos, Recipes"
 msgstr "nt Tooteuudised, Reisifotod, Retseptid"
 
-#: lib/phoenix_kit_posts/web/posts.ex:323
+#: lib/phoenix_kit_posts/web/posts.ex:329
 #, elixir-autogen, elixir-format
 msgid "Posts refreshed"
 msgstr "Postitused värskendatud"
@@ -695,39 +694,39 @@ msgid_plural "%{count} views"
 msgstr[0] "%{count} vaatamine"
 msgstr[1] "%{count} vaatamist"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:203
+#: lib/phoenix_kit_posts/web/posts.html.heex:212
 #, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr "Toimingud"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:234
+#: lib/phoenix_kit_posts/web/edit.html.heex:245
 #, elixir-autogen, elixir-format
 msgid "Add Tag Manually"
 msgstr "Lisa silt käsitsi"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:161
+#: lib/phoenix_kit_posts/web/posts.html.heex:170
 #, elixir-autogen, elixir-format
 msgid "Add to Group"
 msgstr "Lisa gruppi"
 
-#: lib/phoenix_kit_posts/web/posts.ex:335
+#: lib/phoenix_kit_posts/web/posts.ex:341
 #, elixir-autogen, elixir-format
 msgid "Added %{count} post to the group"
 msgid_plural "Added %{count} posts to the group"
 msgstr[0] "Gruppi lisati %{count} postitus"
 msgstr[1] "Gruppi lisati %{count} postitust"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:104
+#: lib/phoenix_kit_posts/web/posts.html.heex:110
 #, elixir-autogen, elixir-format
 msgid "All Groups"
 msgstr "Kõik grupid"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:86
+#: lib/phoenix_kit_posts/web/posts.html.heex:92
 #, elixir-autogen, elixir-format
 msgid "All Statuses"
 msgstr "Kõik olekud"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:71
+#: lib/phoenix_kit_posts/web/posts.html.heex:77
 #, elixir-autogen, elixir-format
 msgid "All Types"
 msgstr "Kõik tüübid"
@@ -737,33 +736,33 @@ msgstr "Kõik tüübid"
 msgid "All time"
 msgstr "Kogu aja jooksul"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:184
+#: lib/phoenix_kit_posts/web/posts.html.heex:193
 #, elixir-autogen, elixir-format
 msgid "Are you sure you want to delete the selected posts?"
 msgstr "Kas soovid kindlasti valitud postitused kustutada?"
 
 #: lib/phoenix_kit_posts/web/details.html.heex:38
-#: lib/phoenix_kit_posts/web/posts.html.heex:322
+#: lib/phoenix_kit_posts/web/posts.html.heex:331
 #, elixir-autogen, elixir-format
 msgid "Are you sure you want to delete this post?"
 msgstr "Kas soovid kindlasti selle postituse kustutada?"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:200
+#: lib/phoenix_kit_posts/web/posts.html.heex:209
 #, elixir-autogen, elixir-format
 msgid "Author"
 msgstr "Autor"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:130
+#: lib/phoenix_kit_posts/web/edit.html.heex:133
 #, elixir-autogen, elixir-format
 msgid "Auto-generated from title..."
 msgstr "Luuakse pealkirjast automaatselt..."
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:138
+#: lib/phoenix_kit_posts/web/edit.html.heex:141
 #, elixir-autogen, elixir-format
 msgid "Auto-generation enabled. The URL slug will be created from the title."
 msgstr "Automaatne loomine on sees. URL-i lühinimi luuakse pealkirjast."
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:41
+#: lib/phoenix_kit_posts/web/posts.html.heex:47
 #, elixir-autogen, elixir-format
 msgid "Auto-publish"
 msgstr "Avaldatakse automaatselt"
@@ -773,17 +772,17 @@ msgstr "Avaldatakse automaatselt"
 msgid "Basic Information"
 msgstr "Põhiandmed"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:133
+#: lib/phoenix_kit_posts/web/posts.html.heex:142
 #, elixir-autogen, elixir-format
 msgid "Clear Filters"
 msgstr "Tühjenda filtrid"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:225
+#: lib/phoenix_kit_posts/web/posts.html.heex:234
 #, elixir-autogen, elixir-format
 msgid "Clear filters"
 msgstr "Tühjenda filtrid"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:154
+#: lib/phoenix_kit_posts/web/edit.html.heex:157
 #, elixir-autogen, elixir-format
 msgid "Collections / Groups"
 msgstr "Kogud / grupid"
@@ -793,7 +792,7 @@ msgstr "Kogud / grupid"
 msgid "Collections:"
 msgstr "Kogud:"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:268
+#: lib/phoenix_kit_posts/web/posts.html.heex:277
 #, elixir-autogen, elixir-format
 msgid "Comments"
 msgstr "Kommentaarid"
@@ -804,37 +803,37 @@ msgstr "Kommentaarid"
 msgid "Content"
 msgstr "Sisu"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:369
+#: lib/phoenix_kit_posts/web/edit.html.heex:380
 #, elixir-autogen, elixir-format
 msgid "Control post visibility"
 msgstr "Määrab, kes postitust näeb"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:406
+#: lib/phoenix_kit_posts/web/edit.html.heex:417
 #, elixir-autogen, elixir-format
 msgid "Create Post"
 msgstr "Loo postitus"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:193
+#: lib/phoenix_kit_posts/web/edit.html.heex:204
 #, elixir-autogen, elixir-format
 msgid "Create a group to organize your posts."
 msgstr "Loo grupp, et postitusi korrastada."
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:228
+#: lib/phoenix_kit_posts/web/posts.html.heex:237
 #, elixir-autogen, elixir-format
 msgid "Create your first post to get started"
 msgstr "Alustamiseks loo oma esimene postitus"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:202
+#: lib/phoenix_kit_posts/web/posts.html.heex:211
 #, elixir-autogen, elixir-format
 msgid "Created"
 msgstr "Loodud"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:280
+#: lib/phoenix_kit_posts/web/edit.html.heex:291
 #, elixir-autogen, elixir-format
 msgid "Created by:"
 msgstr "Looja:"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:296
+#: lib/phoenix_kit_posts/web/edit.html.heex:307
 #, elixir-autogen, elixir-format
 msgid "Created:"
 msgstr "Loodud:"
@@ -844,19 +843,19 @@ msgstr "Loodud:"
 msgid "Delete Post"
 msgstr "Kustuta postitus"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:186
+#: lib/phoenix_kit_posts/web/posts.html.heex:195
 #, elixir-autogen, elixir-format
 msgid "Delete Selected"
 msgstr "Kustuta valitud"
 
-#: lib/phoenix_kit_posts/web/posts.ex:283
+#: lib/phoenix_kit_posts/web/posts.ex:289
 #, elixir-autogen, elixir-format
 msgid "Deleted %{count} post"
 msgid_plural "Deleted %{count} posts"
 msgstr[0] "Kustutati %{count} postitus"
 msgstr[1] "Kustutati %{count} postitust"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:343
+#: lib/phoenix_kit_posts/web/edit.html.heex:354
 #, elixir-autogen, elixir-format
 msgid "Different types have different display layouts"
 msgstr "Eri tüüpe kuvatakse erineva paigutusega"
@@ -881,39 +880,39 @@ msgstr "Muuda"
 msgid "Enter post title..."
 msgstr "Sisesta postituse pealkiri..."
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:252
+#: lib/phoenix_kit_posts/web/edit.html.heex:263
 #, elixir-autogen, elixir-format
 msgid "Enter tag and press Enter"
 msgstr "Sisesta silt ja vajuta Enter"
 
-#: lib/phoenix_kit_posts/web/posts.ex:344
+#: lib/phoenix_kit_posts/web/posts.ex:350
 #, elixir-autogen, elixir-format
 msgid "Failed to add posts to group"
 msgstr "Postitusi ei õnnestunud gruppi lisada"
 
-#: lib/phoenix_kit_posts/web/edit.ex:529
+#: lib/phoenix_kit_posts/web/edit.ex:521
 #, elixir-autogen, elixir-format
 msgid "Failed to create post"
 msgstr "Postitust ei õnnestunud luua"
 
-#: lib/phoenix_kit_posts/web/details.ex:195
-#: lib/phoenix_kit_posts/web/posts.ex:184
+#: lib/phoenix_kit_posts/web/details.ex:197
+#: lib/phoenix_kit_posts/web/posts.ex:190
 #, elixir-autogen, elixir-format
 msgid "Failed to delete post"
 msgstr "Postitust ei õnnestunud kustutada"
 
-#: lib/phoenix_kit_posts/web/posts.ex:205
+#: lib/phoenix_kit_posts/web/posts.ex:211
 #, elixir-autogen, elixir-format
 msgid "Failed to publish post"
 msgstr "Postitust ei õnnestunud avaldada"
 
-#: lib/phoenix_kit_posts/web/edit.ex:600
-#: lib/phoenix_kit_posts/web/posts.ex:226
+#: lib/phoenix_kit_posts/web/edit.ex:592
+#: lib/phoenix_kit_posts/web/posts.ex:232
 #, elixir-autogen, elixir-format
 msgid "Failed to update post"
 msgstr "Postitust ei õnnestunud uuendada"
 
-#: lib/phoenix_kit_posts/web/details.ex:213
+#: lib/phoenix_kit_posts/web/details.ex:215
 #, elixir-autogen, elixir-format
 msgid "Failed to update post status"
 msgstr "Postituse olekut ei õnnestunud muuta"
@@ -923,7 +922,7 @@ msgstr "Postituse olekut ei õnnestunud muuta"
 msgid "Like"
 msgstr "Meeldib"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:267
+#: lib/phoenix_kit_posts/web/posts.html.heex:276
 #, elixir-autogen, elixir-format
 msgid "Likes"
 msgstr "Meeldimised"
@@ -933,7 +932,7 @@ msgstr "Meeldimised"
 msgid "Live posts"
 msgstr "Avaldatud postitused"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:211
+#: lib/phoenix_kit_posts/web/posts.html.heex:220
 #, elixir-autogen, elixir-format
 msgid "Loading posts..."
 msgstr "Postituste laadimine..."
@@ -943,7 +942,7 @@ msgstr "Postituste laadimine..."
 msgid "Make Unlisted"
 msgstr "Muuda loetlemataks"
 
-#: lib/phoenix_kit_posts/web/posts.ex:69
+#: lib/phoenix_kit_posts/web/posts.ex:73
 #, elixir-autogen, elixir-format
 msgid "Manage and organize your social posts"
 msgstr "Halda ja korrasta oma postitusi"
@@ -963,27 +962,27 @@ msgstr "Muuda mustandiks"
 msgid "New Post"
 msgstr "Uus postitus"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:361
+#: lib/phoenix_kit_posts/web/posts.html.heex:370
 #, elixir-autogen, elixir-format
 msgid "Next"
 msgstr "Järgmine"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:191
+#: lib/phoenix_kit_posts/web/edit.html.heex:202
 #, elixir-autogen, elixir-format
 msgid "No groups created yet."
 msgstr "Gruppe pole veel loodud."
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:223
+#: lib/phoenix_kit_posts/web/posts.html.heex:232
 #, elixir-autogen, elixir-format
 msgid "No post matches these filters."
 msgstr "Ükski postitus ei vasta nendele filtritele."
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:219
+#: lib/phoenix_kit_posts/web/posts.html.heex:228
 #, elixir-autogen, elixir-format
 msgid "No posts found"
 msgstr "Postitusi ei leitud"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:227
+#: lib/phoenix_kit_posts/web/edit.html.heex:238
 #, elixir-autogen, elixir-format
 msgid "No tags added yet. Tags will be automatically extracted from #hashtags in your content."
 msgstr "Silte pole veel lisatud. Sildid võetakse automaatselt sisu #räsimärgenditest."
@@ -993,85 +992,80 @@ msgstr "Silte pole veel lisatud. Sildid võetakse automaatselt sisu #räsimärge
 msgid "Optional subtitle or tagline..."
 msgstr "Valikuline alapealkiri või tunnuslause..."
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:185
-#, elixir-autogen, elixir-format
-msgid "Organize posts into your personal collections"
-msgstr "Korrasta postitused oma isiklikesse kogudesse"
-
-#: lib/phoenix_kit_posts/web/posts.html.heex:354
+#: lib/phoenix_kit_posts/web/posts.html.heex:363
 #, elixir-autogen, elixir-format
 msgid "Page %{page}"
 msgstr "Leht %{page}"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:336
+#: lib/phoenix_kit_posts/web/edit.html.heex:347
 #, elixir-autogen, elixir-format
 msgid "Post (Full content)"
 msgstr "Postitus (täielik sisu)"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:273
+#: lib/phoenix_kit_posts/web/edit.html.heex:284
 #, elixir-autogen, elixir-format
 msgid "Post Info"
 msgstr "Postituse andmed"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:324
+#: lib/phoenix_kit_posts/web/edit.html.heex:335
 #, elixir-autogen, elixir-format
 msgid "Post Settings"
 msgstr "Postituse seaded"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:331
+#: lib/phoenix_kit_posts/web/edit.html.heex:342
 #, elixir-autogen, elixir-format
 msgid "Post Type"
 msgstr "Postituse tüüp"
 
-#: lib/phoenix_kit_posts/web/edit.ex:666
+#: lib/phoenix_kit_posts/web/edit.ex:658
 #, elixir-autogen, elixir-format
 msgid "Post created successfully"
 msgstr "Postitus on loodud"
 
-#: lib/phoenix_kit_posts/web/details.ex:191
-#: lib/phoenix_kit_posts/web/posts.ex:179
+#: lib/phoenix_kit_posts/web/details.ex:193
+#: lib/phoenix_kit_posts/web/posts.ex:185
 #, elixir-autogen, elixir-format
 msgid "Post deleted successfully"
 msgstr "Postitus on kustutatud"
 
-#: lib/phoenix_kit_posts/web/posts.ex:221
+#: lib/phoenix_kit_posts/web/posts.ex:227
 #, elixir-autogen, elixir-format
 msgid "Post moved to drafts"
 msgstr "Postitus on viidud mustanditesse"
 
-#: lib/phoenix_kit_posts/web/details.ex:77
-#: lib/phoenix_kit_posts/web/edit.ex:74
-#: lib/phoenix_kit_posts/web/posts.ex:360
+#: lib/phoenix_kit_posts/web/details.ex:79
+#: lib/phoenix_kit_posts/web/edit.ex:78
+#: lib/phoenix_kit_posts/web/posts.ex:366
 #, elixir-autogen, elixir-format
 msgid "Post not found"
 msgstr "Postitust ei leitud"
 
-#: lib/phoenix_kit_posts/web/posts.ex:200
+#: lib/phoenix_kit_posts/web/posts.ex:206
 #, elixir-autogen, elixir-format
 msgid "Post published successfully"
 msgstr "Postitus on avaldatud"
 
-#: lib/phoenix_kit_posts/web/details.ex:209
+#: lib/phoenix_kit_posts/web/details.ex:211
 #, elixir-autogen, elixir-format
 msgid "Post status updated to %{status}"
 msgstr "Postituse olek on nüüd %{status}"
 
-#: lib/phoenix_kit_posts/web/edit.ex:594
+#: lib/phoenix_kit_posts/web/edit.ex:586
 #, elixir-autogen, elixir-format
 msgid "Post updated successfully"
 msgstr "Postitus on uuendatud"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:387
+#: lib/phoenix_kit_posts/web/edit.html.heex:398
 #, elixir-autogen, elixir-format
 msgid "Post will be published at this time"
 msgstr "Postitus avaldatakse sel ajal"
 
-#: lib/phoenix_kit_posts/web/posts.ex:88
+#: lib/phoenix_kit_posts/web/posts.ex:94
 #, elixir-autogen, elixir-format
 msgid "Posts module is not enabled"
 msgstr "Postituste moodul pole sisse lülitatud"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:350
+#: lib/phoenix_kit_posts/web/posts.html.heex:359
 #, elixir-autogen, elixir-format
 msgid "Previous"
 msgstr "Eelmine"
@@ -1081,91 +1075,91 @@ msgstr "Eelmine"
 msgid "Publish"
 msgstr "Avalda"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:152
+#: lib/phoenix_kit_posts/web/posts.html.heex:161
 #, elixir-autogen, elixir-format
 msgid "Publish Selected"
 msgstr "Avalda valitud"
 
-#: lib/phoenix_kit_posts/web/posts.ex:258
+#: lib/phoenix_kit_posts/web/posts.ex:264
 #, elixir-autogen, elixir-format
 msgid "Published %{count} post"
 msgid_plural "Published %{count} posts"
 msgstr[0] "Avaldati %{count} postitus"
 msgstr[1] "Avaldati %{count} postitust"
 
-#: lib/phoenix_kit_posts/web/details.ex:252
-#: lib/phoenix_kit_posts/web/posts.ex:581
-#: lib/phoenix_kit_posts/web/posts.html.heex:74
+#: lib/phoenix_kit_posts/web/details.ex:244
+#: lib/phoenix_kit_posts/web/posts.ex:585
+#: lib/phoenix_kit_posts/web/posts.html.heex:80
 #, elixir-autogen, elixir-format
 msgid "Repost"
 msgstr "Jagamine"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:338
+#: lib/phoenix_kit_posts/web/edit.html.heex:349
 #, elixir-autogen, elixir-format
 msgid "Repost (Share existing)"
 msgstr "Jagamine (olemasoleva jagamine)"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:123
+#: lib/phoenix_kit_posts/web/edit.html.heex:126
 #, elixir-autogen, elixir-format
 msgid "SEO Slug"
 msgstr "SEO lühinimi"
 
-#: lib/phoenix_kit_posts/web/details.ex:258
-#: lib/phoenix_kit_posts/web/edit.html.heex:362
-#: lib/phoenix_kit_posts/web/posts.ex:587
-#: lib/phoenix_kit_posts/web/posts.html.heex:39
-#: lib/phoenix_kit_posts/web/posts.html.heex:91
+#: lib/phoenix_kit_posts/web/details.ex:250
+#: lib/phoenix_kit_posts/web/edit.html.heex:373
+#: lib/phoenix_kit_posts/web/posts.ex:591
+#: lib/phoenix_kit_posts/web/posts.html.heex:45
+#: lib/phoenix_kit_posts/web/posts.html.heex:97
 #, elixir-autogen, elixir-format
 msgid "Scheduled"
 msgstr "Ajastatud"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:378
+#: lib/phoenix_kit_posts/web/edit.html.heex:389
 #: lib/phoenix_kit_posts/web/form_errors.ex:52
 #, elixir-autogen, elixir-format
 msgid "Scheduled Publish Time"
 msgstr "Ajastatud avaldamise aeg"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:51
+#: lib/phoenix_kit_posts/web/posts.html.heex:57
 #, elixir-autogen, elixir-format
 msgid "Search"
 msgstr "Otsing"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:57
+#: lib/phoenix_kit_posts/web/posts.html.heex:63
 #, elixir-autogen, elixir-format
 msgid "Search titles and content..."
 msgstr "Otsi pealkirjadest ja sisust..."
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:196
+#: lib/phoenix_kit_posts/web/posts.html.heex:205
 #, elixir-autogen, elixir-format
 msgid "Select all posts"
 msgstr "Vali kõik postitused"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:146
-#: lib/phoenix_kit_posts/web/posts.html.heex:147
+#: lib/phoenix_kit_posts/web/posts.html.heex:155
+#: lib/phoenix_kit_posts/web/posts.html.heex:156
 #, elixir-autogen, elixir-format
 msgid "Selected posts: %{count}"
 msgstr "Valitud postitusi: %{count}"
 
-#: lib/phoenix_kit_posts/web/details.ex:251
-#: lib/phoenix_kit_posts/web/posts.ex:580
-#: lib/phoenix_kit_posts/web/posts.html.heex:73
+#: lib/phoenix_kit_posts/web/details.ex:243
+#: lib/phoenix_kit_posts/web/posts.ex:584
+#: lib/phoenix_kit_posts/web/posts.html.heex:79
 #, elixir-autogen, elixir-format
 msgid "Snippet"
 msgstr "Lühiteade"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:337
+#: lib/phoenix_kit_posts/web/edit.html.heex:348
 #, elixir-autogen, elixir-format
 msgid "Snippet (Short update)"
 msgstr "Lühiteade (lühike uudis)"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:201
+#: lib/phoenix_kit_posts/web/posts.html.heex:210
 #, elixir-autogen, elixir-format
 msgid "Stats"
 msgstr "Statistika"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:351
-#: lib/phoenix_kit_posts/web/posts.html.heex:82
-#: lib/phoenix_kit_posts/web/posts.html.heex:199
+#: lib/phoenix_kit_posts/web/edit.html.heex:362
+#: lib/phoenix_kit_posts/web/posts.html.heex:88
+#: lib/phoenix_kit_posts/web/posts.html.heex:208
 #, elixir-autogen, elixir-format
 msgid "Status"
 msgstr "Olek"
@@ -1175,14 +1169,14 @@ msgstr "Olek"
 msgid "Subtitle / Tagline"
 msgstr "Alapealkiri / tunnuslause"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:205
+#: lib/phoenix_kit_posts/web/edit.html.heex:216
 #, elixir-autogen, elixir-format
 msgid "Tags"
 msgstr "Sildid"
 
 #: lib/phoenix_kit_posts/web/edit.html.heex:34
 #: lib/phoenix_kit_posts/web/form_errors.ex:48
-#: lib/phoenix_kit_posts/web/posts.html.heex:197
+#: lib/phoenix_kit_posts/web/posts.html.heex:206
 #, elixir-autogen, elixir-format
 msgid "Title"
 msgstr "Pealkiri"
@@ -1192,13 +1186,13 @@ msgstr "Pealkiri"
 msgid "Total Posts"
 msgstr "Postitusi kokku"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:67
-#: lib/phoenix_kit_posts/web/posts.html.heex:198
+#: lib/phoenix_kit_posts/web/posts.html.heex:73
+#: lib/phoenix_kit_posts/web/posts.html.heex:207
 #, elixir-autogen, elixir-format
 msgid "Type"
 msgstr "Tüüp"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:140
+#: lib/phoenix_kit_posts/web/edit.html.heex:143
 #, elixir-autogen, elixir-format
 msgid "URL-friendly identifier (e.g., my-awesome-post)"
 msgstr "URL-i sobiv tunnus (nt minu-vahva-postitus)"
@@ -1213,17 +1207,17 @@ msgstr "Ei meeldi enam"
 msgid "Unpublished"
 msgstr "Avaldamata"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:406
+#: lib/phoenix_kit_posts/web/edit.html.heex:417
 #, elixir-autogen, elixir-format
 msgid "Update Post"
 msgstr "Uuenda postitust"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:115
+#: lib/phoenix_kit_posts/web/edit.html.heex:118
 #, elixir-autogen, elixir-format
 msgid "Use #hashtags in your content for automatic tag extraction"
 msgstr "Kasuta sisus #räsimärgendeid, et sildid lisataks automaatselt"
 
-#: lib/phoenix_kit_posts/web/posts.html.heex:266
+#: lib/phoenix_kit_posts/web/posts.html.heex:275
 #, elixir-autogen, elixir-format
 msgid "Views"
 msgstr "Vaatamised"
@@ -1233,7 +1227,7 @@ msgstr "Vaatamised"
 msgid "Write your post content here... Use #hashtags for auto-tagging"
 msgstr "Kirjuta siia postituse sisu... #räsimärgendid lisavad sildid automaatselt"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:236
+#: lib/phoenix_kit_posts/web/edit.html.heex:247
 #, elixir-autogen, elixir-format
 msgid "Tags: %{count}/%{max}"
 msgstr "Silte: %{count}/%{max}"
@@ -1258,7 +1252,7 @@ msgstr "Nimi"
 msgid "Repost URL"
 msgstr "Jagatava postituse URL"
 
-#: lib/phoenix_kit_posts/web/settings.ex:155
+#: lib/phoenix_kit_posts/web/settings.ex:163
 #, elixir-autogen, elixir-format
 msgid "Settings not saved: %{setting} must be a whole number from %{min} to %{max}"
 msgstr "Seadeid ei salvestatud: %{setting} peab olema täisarv vahemikus %{min} kuni %{max}"
@@ -1273,17 +1267,17 @@ msgstr "Lühinimi"
 msgid "Subtitle"
 msgstr "Alapealkiri"
 
-#: lib/phoenix_kit_posts/web/edit.ex:638
+#: lib/phoenix_kit_posts/web/edit.ex:630
 #, elixir-autogen, elixir-format
 msgid "The post was saved as a draft: it could not be published."
 msgstr "Postitus salvestati mustandina: seda ei õnnestunud avaldada."
 
-#: lib/phoenix_kit_posts/web/edit.ex:652
+#: lib/phoenix_kit_posts/web/edit.ex:644
 #, elixir-autogen, elixir-format
 msgid "The post was saved as a draft: it could not be scheduled"
 msgstr "Postitus salvestati mustandina: seda ei õnnestunud ajastada"
 
-#: lib/phoenix_kit_posts/web/edit.ex:658
+#: lib/phoenix_kit_posts/web/edit.ex:650
 #, elixir-autogen, elixir-format
 msgid "The post was saved as a draft: it has no valid publish time."
 msgstr "Postitus salvestati mustandina: sellel pole kehtivat avaldamise aega."
@@ -1323,7 +1317,7 @@ msgstr "Postituse alapealkirja maksimaalne märkide arv (10-255)"
 msgid "Maximum characters for post title (10-255)"
 msgstr "Postituse pealkirja maksimaalne märkide arv (10-255)"
 
-#: lib/phoenix_kit_posts/web/edit.ex:204
+#: lib/phoenix_kit_posts/web/edit.ex:208
 #, elixir-autogen, elixir-format
 msgid "Post not saved: the content is %{count} characters long, the limit is %{max}"
 msgstr "Postitust ei salvestatud: sisu on %{count} märki pikk, piirang on %{max}"
@@ -1333,22 +1327,22 @@ msgstr "Postitust ei salvestatud: sisu on %{count} märki pikk, piirang on %{max
 msgid "Showing the first %{count} groups. Search to find the others."
 msgstr "Näidatakse esimest %{count} gruppi. Ülejäänute leidmiseks kasuta otsingut."
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:308
+#: lib/phoenix_kit_posts/web/edit.html.heex:319
 #, elixir-autogen, elixir-format
 msgid "Slug:"
 msgstr "Lühinimi:"
 
-#: lib/phoenix_kit_posts/web/edit.html.heex:258
+#: lib/phoenix_kit_posts/web/edit.html.heex:269
 #, elixir-autogen, elixir-format
 msgid "Tags are automatically extracted from #hashtags in content. A tag whose #hashtag is still in the content stays after saving: remove the hashtag too."
 msgstr "Sildid võetakse automaatselt sisu #räsimärgenditest. Silt, mille #räsimärgend on veel sisus, jääb pärast salvestamist alles: eemalda ka räsimärgend."
 
-#: lib/phoenix_kit_posts/web/group_edit.html.heex:127
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:126
 #, elixir-autogen, elixir-format
 msgid "Private - Only visible to you and to people who can see everyone's posts"
 msgstr "Privaatne – näed ainult sina ja need, kes näevad kõigi postitusi"
 
-#: lib/phoenix_kit_posts/web/group_edit.html.heex:130
+#: lib/phoenix_kit_posts/web/group_edit.html.heex:129
 #, elixir-autogen, elixir-format
 msgid "Private - Only visible to its owner and to people who can see everyone's posts"
 msgstr "Privaatne – näeb ainult omanik ja need, kes näevad kõigi postitusi"

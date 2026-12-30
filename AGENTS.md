@@ -197,7 +197,9 @@ Repo-local aliases:
 - The editor's Groups card is reconciled at save (`Web.Edit.sync_groups/3`):
   only the groups the form offered are added or removed, each re-checked
   with `Access.can_add_to_group?/2`; no `group_ids` in the params means no
-  card, so nothing changes.
+  card, so nothing changes. The card offers what the list's "Add to Group"
+  does (`Web.Edit.editor_groups/1`): the editor's own groups, and with
+  `posts.manage_all` every group it can see, those marked with their owner.
 - With `posts_seo_auto_slug` on, `Web.Edit` drops `slug` from the params and
   `Post.changeset/2` decides (unique from the title for a new post, unchanged
   for an existing one). The LiveViews never slugify. A title or group name
@@ -419,6 +421,7 @@ lib/
       groups.ex, group_edit.ex (+ .html.heex)
       settings.ex (+ .html.heex)          # the posts_* settings page
       csp.ex                              # Web.CSP: the page's CSP nonces, from core's PhoenixKitWeb.CSP
+      user_label.ex                       # Web.UserLabel: whose post/group, email only where Access allows it
       schedule_input.ex                   # datetime-local <-> UTC in the editor's zone
 priv/gettext/                             # default.pot + en/et/ru
 priv/static/assets/phoenix_kit_posts.js   # js_sources/0 bundle: PhoenixKitPostsMediaInserter, PhoenixKitPostsLinkOpener

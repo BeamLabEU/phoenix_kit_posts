@@ -7,6 +7,8 @@ defmodule PhoenixKitPosts.Integration.FormOwnershipTest do
 
   use PhoenixKitPosts.DataCase, async: false
 
+  import Phoenix.LiveViewTest, only: [render_component: 2]
+
   @moduletag :capture_log
 
   alias PhoenixKit.Users.Auth.Scope
@@ -300,7 +302,40 @@ defmodule PhoenixKitPosts.Integration.FormOwnershipTest do
 
     assert Enum.map(Web.Edit.editor_groups(plain), & &1.uuid) == [mine.uuid]
 
-    assert Enum.sort(Enum.map(Web.Edit.editor_groups(admin), & &1.uuid)) ==
-             Enum.sort([mine.uuid, theirs.uuid])
+    assert Enum.map(Web.Edit.editor_groups(admin), & &1.uuid) == [mine.uuid, theirs.uuid]
+  end
+
+  test "the Groups card keeps the editor's own order and names the owner of the rest", ctx do
+    enable_module()
+    {:ok, _} = PhoenixKitPosts.create_group(ctx.author.uuid, %{name: "News", position: 2})
+    {:ok, _} = PhoenixKitPosts.create_group(ctx.author.uuid, %{name: "Zebra", position: 1})
+    {:ok, _} = PhoenixKitPosts.create_group(ctx.other.uuid, %{name: "News"})
+
+    render = fn permissions ->
+      socket =
+        socket(ctx.author, %{phoenix_kit_current_user: ctx.author}, permissions)
+
+      {:ok, socket} = Web.Edit.mount(%{}, %{}, socket)
+      {:noreply, socket} = Web.Edit.handle_params(%{}, "/admin/posts/new", socket)
+
+      html = render_component(&Web.Edit.render/1, Map.delete(socket.assigns, :__changed__))
+
+      {Enum.map(socket.assigns.user_groups, &{&1.name, &1.user_uuid}), html}
+    end
+
+    {author, other} = {ctx.author.uuid, ctx.other.uuid}
+
+    {groups, html} = render.(["posts"])
+    assert groups == [{"Zebra", author}, {"News", author}]
+    refute html =~ ctx.other.email
+
+    {groups, html} = render.(["posts", "posts.manage_all", "posts.view_all"])
+    assert groups == [{"Zebra", author}, {"News", author}, {"News", other}]
+    assert html =~ "by #{ctx.other.email}"
+    refute html =~ "by #{ctx.author.email}"
+
+    # Without `posts.view_all` the owner is named, but not by email.
+    {_groups, html} = render.(["posts", "posts.manage_all"])
+    refute html =~ ctx.other.email
   end
 end

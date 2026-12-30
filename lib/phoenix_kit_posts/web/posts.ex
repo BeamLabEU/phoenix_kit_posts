@@ -13,7 +13,7 @@ defmodule PhoenixKitPosts.Web.Posts do
   - **Pagination**: Handle large volumes of posts
   - **Bulk Actions**: Publish, delete multiple posts
   - **Quick Actions**: Edit, delete, change status
-  - **Statistics Summary**: Key metrics (total, drafts, scheduled, public)
+  - **Statistics Summary**: Key metrics (total, drafts, public, unlisted, scheduled)
 
   ## Route
 
@@ -46,9 +46,13 @@ defmodule PhoenixKitPosts.Web.Posts do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitPosts.Access
   alias PhoenixKitPosts.Web.Dates
+  alias PhoenixKitPosts.Web.UserLabel
   alias PhoenixKitWeb.Actor
 
   @max_per_page 100
+
+  # The most tags the Tag filter lists; see `load_tags/1`.
+  @tag_options_cap 200
 
   ## --- Lifecycle Callbacks ---
 
@@ -77,6 +81,8 @@ defmodule PhoenixKitPosts.Web.Posts do
         |> assign(:groups, [])
         |> assign(:tags, [])
         |> assign(:tags_loaded, false)
+        |> assign(:tags_capped?, false)
+        |> assign(:tag_options_cap, @tag_options_cap)
         |> assign(:target_groups, [])
         |> assign_filter_defaults()
         |> assign_pagination_defaults()
@@ -361,16 +367,6 @@ defmodule PhoenixKitPosts.Web.Posts do
     end
   end
 
-  # Who wrote a row, as this viewer may see it: the email for their own post
-  # or with `posts.view_all`, else the author's username.
-  defp author_label(scope, post) do
-    cond do
-      is_nil(post.user) -> gettext("Unknown")
-      Access.can_see_author_email?(scope, post) -> post.user.email
-      true -> Map.get(post.user, :username) || gettext("Another user")
-    end
-  end
-
   defp posts_enabled? do
     Settings.get_setting_cached("posts_enabled", "true") == "true"
   end
@@ -447,20 +443,26 @@ defmodule PhoenixKitPosts.Web.Posts do
   # The Tag filter's options: the @tag_options_cap most used tags carried by
   # posts this viewer may see (`Access.list_opts/1`). Read once per mount
   # (and on Refresh), not on every filter or page change.
-  @tag_options_cap 200
-
   defp load_tags_once(%{assigns: %{tags_loaded: true}} = socket), do: socket
   defp load_tags_once(socket), do: load_tags(socket)
 
   defp load_tags(socket) do
     scope = socket.assigns[:phoenix_kit_current_scope]
 
-    tags = PhoenixKitPosts.list_tags(Access.list_opts(scope) ++ [limit: @tag_options_cap])
+    # One past the cap, to know whether the menu was cut.
+    tags = PhoenixKitPosts.list_tags(Access.list_opts(scope) ++ [limit: @tag_options_cap + 1])
+    capped? = length(tags) > @tag_options_cap
+
+    # `list_tags/1` answers by name, so the extra one is the least used, not the last.
+    tags =
+      if capped?,
+        do: List.delete(tags, Enum.max_by(tags, &{-&1.usage_count, &1.name})),
+        else: tags
 
     socket
     |> assign(:tags, tags)
     # The menu says when it is cut, so a rarer tag is not taken for missing.
-    |> assign(:tags_capped?, length(tags) >= @tag_options_cap)
+    |> assign(:tags_capped?, capped?)
     |> assign(:tag_options_cap, @tag_options_cap)
     |> assign(:tags_loaded, true)
   end

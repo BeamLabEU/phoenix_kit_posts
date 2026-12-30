@@ -226,6 +226,11 @@ defmodule PhoenixKitPosts.Integration.PostListFiltersTest do
       names = for n <- 1..200, do: "t#{String.pad_leading(Integer.to_string(n), 3, "0")}"
       {:ok, _} = PhoenixKitPosts.add_tags_to_post(post, names)
 
+      # Exactly as many as the menu lists: nothing is cut, so no note.
+      full = load(ctx.author, %{})
+      assert length(full.tags) == 200
+      refute render_list(full) =~ "most used tags"
+
       # Used once, like the others, and last by name: outside the cap.
       rare_post = post_fixture(ctx.author, status: "public")
       {:ok, [rare]} = PhoenixKitPosts.add_tags_to_post(rare_post, ["zz_rare"])
