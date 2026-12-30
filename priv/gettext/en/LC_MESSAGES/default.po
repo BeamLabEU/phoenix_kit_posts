@@ -1352,3 +1352,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Private - Only visible to its owner and to people who can see everyone's posts"
 msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Live, by link only"
+msgstr ""
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:134
+#, elixir-autogen, elixir-format
+msgid "Only the %{count} most used tags are listed."
+msgstr ""

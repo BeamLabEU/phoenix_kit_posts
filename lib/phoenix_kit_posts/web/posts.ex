@@ -71,7 +71,7 @@ defmodule PhoenixKitPosts.Web.Posts do
         |> assign(:current_user, current_user)
         |> assign(:posts, [])
         |> assign(:total_count, 0)
-        |> assign(:stats, %{total: 0, drafts: 0, public: 0, scheduled: 0})
+        |> assign(:stats, %{total: 0, drafts: 0, public: 0, unlisted: 0, scheduled: 0})
         |> assign(:loading, true)
         |> assign(:bulk_uuids, [])
         |> assign(:groups, [])
@@ -455,11 +455,13 @@ defmodule PhoenixKitPosts.Web.Posts do
   defp load_tags(socket) do
     scope = socket.assigns[:phoenix_kit_current_scope]
 
+    tags = PhoenixKitPosts.list_tags(Access.list_opts(scope) ++ [limit: @tag_options_cap])
+
     socket
-    |> assign(
-      :tags,
-      PhoenixKitPosts.list_tags(Access.list_opts(scope) ++ [limit: @tag_options_cap])
-    )
+    |> assign(:tags, tags)
+    # The menu says when it is cut, so a rarer tag is not taken for missing.
+    |> assign(:tags_capped?, length(tags) >= @tag_options_cap)
+    |> assign(:tag_options_cap, @tag_options_cap)
     |> assign(:tags_loaded, true)
   end
 

@@ -51,6 +51,13 @@ defmodule PhoenixKitPosts.Integration.PostListFiltersTest do
     socket.assigns
   end
 
+  defp render_list(assigns) do
+    assigns
+    |> Map.merge(%{url_path: "/admin/posts", current_locale: "en", flash: %{}})
+    |> Web.Posts.render()
+    |> Phoenix.LiveViewTest.rendered_to_string()
+  end
+
   defp uuids(assigns), do: assigns.posts |> Enum.map(& &1.uuid) |> Enum.sort()
 
   describe "?group=" do
@@ -215,6 +222,7 @@ defmodule PhoenixKitPosts.Integration.PostListFiltersTest do
 
     test "offers at most 200 tags, the most used, and keeps a filter outside them", ctx do
       post = post_fixture(ctx.author, status: "public")
+      refute render_list(load(ctx.author, %{})) =~ "most used tags"
       names = for n <- 1..200, do: "t#{String.pad_leading(Integer.to_string(n), 3, "0")}"
       {:ok, _} = PhoenixKitPosts.add_tags_to_post(post, names)
 
@@ -229,6 +237,9 @@ defmodule PhoenixKitPosts.Integration.PostListFiltersTest do
       refute Enum.any?(assigns.tags, &(&1.uuid == rare.uuid))
       assert Enum.any?(assigns.tags, &(&1.uuid == popular.uuid))
       assert Enum.map(assigns.tags, & &1.name) == Enum.sort(Enum.map(assigns.tags, & &1.name))
+
+      # The menu says it is cut.
+      assert render_list(assigns) =~ "Only the 200 most used tags are listed."
 
       filtered = load(ctx.author, %{"tag" => rare.uuid})
       assert filtered.filter_tag == rare.uuid
@@ -263,6 +274,23 @@ defmodule PhoenixKitPosts.Integration.PostListFiltersTest do
 
       {:live, :patch, %{to: to}} = s.redirected
       assert %{"search" => "spring", "type" => "post"} = URI.decode_query(URI.parse(to).query)
+    end
+  end
+
+  describe "the stats cards" do
+    test "count unlisted posts, so the cards add up to the total", ctx do
+      post_fixture(ctx.author, status: "draft")
+      post_fixture(ctx.author, status: "unlisted")
+
+      assigns = load(ctx.author, %{})
+      assert assigns.stats.unlisted == 1
+
+      assert assigns.stats.total ==
+               assigns.stats.drafts + assigns.stats.public + assigns.stats.unlisted +
+                 assigns.stats.scheduled
+
+      html = render_list(assigns)
+      assert html =~ ~r/data-stat="unlisted"[^>]*>\s*<div class="stat-title">Unlisted</
     end
   end
 

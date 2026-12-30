@@ -1359,3 +1359,13 @@ msgstr "Приватная — видна только вам и тем, кто 
 #, elixir-autogen, elixir-format
 msgid "Private - Only visible to its owner and to people who can see everyone's posts"
 msgstr "Приватная — видна только владельцу и тем, кто может видеть посты всех"
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Live, by link only"
+msgstr "Опубликованы, только по ссылке"
+
+#: lib/phoenix_kit_posts/web/posts.html.heex:134
+#, elixir-autogen, elixir-format
+msgid "Only the %{count} most used tags are listed."
+msgstr "Показаны только %{count} самых используемых тегов."
