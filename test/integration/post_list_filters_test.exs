@@ -295,7 +295,7 @@ defmodule PhoenixKitPosts.Integration.PostListFiltersTest do
                  assigns.stats.scheduled
 
       html = render_list(assigns)
-      assert html =~ ~r/data-stat="unlisted"[^>]*>\s*<div class="stat-title">Unlisted</
+      assert html =~ ~r/data-stat="unlisted".*?<span[^>]*>Unlisted<\/span>/s
     end
   end
 

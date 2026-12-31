@@ -17,35 +17,47 @@
 
     <%!-- Statistics Summary --%>
     <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
-      <div class="stat bg-base-200 rounded-xl">
-        <div class="stat-title">{gettext("Total Posts")}</div>
-        <div class="stat-value text-primary">{@stats.total}</div>
-        <div class="stat-desc">{gettext("All time")}</div>
+      <.stat_card
+        variant="plain"
+        color="primary"
+        title={gettext("Total Posts")}
+        value={@stats.total}
+        subtitle={gettext("All time")}
+      />
+
+      <.stat_card
+        variant="plain"
+        color="neutral"
+        title={gettext("Drafts")}
+        value={@stats.drafts}
+        subtitle={gettext("Unpublished")}
+      />
+
+      <.stat_card
+        variant="plain"
+        color="success"
+        title={gettext("Public")}
+        value={@stats.public}
+        subtitle={gettext("Live posts")}
+      />
+
+      <div data-stat="unlisted">
+        <.stat_card
+          variant="plain"
+          color="warning"
+          title={gettext("Unlisted")}
+          value={@stats.unlisted}
+          subtitle={gettext("Live, by link only")}
+        />
       </div>
 
-      <div class="stat bg-base-200 rounded-xl">
-        <div class="stat-title">{gettext("Drafts")}</div>
-        <div class="stat-value text-neutral">{@stats.drafts}</div>
-        <div class="stat-desc">{gettext("Unpublished")}</div>
-      </div>
-
-      <div class="stat bg-base-200 rounded-xl">
-        <div class="stat-title">{gettext("Public")}</div>
-        <div class="stat-value text-success">{@stats.public}</div>
-        <div class="stat-desc">{gettext("Live posts")}</div>
-      </div>
-
-      <div class="stat bg-base-200 rounded-xl" data-stat="unlisted">
-        <div class="stat-title">{gettext("Unlisted")}</div>
-        <div class="stat-value text-warning">{@stats.unlisted}</div>
-        <div class="stat-desc">{gettext("Live, by link only")}</div>
-      </div>
-
-      <div class="stat bg-base-200 rounded-xl">
-        <div class="stat-title">{gettext("Scheduled")}</div>
-        <div class="stat-value text-info">{@stats.scheduled}</div>
-        <div class="stat-desc">{gettext("Auto-publish")}</div>
-      </div>
+      <.stat_card
+        variant="plain"
+        color="info"
+        title={gettext("Scheduled")}
+        value={@stats.scheduled}
+        subtitle={gettext("Auto-publish")}
+      />
     </div>
 
     <%!-- Filters & Search --%>
@@ -258,14 +270,20 @@
                       </div>
                     </.table_default_cell>
                     <.table_default_cell>
-                      <span class={"badge #{type_badge_class(post.type)}"}>
-                        {format_post_type(post.type)}
-                      </span>
+                      <.status_badge
+                        status={post.type}
+                        label={format_post_type(post.type)}
+                        color={type_badge_class(post.type)}
+                        size={:md}
+                      />
                     </.table_default_cell>
                     <.table_default_cell>
-                      <span class={"badge #{status_badge_class(post.status)}"}>
-                        {format_status(post.status)}
-                      </span>
+                      <.status_badge
+                        status={post.status}
+                        label={format_status(post.status)}
+                        color={status_badge_class(post.status)}
+                        size={:md}
+                      />
                     </.table_default_cell>
                     <.table_default_cell>
                       {UserLabel.owner(@phoenix_kit_current_scope, post)}
