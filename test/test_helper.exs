@@ -73,8 +73,18 @@ repo_available =
 {:ok, _} = PhoenixKit.ModuleRegistry.start_link([])
 {:ok, _} = PhoenixKit.PubSub.Manager.start_link([])
 
+# Tests for behaviour that exists in local core but not in the released pin.
+# They fail against Hex because the feature isn't there yet, so the default
+# run skips them:
+#
+#     PHOENIX_KIT_PATH=../phoenix_kit mix test --include needs_unreleased_core
+#
+# Currently: PhoenixKit.Migrations.ModuleChain (the shared migration-version
+# reader). Delete each from the tests and this line once the pin catches up.
+unreleased_core_exclude = [:needs_unreleased_core]
+
 if repo_available do
-  ExUnit.start()
+  ExUnit.start(exclude: unreleased_core_exclude)
 else
-  ExUnit.start(exclude: [:integration])
+  ExUnit.start(exclude: [:integration | unreleased_core_exclude])
 end
