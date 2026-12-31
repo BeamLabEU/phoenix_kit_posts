@@ -81,30 +81,37 @@
         </div>
       <% else %>
         <%= if length(@groups) == 0 do %>
-          <div class="col-span-full text-center py-12">
-            <div class="text-base-content/60">
-              <.icon name="hero-folder-open" class="w-16 h-16 mx-auto mb-4 opacity-50" />
-              <%= if @search_query != "" do %>
-                <p class="text-lg mb-2">{gettext("No groups found")}</p>
-                <p class="text-sm">
+          <div class="col-span-full">
+            <%= if @search_query != "" do %>
+              <.empty_state
+                title={gettext("No groups found")}
+                icon="hero-folder-open"
+                class="py-12"
+              >
+                <p class="text-sm text-base-content/60">
                   {gettext("Try adjusting your search or")}
                   <button phx-click="clear_search" class="link link-primary">
                     {gettext("clear search")}
                   </button>
                 </p>
-              <% else %>
-                <p class="text-lg mb-2">{gettext("No groups yet")}</p>
-                <p class="text-sm mb-4">
-                  {gettext("Create your first group to start organizing posts")}
-                </p>
-                <.link
-                  navigate={Routes.path("/admin/posts/groups/new")}
-                  class="btn btn-primary"
-                >
-                  <.icon name="hero-plus" class="w-5 h-5 mr-2" /> {gettext("Create First Group")}
-                </.link>
-              <% end %>
-            </div>
+              </.empty_state>
+            <% else %>
+              <.empty_state
+                title={gettext("No groups yet")}
+                description={gettext("Create your first group to start organizing posts")}
+                icon="hero-folder-open"
+                class="py-12"
+              >
+                <:cta>
+                  <.link
+                    navigate={Routes.path("/admin/posts/groups/new")}
+                    class="btn btn-primary"
+                  >
+                    <.icon name="hero-plus" class="w-5 h-5 mr-2" /> {gettext("Create First Group")}
+                  </.link>
+                </:cta>
+              </.empty_state>
+            <% end %>
           </div>
         <% else %>
           <%= for group <- @groups do %>

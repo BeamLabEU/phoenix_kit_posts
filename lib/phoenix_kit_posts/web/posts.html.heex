@@ -235,10 +235,9 @@
             <% else %>
               <%= if length(@posts) == 0 do %>
                 <.table_default_row>
-                  <.table_default_cell colspan={8} class="text-center py-8">
-                    <div class="text-base-content/60">
-                      <p class="text-lg mb-2">{gettext("No posts found")}</p>
-                      <p class="text-sm">
+                  <.table_default_cell colspan={8}>
+                    <.empty_state title={gettext("No posts found")} class="py-8">
+                      <p class="text-sm text-base-content/60">
                         <%= if @search_query != "" or @filter_status != "all" or @filter_type != "all" or
                                 @filter_group != "all" or @filter_tag != "all" do %>
                           {gettext("No post matches these filters.")}
@@ -249,7 +248,7 @@
                           {gettext("Create your first post to get started")}
                         <% end %>
                       </p>
-                    </div>
+                    </.empty_state>
                   </.table_default_cell>
                 </.table_default_row>
               <% else %>
@@ -368,27 +367,11 @@
     <%!-- Pagination --%>
     <%= if @total_count > @per_page do %>
       <div class="flex justify-center mt-6">
-        <div class="btn-group">
-          <%= if @page > 1 do %>
-            <.link
-              patch={page_path(assigns, @page - 1)}
-              class="btn btn-outline"
-            >
-              « {gettext("Previous")}
-            </.link>
-          <% end %>
-
-          <button class="btn btn-outline btn-active">{gettext("Page %{page}", page: @page)}</button>
-
-          <%= if @total_count > @page * @per_page do %>
-            <.link
-              patch={page_path(assigns, @page + 1)}
-              class="btn btn-outline"
-            >
-              {gettext("Next")} »
-            </.link>
-          <% end %>
-        </div>
+        <.pagination_controls
+          page={@page}
+          total_pages={div(@total_count + @per_page - 1, @per_page)}
+          build_url={&page_path(assigns, &1)}
+        />
       </div>
     <% end %>
   </div>
