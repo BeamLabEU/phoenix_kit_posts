@@ -295,7 +295,7 @@ defmodule PhoenixKitPosts.Integration.PostListFiltersTest do
                  assigns.stats.scheduled
 
       html = render_list(assigns)
-      assert html =~ ~r/data-stat="unlisted"[^>]*>\s*<div class="stat-title">Unlisted</
+      assert html =~ ~r/data-stat="unlisted".*?<span[^>]*>Unlisted<\/span>/s
     end
   end
 
@@ -329,6 +329,55 @@ defmodule PhoenixKitPosts.Integration.PostListFiltersTest do
 
       assert %{"page" => "1", "group" => ctx.group.uuid} in pages
       assert %{"page" => "3", "group" => ctx.group.uuid} in pages
+    end
+
+    test "the first and the last page are one press away, the current one is marked", ctx do
+      for _ <- 1..9, do: post_fixture(ctx.author)
+
+      html =
+        ctx.author
+        |> load(%{"page" => "5"}, %{per_page: 1})
+        |> render_list()
+
+      assert html =~ ~r/href="[^"]*page=1"/
+      assert html =~ ~r/href="[^"]*page=9"/
+      assert html =~ ~r/aria-current="page"[^>]*>\s*5\s*</
+    end
+  end
+
+  describe "a page past the end" do
+    test "shows the last page, whatever the number asked for", ctx do
+      for _ <- 1..3, do: post_fixture(ctx.author)
+
+      for page <- ["4", "999", "99999999999999999999999"] do
+        assigns = load(ctx.author, %{"page" => page}, %{per_page: 2})
+        assert assigns.page == 2, "?page=#{page}"
+        assert length(assigns.posts) == 1
+      end
+    end
+
+    test "deleting the last page's only post goes to the page before it", ctx do
+      for _ <- 1..3, do: post_fixture(ctx.author)
+
+      assigns = load(ctx.author, %{"page" => "2"}, %{per_page: 2})
+      assert [last] = assigns.posts
+
+      {:noreply, s} =
+        Web.Posts.handle_event(
+          "delete_post",
+          %{"id" => last.uuid},
+          %Phoenix.LiveView.Socket{assigns: assigns}
+        )
+
+      assert s.assigns.page == 1
+      assert length(s.assigns.posts) == 2
+      refute render_list(s.assigns) =~ "No posts found"
+    end
+
+    test "an empty list is page 1 with no pager", ctx do
+      assigns = load(ctx.author, %{"page" => "5"})
+      assert {assigns.page, assigns.total_pages, assigns.posts} == {1, 1, []}
+      refute render_list(assigns) =~ "aria-current"
     end
   end
 

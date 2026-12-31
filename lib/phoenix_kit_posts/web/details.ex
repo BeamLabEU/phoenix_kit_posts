@@ -250,16 +250,16 @@ defmodule PhoenixKitPosts.Web.Details do
   defp format_status("scheduled"), do: gettext("Scheduled")
   defp format_status(_), do: gettext("Unknown")
 
-  defp format_type_badge_class("post"), do: "badge badge-primary"
-  defp format_type_badge_class("snippet"), do: "badge badge-secondary"
-  defp format_type_badge_class("repost"), do: "badge badge-accent"
-  defp format_type_badge_class(_), do: "badge badge-ghost"
+  defp type_badge_class("post"), do: "badge-primary"
+  defp type_badge_class("snippet"), do: "badge-secondary"
+  defp type_badge_class("repost"), do: "badge-accent"
+  defp type_badge_class(_), do: "badge-ghost"
 
-  defp format_status_badge_class("draft"), do: "badge badge-neutral"
-  defp format_status_badge_class("public"), do: "badge badge-success"
-  defp format_status_badge_class("unlisted"), do: "badge badge-warning"
-  defp format_status_badge_class("scheduled"), do: "badge badge-info"
-  defp format_status_badge_class(_), do: "badge badge-ghost"
+  defp status_badge_class("draft"), do: "badge-neutral"
+  defp status_badge_class("public"), do: "badge-success"
+  defp status_badge_class("unlisted"), do: "badge-warning"
+  defp status_badge_class("scheduled"), do: "badge-info"
+  defp status_badge_class(_), do: "badge-ghost"
 
   # `[[Target]]` / `[[Target|Alias]]` (what the editor's Leaf writes) parse as
   # MDEx wiki links. Each is pointed at the post it names, resolved the way the

@@ -55,12 +55,18 @@
             <div class="flex-1">
               <%!-- Post Type Badge --%>
               <div class="mb-2">
-                <span class={format_type_badge_class(@post.type)}>
-                  {format_post_type(@post.type)}
-                </span>
-                <span class={format_status_badge_class(@post.status)}>
-                  {format_status(@post.status)}
-                </span>
+                <.status_badge
+                  status={@post.type}
+                  label={format_post_type(@post.type)}
+                  color={type_badge_class(@post.type)}
+                  size={:md}
+                />
+                <.status_badge
+                  status={@post.status}
+                  label={format_status(@post.status)}
+                  color={status_badge_class(@post.status)}
+                  size={:md}
+                />
               </div>
 
               <%!-- Title --%>

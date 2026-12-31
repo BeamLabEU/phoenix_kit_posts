@@ -75,6 +75,7 @@ defmodule PhoenixKitPosts.Web.Posts do
         |> assign(:current_user, current_user)
         |> assign(:posts, [])
         |> assign(:total_count, 0)
+        |> assign(:total_pages, 1)
         |> assign(:stats, %{total: 0, drafts: 0, public: 0, unlisted: 0, scheduled: 0})
         |> assign(:loading, true)
         |> assign(:bulk_uuids, [])
@@ -484,15 +485,13 @@ defmodule PhoenixKitPosts.Web.Posts do
   end
 
   defp load_posts(socket) do
-    opts = [
-      page: socket.assigns.page,
-      per_page: socket.assigns.per_page,
-      preload: [:user, :media, :tags, :groups]
-    ]
+    per_page = socket.assigns.per_page
 
-    # Add filters
-    opts =
-      opts
+    # The filters, visibility included. The count takes the same ones as the
+    # list: it drives the pager, so one that covered posts the list leaves out
+    # would offer pages with nothing on them.
+    filters =
+      []
       |> maybe_add_filter(:type, socket.assigns.filter_type)
       |> maybe_add_filter(:status, socket.assigns.filter_status)
       |> maybe_add_filter(:group_uuid, socket.assigns.filter_group)
@@ -500,19 +499,26 @@ defmodule PhoenixKitPosts.Web.Posts do
       |> maybe_add_search(socket.assigns.search_query)
 
     # Others' drafts and unpublished posts only with `posts.view_all`.
-    opts = opts ++ Access.list_opts(socket.assigns[:phoenix_kit_current_scope])
+    filters = filters ++ Access.list_opts(socket.assigns[:phoenix_kit_current_scope])
 
-    # Build count opts (same filters, visibility included, no
-    # pagination/preload): the count drives the pager, so one that covered
-    # posts the list leaves out would offer pages with nothing on them.
-    count_opts = Keyword.drop(opts, [:page, :per_page, :preload])
+    total_count = PhoenixKitPosts.count_posts(filters)
+    total_pages = max(1, div(total_count + per_page - 1, per_page))
 
-    posts = PhoenixKitPosts.list_posts(opts)
-    total_count = PhoenixKitPosts.count_posts(count_opts)
+    # Past the end (the last page's posts deleted, or `?page=999`) shows the
+    # last page: an empty one would say there are no posts, with no pager to
+    # leave it by.
+    page = min(socket.assigns.page, total_pages)
+
+    posts =
+      PhoenixKitPosts.list_posts(
+        [page: page, per_page: per_page, preload: [:user, :media, :tags, :groups]] ++ filters
+      )
 
     socket
     |> assign(:posts, posts)
+    |> assign(:page, page)
     |> assign(:total_count, total_count)
+    |> assign(:total_pages, total_pages)
     |> assign(:loading, false)
   end
 

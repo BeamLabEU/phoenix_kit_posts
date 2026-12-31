@@ -61,6 +61,7 @@ defmodule PhoenixKitPosts do
     ScheduledPostHandler
   }
 
+  alias PhoenixKit.Mentions
   alias PhoenixKit.ScheduledJobs
   alias PhoenixKit.Settings
   alias PhoenixKit.Users.Auth
@@ -349,7 +350,7 @@ defmodule PhoenixKitPosts do
   # live_redirect into the editor. Core's :phoenix_kit_js_sources compiler
   # folds this bundle's global into window.PhoenixKitHooks.
   #
-  # `@impl` is safe here: the core floor is 2.16, which declares the callback.
+  # `@impl` is safe here: the core floor declares the callback.
   @impl PhoenixKit.Module
   def js_sources do
     [
@@ -1394,7 +1395,7 @@ defmodule PhoenixKitPosts do
     post_uuids = Enum.filter(post_uuids, &(is_binary(&1) and UUIDUtils.valid?(&1)))
 
     with [_ | _] <- post_uuids,
-         {:ok, scope} <- viewer_scope(Keyword.get(opts, :user_uuid)),
+         {:ok, scope} <- Mentions.viewer_scope(opts),
          true <- enabled?() and Scope.has_module_access?(scope, "posts") do
       from(p in Post,
         where: p.uuid in ^post_uuids,
@@ -1407,20 +1408,6 @@ defmodule PhoenixKitPosts do
       _ -> []
     end
   end
-
-  # Every role the person holds (`narrow: false`): a ping has no session to say
-  # which one they act as, and with the role switcher on their default role
-  # alone would leave out someone who may open the post after switching.
-  defp viewer_scope(user_uuid) when is_binary(user_uuid) do
-    with true <- UUIDUtils.valid?(user_uuid),
-         %{is_active: true} = user <- Auth.get_user(user_uuid) do
-      {:ok, Scope.for_user(user, narrow: false)}
-    else
-      _ -> :error
-    end
-  end
-
-  defp viewer_scope(_user_uuid), do: :error
 
   # ============================================================================
   # Tag Operations

@@ -17,35 +17,47 @@
 
     <%!-- Statistics Summary --%>
     <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
-      <div class="stat bg-base-200 rounded-xl">
-        <div class="stat-title">{gettext("Total Posts")}</div>
-        <div class="stat-value text-primary">{@stats.total}</div>
-        <div class="stat-desc">{gettext("All time")}</div>
+      <.stat_card
+        variant="plain"
+        color="primary"
+        title={gettext("Total Posts")}
+        value={@stats.total}
+        subtitle={gettext("All time")}
+      />
+
+      <.stat_card
+        variant="plain"
+        color="neutral"
+        title={gettext("Drafts")}
+        value={@stats.drafts}
+        subtitle={gettext("Unpublished")}
+      />
+
+      <.stat_card
+        variant="plain"
+        color="success"
+        title={gettext("Public")}
+        value={@stats.public}
+        subtitle={gettext("Live posts")}
+      />
+
+      <div data-stat="unlisted">
+        <.stat_card
+          variant="plain"
+          color="warning"
+          title={gettext("Unlisted")}
+          value={@stats.unlisted}
+          subtitle={gettext("Live, by link only")}
+        />
       </div>
 
-      <div class="stat bg-base-200 rounded-xl">
-        <div class="stat-title">{gettext("Drafts")}</div>
-        <div class="stat-value text-neutral">{@stats.drafts}</div>
-        <div class="stat-desc">{gettext("Unpublished")}</div>
-      </div>
-
-      <div class="stat bg-base-200 rounded-xl">
-        <div class="stat-title">{gettext("Public")}</div>
-        <div class="stat-value text-success">{@stats.public}</div>
-        <div class="stat-desc">{gettext("Live posts")}</div>
-      </div>
-
-      <div class="stat bg-base-200 rounded-xl" data-stat="unlisted">
-        <div class="stat-title">{gettext("Unlisted")}</div>
-        <div class="stat-value text-warning">{@stats.unlisted}</div>
-        <div class="stat-desc">{gettext("Live, by link only")}</div>
-      </div>
-
-      <div class="stat bg-base-200 rounded-xl">
-        <div class="stat-title">{gettext("Scheduled")}</div>
-        <div class="stat-value text-info">{@stats.scheduled}</div>
-        <div class="stat-desc">{gettext("Auto-publish")}</div>
-      </div>
+      <.stat_card
+        variant="plain"
+        color="info"
+        title={gettext("Scheduled")}
+        value={@stats.scheduled}
+        subtitle={gettext("Auto-publish")}
+      />
     </div>
 
     <%!-- Filters & Search --%>
@@ -223,10 +235,9 @@
             <% else %>
               <%= if length(@posts) == 0 do %>
                 <.table_default_row>
-                  <.table_default_cell colspan={8} class="text-center py-8">
-                    <div class="text-base-content/60">
-                      <p class="text-lg mb-2">{gettext("No posts found")}</p>
-                      <p class="text-sm">
+                  <.table_default_cell colspan={8}>
+                    <.empty_state title={gettext("No posts found")} class="py-8">
+                      <p class="text-sm text-base-content/60">
                         <%= if @search_query != "" or @filter_status != "all" or @filter_type != "all" or
                                 @filter_group != "all" or @filter_tag != "all" do %>
                           {gettext("No post matches these filters.")}
@@ -237,7 +248,7 @@
                           {gettext("Create your first post to get started")}
                         <% end %>
                       </p>
-                    </div>
+                    </.empty_state>
                   </.table_default_cell>
                 </.table_default_row>
               <% else %>
@@ -258,14 +269,22 @@
                       </div>
                     </.table_default_cell>
                     <.table_default_cell>
-                      <span class={"badge #{type_badge_class(post.type)}"}>
-                        {format_post_type(post.type)}
-                      </span>
+                      <.status_badge
+                        status={post.type}
+                        label={format_post_type(post.type)}
+                        color={type_badge_class(post.type)}
+                        size={:md}
+                        wrap={false}
+                      />
                     </.table_default_cell>
                     <.table_default_cell>
-                      <span class={"badge #{status_badge_class(post.status)}"}>
-                        {format_status(post.status)}
-                      </span>
+                      <.status_badge
+                        status={post.status}
+                        label={format_status(post.status)}
+                        color={status_badge_class(post.status)}
+                        size={:md}
+                        wrap={false}
+                      />
                     </.table_default_cell>
                     <.table_default_cell>
                       {UserLabel.owner(@phoenix_kit_current_scope, post)}
@@ -348,30 +367,13 @@
     </.bulk_select_scope>
 
     <%!-- Pagination --%>
-    <%= if @total_count > @per_page do %>
-      <div class="flex justify-center mt-6">
-        <div class="btn-group">
-          <%= if @page > 1 do %>
-            <.link
-              patch={page_path(assigns, @page - 1)}
-              class="btn btn-outline"
-            >
-              « {gettext("Previous")}
-            </.link>
-          <% end %>
-
-          <button class="btn btn-outline btn-active">{gettext("Page %{page}", page: @page)}</button>
-
-          <%= if @total_count > @page * @per_page do %>
-            <.link
-              patch={page_path(assigns, @page + 1)}
-              class="btn btn-outline"
-            >
-              {gettext("Next")} »
-            </.link>
-          <% end %>
-        </div>
-      </div>
-    <% end %>
+    <div :if={@total_pages > 1} class="flex justify-center mt-6">
+      <.pagination_controls
+        page={@page}
+        total_pages={@total_pages}
+        build_url={&page_path(assigns, &1)}
+        ends
+      />
+    </div>
   </div>
 

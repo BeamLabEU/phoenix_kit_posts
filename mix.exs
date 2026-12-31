@@ -79,24 +79,23 @@ defmodule PhoenixKitPosts.MixProject do
       # migration chain that builds this module's tables, which is why the
       # integration suite cares which core resolves here.
       #
-      # Floor 3.14.1: the release this module is built and tested against.
-      # It is past the first core that admits Leaf 0.15 (3.11), the first that
-      # renders `page_heading` / `page_heading_path` on the edit pages (3.12),
-      # and the one whose orphan-file check honours `file_references/0` for
-      # tables under a non-`public` prefix (3.13). Ceiling open through every
-      # core 3.x (see test/core_pin_conformance_test.exs).
-      pk_dep(:phoenix_kit, ">= 3.14.1 and < 4.0.0"),
+      # Floor 3.15.0: the first core with `PhoenixKit.Migrations.ModuleChain`
+      # (reads this module's migration version), `stat_card variant="plain"`
+      # (the posts list's counters) and `PhoenixKit.Mentions.viewer_scope/1`
+      # (who may be told of a mention). Ceiling open through every core 3.x
+      # (see test/core_pin_conformance_test.exs).
+      pk_dep(:phoenix_kit, ">= 3.15.0 and < 4.0.0"),
       # Comments module for post detail page comments section. `Web.Details`
       # does an unguarded `use PhoenixKitComments.Embed` (first published in
       # 0.2.6), so the dep is hard. `~> 0.5` admits the whole 0.x line from
       # 0.5 up; the lock resolves 0.11.0, the line this release is built and
-      # tested against (it requires core >= 3.14.1, this module's own floor).
+      # tested against.
       {:phoenix_kit_comments, "~> 0.5"},
 
       # The post editor (`Web.Edit` renders `Leaf` directly, with wiki links).
       # `~> 0.15` admits the whole 0.x line from 0.15 up (html_mode, the nonce
-      # attributes); core 3.14.1 asks `~> 0.17`, so the lock resolves 0.17.2,
-      # the line this release is built and tested against.
+      # attributes); core 3.15.0 asks `>= 0.18.3 and < 1.0.0`, so that is what
+      # a host gets and what this release is built and tested against.
       {:leaf, "~> 0.15"},
 
       # LiveView is needed for the admin pages.

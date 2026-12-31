@@ -14,9 +14,9 @@ callbacks. `PhoenixKitPosts` is both the `PhoenixKit.Module` implementation
 and the context module for every post operation. This is a library, not a
 standalone Phoenix app.
 
-- **Depends on:** `phoenix_kit` `>= 3.14.1 and < 4.0.0` (past the first
-  core that admits Leaf 0.15 and the first that renders the edit pages'
-  `page_heading`; the reasons are on the pin in `mix.exs`),
+- **Depends on:** `phoenix_kit` `>= 3.15.0 and < 4.0.0` (the first
+  core with `Migrations.ModuleChain`, the plain `stat_card` and
+  `Mentions.viewer_scope/1`; the reasons are on the pin in `mix.exs`),
   `phoenix_kit_comments` `~> 0.5` (hard; `Web.Details` does an unguarded
   `use PhoenixKitComments.Embed`), `leaf` `~> 0.15` (the post editor),
   `phoenix_live_view` `~> 1.1`, `mdex` `~> 0.13` (Markdown rendering on the
@@ -94,7 +94,7 @@ plain Hex pin, so a local comments checkout means a temporary
 `{:phoenix_kit_comments, path: "../phoenix_kit_comments", override: true}`
 reverted together with `mix.lock` before committing.
 `test/core_pin_conformance_test.exs` fails on a committed `path:` dep and on a
-three-segment core pin (`~> 3.14.1` would exclude the next core minor for every
+three-segment core pin (`~> 3.15.0` would exclude the next core minor for every
 host); move its `@must_admit` / `@must_reject` lists together with the pin.
 
 Repo-local aliases:
@@ -136,6 +136,11 @@ Repo-local aliases:
   (`mix gettext.extract && mix gettext.merge priv/gettext`); `en` is
   intentionally all-empty (fallback to the msgid). No catalog-data strings
   need `*_noop` anchors today.
+- Admin UI uses core's components where one exists: `stat_card
+  variant="plain"` (list counters), `status_badge` with this module's
+  translated `label` and `color` (`wrap={false}` in table cells),
+  `empty_state`, `pagination_controls` with `ends`. The posts list shows its
+  last page for a page past the end (`Web.Posts.load_posts/1`).
 - Dates on the pages go through `PhoenixKitPosts.Web.Dates` (core's
   translated month names and `"%{month} %{day}, %{year}"` entry, site time
   zone), never `Calendar.strftime/2`, whose month names are always English.
@@ -513,7 +518,9 @@ PubSub topics: none.
 `migration_module/0` returns `PhoenixKitPosts.Migrations` — a module-owned
 versioned chain following core's dual-reader protocol
 (`migrated_version/1` for migration context, `migrated_version_runtime/1`
-for `mix phoenix_kit.update`; `up/1` re-reads the version before changing
+for `mix phoenix_kit.update`, both read through core's
+`PhoenixKit.Migrations.ModuleChain`, which raises when the catalog cannot be
+read, never a guessed `0`; `up/1` re-reads the version before changing
 anything). The installed version is tracked as a `pkpo_schema:<N>` `COMMENT
 ON TABLE` marker on `phoenix_kit_posts` — this module's own hub table, the
 anchor for the whole 13-table chain even though `phoenix_kit_post_tags` is
@@ -606,23 +613,22 @@ There is deliberately no automated uninstall path; see README.md
   block) carries bare English text, beside an interpolation or alone, or a
   literal `title`/`placeholder`/`label`/`data-confirm`/… attribute (`<code>`
   examples excepted), and every `et`/`ru` message is translated, none fuzzy.
-- `test/integration/migrations_shape_identity_test.exs` is the only check that
-  runs the module chain against a real database rather than against core's
-  `ExpectedSchema` manifest: it builds core's whole chain into one schema and
-  V1 from scratch into another (holding only stub `phoenix_kit_users` /
-  `phoenix_kit_files`), then diffs every column, index and constraint of the
-  13 tables out of Postgres' own catalogue. The manifest comparison in
-  `migrations_test.exs` is core describing itself — a manifest that drifted
-  from core's migrations would take this chain's DDL with it and both would
-  still agree. It is also the ONLY exercise of V1's `CREATE TABLE` statements,
-  which are no-ops on every install until core's Phase 2 squash.
+- `test/integration/migrations_build_alone_test.exs` builds this module's
+  tables with its own chain only, in a scratch schema, and compares them with
+  what core's chain builds (core's `PhoenixKit.TestSupport.ModuleChainCheck`).
+  It is the exercise of V1's `CREATE TABLE` statements, which are no-ops on
+  every install until core's Phase 2 squash.
+  `test/integration/expected_schema_test.exs` checks this module's generated
+  manifest (`PhoenixKitPosts.ExpectedSchema`) against the same kind of build.
+- `test/phoenix_kit_posts/migrations_version_test.exs` pins what each form of
+  the version marker reads as, a missing table included.
 - `test/integration/column_width_test.exs` pins every writable
   `character varying(n)` column to its schema's `column_widths/0`. The bug
   class it guards is invisible without a DB: the changeset says `valid?` and
   Postgres raises `22001` on the insert.
 - Known noise: a full-suite run may log one
   `Settings read for "posts_enabled" exited: {:shutdown, "owner ... exited"}`
-  warning. It comes from `migrations_shape_identity_test.exs` running core's
+  warning. It comes from the schema tests above running core's
   whole chain a second time (under its own prefix) — core's migrations write
   settings rows, and the read that follows can land after the test's sandbox
   owner is gone. `enabled?/0` rescues it to `false`, no test fails, and it
