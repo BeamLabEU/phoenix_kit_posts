@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.12.0 - 2027-01-01
+
+No migration.
+
+### Added
+
+- **Image grids** (#29). Several pictures picked together in the post editor go in side by side, as one `<Grid>` with the same markup as Publishing's. The post page draws them, and the pictures count as used files.
+- An **Unlisted** card on the post list, so the cards add up to Total Posts (#31).
+
+### Changed
+
+- **Requires `phoenix_kit >= 3.15.0 and < 4.0.0`** (was `>= 3.14.1`). Update core together with this release (`mix deps.update phoenix_kit`); a host on an older core stays on the previous version.
+- The post and group lists use core's stat cards, badges, empty states and pager (#33). A page past the end of the list shows the last page.
+
+### Fixed
+
+- **A mention in a comment reached people who cannot open the post** (#30), by bell and by email. Only those who may open it are notified now, a person's second role included, and the comment is quoted for them.
+- **The editor's image button inserts every picture chosen** (#29). It offered a box for one address and never opened the media picker.
+- The editor's Groups card lists the same groups as Add to Group for holders of "Manage everyone's posts", with their owners, and a private group says who else can see it (#31).
+- The Tag filter says so when it lists only the 200 most used tags (#31).
+- **`mix phoenix_kit.update` no longer takes an unreadable database for a missing installation.** The migration version is read through core's `ModuleChain`, which raises when it cannot read it. A failed read used to count as "not installed", which could produce a migration whose rollback drops the module's tables. (#33)
+
 ## 0.11.0 - 2026-12-28
 
 ### Upgrading
